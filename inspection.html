@@ -463,12 +463,16 @@ const wireBasis = rerender => $("#fbz")?.addEventListener("change", e => { dateB
 const dateCell = d => {
   const main = basisDate(d), sd = subDateOf(d);
   const other = dateBasis.by === "submit" ? (d.visitDate && d.visitDate !== main ? `점검 ${d.visitDate.slice(5)}` : "") : (sd && sd !== main ? `제출 ${sd.slice(5)}` : "");
-  return `${esc(main)}${other ? `<div class="muted small">${esc(other)}</div>` : ""}`;
+  const tm = isSubmitted(d) && d.submittedAt && !d.submitDateManual ? hhmm(d.submittedAt) : "";
+  return `${esc(main)}${tm ? ` <span class="muted small">${esc(tm)}</span>` : ""}${other ? `<div class="muted small">${esc(other)}</div>` : ""}`;
 };
 /* 승인: 매장 계정이 쓴 매장용 점검은 그 매장의 담당 SV 또는 마스터, 나머지는 마스터 */
 const canApprove = d => isMaster() || (isSV() && isStoreSelf(d) && d.storeSvUid === S.me.uid);
 const approverRole = d => d.approvedByRole || S.members.find(m => m.uid === d.approvedByUid)?.role || "";
 const approvePatch = d => ({ status: "approved", approvedBy: S.me.name || "", approvedByUid: S.me.uid, approvedByRole: myRole(), history: withHist(d, "승인") });
+/* 같은 날 여러 번 점검할 수 있으므로 시각으로 구분: 제출한 점검은 제출 시각, 작성 중은 시작 시각 */
+const hhmm = t => { const ms = tsMs(t); if (!ms) return ""; const x = new Date(ms); return `${pad(x.getHours())}:${pad(x.getMinutes())}`; };
+const timeOf = d => isSubmitted(d) && d.submittedAt && !d.submitDateManual ? `${hhmm(d.submittedAt)} 제출` : d.createdAt ? `${hhmm(d.createdAt)} 시작` : "";
 const fmtDur = ms => ms == null ? "-" : ms < 36e5 ? `${Math.max(1, Math.round(ms / 6e4))}분` : ms < 48 * 36e5 ? `${Math.round(ms / 36e5)}시간` : `${(ms / 864e5).toFixed(1)}일`;
 const withHist = (d, action, note = "") => [...(d.history || []), { at: Date.now(), by: S.me?.name || "", action, ...(note ? { note } : {}) }];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1164,11 +1168,12 @@ const scoreBox = d => {
     ? `<div class="score num">${sm.y}/${sm.yn}<small>${esc(cl.yWord)}</small></div>`
     : `<div class="score num">${sm.done}/${sm.total}<small>완료</small></div>`;
 };
-function inspRow(d, { showStore = true, showAuthor = false } = {}) {
-  const n = nTitles(d), cl = CL(d);
+function inspRow(d, { showStore = true, showAuthor = false, timeTitle = false } = {}) {
+  const n = nTitles(d), cl = CL(d), tm = timeOf(d);
+  const title = timeTitle ? esc(tm || fmtDate(d.visitDate)) : showStore ? esc(d.storeName) : fmtDate(d.visitDate);
   return `<a class="li" href="#/i/${esc(d.id)}">
-    <div class="main"><div class="t">${showStore ? esc(d.storeName) : fmtDate(d.visitDate)} ${kindOf(d) === "store" && showStore ? kindChip(d) : ""}</div>
-      <div class="s">${showStore ? fmtDate(d.visitDate) + " " : ""}${statusChip(d)}${showAuthor ? ` ${esc(d.svName || "")}` : ""}${n.length ? ` ${esc(cl.nWord)}: ${esc(n.join(", "))}` : ""}</div></div>
+    <div class="main"><div class="t">${title} ${kindOf(d) === "store" && showStore ? kindChip(d) : ""}</div>
+      <div class="s">${showStore ? fmtDate(d.visitDate) + " " : ""}${statusChip(d)}${showAuthor ? ` ${esc(d.svName || "")}` : ""}${!timeTitle && tm ? ` <span class="muted">${esc(tm)}</span>` : ""}${n.length ? ` ${esc(cl.nWord)}: ${esc(n.join(", "))}` : ""}</div></div>
     ${scoreBox(d)}</a>`;
 }
 
@@ -1236,13 +1241,7 @@ async function viewNew() {
     if (!vd) return $("#ne").textContent = "방문일을 입력해 주세요.";
     $("#go").disabled = true;
     try {
-      const mineList = await api.listMyInspections(S.me.uid);
-      const dup = mineList.find(d => d.storeId === st.id && d.visitDate === vd && kindOf(d) === kind);
-      if (dup) {
-        const open = await modal({ title: "같은 날 같은 매장 점검이 있습니다", body: `${esc(st.name)}, ${fmtDate(vd)} ${esc(CHECKLISTS[kind].label)}을 이미 만들었습니다. 그 점검을 열까요?`, ok: "기존 점검 열기", cancel: "새로 만들기" });
-        if (open) { location.hash = "#/i/" + dup.id; return; }
-      }
-      const id = await createInspectionFor(st, vd, kind);
+      const id = await createInspectionFor(st, vd, kind);   // 같은 날 같은 매장도 여러 번 점검 가능
       location.hash = "#/i/" + id;
     } catch (e) { $("#ne").textContent = friendlyError(e); $("#go").disabled = false; }
   });
@@ -1278,26 +1277,19 @@ async function viewStoreHome() {
     api.listMyDrafts(S.me.uid)
   ]);
   const nowRows = rowsNow || rowsM;
-  const todayDoc = nowRows.filter(d => d.visitDate === today()).sort(byDateDesc)[0];
-  const list = [...rowsM].sort(byDateDesc);
-  const otherDrafts = drafts.filter(d => kindOf(d) === "store" && d.storeId === st.id && d.visitMonth !== ym && d.id !== todayDoc?.id);
+  // 같은 날 여러 번 점검할 수 있습니다. 오늘 점검은 시작한 순서대로 모두 보여 줍니다.
+  const todays = nowRows.filter(d => d.visitDate === today()).sort((a, b) => tsMs(a.createdAt) - tsMs(b.createdAt));
+  const list = [...rowsM].sort((a, b) => byDateDesc(a, b) || tsMs(b.createdAt) - tsMs(a.createdAt));
+  const otherDrafts = drafts.filter(d => kindOf(d) === "store" && d.storeId === st.id && d.visitDate !== today() && d.visitMonth !== ym);
   const sub = list.filter(isSubmitted);
   const days = new Set(sub.map(d => d.visitDate)).size;
   const elapsed = daysElapsed(ym);
   const nCount = sub.reduce((a, d) => a + sumOf(d).n, 0);
 
-  let todayCard;
-  if (todayDoc) {
-    const sm = sumOf(todayDoc);
-    const mineEdit = todayDoc.status === "draft" && ownsDoc(todayDoc);
-    todayCard = `<div class="today-t">오늘 ${fmtDate(today())} ${statusChip(todayDoc)}</div>
-      <p class="muted small">작성 ${esc(todayDoc.svName || "")} · 완료 ${sm.done}/${sm.total}</p>
-      <a class="btn primary block big" href="#/i/${esc(todayDoc.id)}">${mineEdit ? "이어서 작성" : "오늘 점검 보기"}</a>`;
-  } else {
-    todayCard = `<div class="today-t">오늘 ${fmtDate(today())}</div>
-      <p class="muted small">아직 오늘 점검이 없습니다. 문항 ${CHECKLISTS.store.items.length}개, 사진 필수 문항은 여러 장 올릴 수 있습니다.</p>
-      <button class="btn primary block big" id="startToday">오늘 점검 시작</button>`;
-  }
+  const todayCard = `<div class="today-t">오늘 ${fmtDate(today())}${todays.length ? ` · ${todays.length}건` : ""}</div>
+    ${todays.length ? `<div class="list" style="margin:10px 0 12px">${todays.map(d => inspRow(d, { showStore: false, showAuthor: true, timeTitle: true })).join("")}</div>`
+      : `<p class="muted small">문항 ${CHECKLISTS.store.items.length}개 · 사진 필수 문항은 여러 장 올릴 수 있습니다. 필요할 때마다 몇 번이든 점검할 수 있습니다.</p>`}
+    <button class="btn primary block big" id="startToday">새 점검 시작</button>`;
   shell(`
     ${mySts.length > 1 ? `<div class="seg" role="group" aria-label="매장 선택">${mySts.map(x => `<button type="button" data-cs="${esc(x.id)}" class="${x.id === st.id ? "on" : ""}" aria-pressed="${x.id === st.id}">${esc(x.name)}</button>`).join("")}</div>` : ""}
     <h1>${esc(st.name)}</h1>
@@ -1310,7 +1302,8 @@ async function viewStoreHome() {
       <input class="in" id="fm" type="month" value="${ym}" max="${thisMonth()}" style="flex:0 0 170px;min-height:38px;padding:6px 10px" aria-label="월 선택">
     </div>
     <div class="stats">
-      <div class="stat"><b class="num">${days}/${elapsed}</b><span>제출한 날 / 지난 날</span></div>
+      <div class="stat"><b class="num">${sub.length}</b><span>제출한 점검 (회)</span></div>
+      <div class="stat"><b class="num">${days}/${elapsed}</b><span>점검한 날 / 지난 날</span></div>
       <div class="stat"><b class="num">${nCount}</b><span>개선 필요 건수</span></div>
       <div class="stat"><b class="num">${list.filter(d => d.status === "submitted").length}</b><span>승인 대기</span></div>
     </div>
@@ -1345,12 +1338,7 @@ async function viewStoreNew() {
     if (vd > today()) return $("#ne").textContent = "앞으로의 날짜는 고를 수 없습니다.";
     $("#go").disabled = true;
     try {
-      const same = (await api.listStoreMonth(st.id, vd.slice(0, 7))).filter(d => d.visitDate === vd).sort(byDateDesc)[0];
-      if (same) {
-        const open = await modal({ title: "이 날짜의 점검이 이미 있습니다", body: `${fmtDate(vd)} 점검 (작성 ${esc(same.svName || "")}, ${statusLabel(same)})을 열까요?`, ok: "기존 점검 열기", cancel: "새로 만들기" });
-        if (open) { location.hash = "#/i/" + same.id; return; }
-      }
-      const id = await createInspectionFor(st, vd, "store");
+      const id = await createInspectionFor(st, vd, "store");   // 같은 날짜에 점검이 있어도 새로 만듦
       location.hash = "#/i/" + id;
     } catch (e) { $("#ne").textContent = friendlyError(e); $("#go").disabled = false; }
   });
@@ -1374,7 +1362,7 @@ async function viewSvStores() {
     const self = sub.filter(d => d.storeId === s.id && isStoreSelf(d));
     const qsc = sub.filter(d => d.storeId === s.id && kindOf(d) === "qsc");
     const latest = sub.filter(d => d.storeId === s.id).sort(byBasisDesc)[0];
-    return { s, days: new Set(self.map(d => d.visitDate)).size, lastSelf: self.sort(byBasisDesc)[0], qsc: qsc.length, qscRate: avgRate(qsc),
+    return { s, days: new Set(self.map(d => d.visitDate)).size, cnt: self.length, lastSelf: self.sort(byBasisDesc)[0], qsc: qsc.length, qscRate: avgRate(qsc),
       wait: toReview.filter(d => d.storeId === s.id).length, latestN: latest ? nTitles(latest) : [], latest };
   });
   // '승인 대기'를 고르면 달과 상관없이 지금 승인 대기인 점검을 모두 보여 줍니다.
@@ -1400,9 +1388,9 @@ async function viewSvStores() {
         <option value="draft" ${svFilter.status === "draft" ? "selected" : ""}>수정 요청·작성 중</option></select></div>
     </div></div>
     ${mine.length && svFilter.status !== "submitted" ? `<h2>매장별 요약 (${monNum(ym)}월, ${dateBasis.by === "submit" ? "제출일" : "점검일"} 기준)</h2><div class="tbl-wrap"><table>
-      <thead><tr><th>매장</th><th class="r">매장 제출</th><th>최근 매장 제출</th><th class="r">승인 대기</th><th class="r">QSC</th><th class="r">QSC 준수율</th><th>최근 미흡·개선 필요</th></tr></thead>
+      <thead><tr><th>매장</th><th class="r">매장 점검한 날</th><th class="r">횟수</th><th>최근 매장 제출</th><th class="r">승인 대기</th><th class="r">QSC</th><th class="r">QSC 준수율</th><th>최근 미흡·개선 필요</th></tr></thead>
       <tbody>${per.map(x => `<tr ${x.latest ? `class="click" data-open="${esc(x.latest.id)}" tabindex="0"` : ""}>
-        <td>${esc(x.s.name)}</td><td class="r num">${x.days}/${elapsed}일</td><td class="num">${x.lastSelf ? esc(basisDate(x.lastSelf)) : "-"}</td>
+        <td>${esc(x.s.name)}</td><td class="r num">${x.days}/${elapsed}일</td><td class="r num">${x.cnt}</td><td class="num">${x.lastSelf ? esc(basisDate(x.lastSelf)) : "-"}</td>
         <td class="r num">${x.wait || "-"}</td><td class="r num">${x.qsc}</td><td class="r num">${x.qscRate === null ? "-" : x.qscRate + "%"}</td>
         <td class="wrap">${esc(x.latestN.join(", ") || (x.latest ? "없음" : "-"))}</td></tr>`).join("")}</tbody></table></div>` : ""}
     <h2>점검 목록</h2>
@@ -2049,7 +2037,7 @@ async function viewAdminStats(kind = "store") {
       : (activeStores.length ? `<div class="notice info">${mon}월에 모든 매장의 ${esc(cl.label)}이 제출됐습니다.</div>` : "")}
     ${bySv.length ? `<h2>SV별 담당 매장</h2><div class="tbl-wrap"><table>
       <thead><tr><th>담당 SV</th><th class="r">담당 매장</th><th class="r">제출 매장</th><th style="width:20%"></th>
-        ${isSelf ? `<th class="r">매장당 평균 제출일</th>` : `<th class="r">점검 건수</th>`}<th class="r">평균 ${esc(cl.rateWord)}</th><th>제출이 없는 매장</th></tr></thead>
+        ${isSelf ? `<th class="r">매장당 평균 점검한 날</th>` : `<th class="r">점검 건수</th>`}<th class="r">평균 ${esc(cl.rateWord)}</th><th>제출이 없는 매장</th></tr></thead>
       <tbody>${bySv.map(x => `<tr><td>${esc(x.name)}</td><td class="r num">${x.total}</td><td class="r num">${x.seen}</td>
         <td><div class="bar y"><i style="width:${x.total ? Math.round(x.seen / x.total * 100) : 0}%"></i></div></td>
         <td class="r num">${isSelf ? `${x.avgDays}/${elapsed}일` : x.count}</td><td class="r num">${x.avg === null ? "-" : x.avg + "%"}</td>
@@ -2057,10 +2045,10 @@ async function viewAdminStats(kind = "store") {
     <div class="split">
       <div><h2>매장별</h2>
         ${activeStores.length ? `<div class="tbl-wrap"><table>
-        <thead><tr><th>매장</th><th>담당</th>${isSelf ? `<th class="r">제출일</th><th>최근 제출</th>` : `<th class="r">방문</th><th>최근 방문</th>`}<th class="r">평균 ${esc(cl.rateWord)}</th><th>최근 ${esc(cl.nWord)}</th></tr></thead>
+        <thead><tr><th>매장</th><th>담당</th>${isSelf ? `<th class="r">점검한 날</th><th class="r">점검 횟수</th><th>최근 제출</th>` : `<th class="r">방문</th><th>최근 방문</th>`}<th class="r">평균 ${esc(cl.rateWord)}</th><th>최근 ${esc(cl.nWord)}</th></tr></thead>
         <tbody>${byStore.map(x => `<tr ${x.last ? `class="click" data-open="${esc(x.last.id)}" tabindex="0"` : ""}>
           <td>${esc(x.s.name)}</td><td>${esc(svNameOf(x.s) || "-")}</td>
-          <td class="r num">${isSelf ? `${x.days}/${elapsed}` : x.list.length}</td><td class="num">${x.last ? esc(basisDate(x.last)) : "-"}</td>
+          <td class="r num">${isSelf ? `${x.days}/${elapsed}` : x.list.length}</td>${isSelf ? `<td class="r num">${x.list.length}</td>` : ""}<td class="num">${x.last ? esc(basisDate(x.last)) : "-"}</td>
           <td class="r num">${x.avg === null ? "-" : x.avg + "%"}</td><td class="wrap">${esc(x.lastN.join(", ") || (x.last ? "없음" : "-"))}</td></tr>`).join("")}
         </tbody></table></div>` : `<div class="empty">등록된 매장이 없습니다.</div>`}
       </div>
