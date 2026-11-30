@@ -7,7 +7,7 @@
 <meta name="description" content="파티시에가 손수 만든 벤슨 크리스마스 아이스크림 케이크, 사전예약 30% 할인 (11.20 ~ 12.13). 원하는 날 매장에서 픽업하세요.">
 <meta property="og:title" content="벤슨 크리스마스 아이스크림 케이크 사전예약 30% 할인">
 <meta property="og:description" content="파티시에가 손수 만든 크리스마스 아이스크림 케이크. 11.20 ~ 12.13 사전예약 시 30% 할인.">
-<meta name="theme-color" content="#A91F2C">
+<meta name="theme-color" content="#2B1912">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,6 +33,8 @@
     --pine: #1E4A35;          /* 전나무 그린 */
     --pine-deep: #153626;
     --warm: #F6F2EA;
+    --choco: #2B1912;         /* 연출컷 배경(벽) 색 */
+    --choco-deep: #1F110B;
     --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
     box-sizing: border-box;
   }
@@ -42,36 +44,43 @@
   body {
     font-family: var(--font);
     color: var(--ink);
-    background: var(--xmas-deep);
+    background: var(--choco);
     -webkit-font-smoothing: antialiased;
     word-break: keep-all;
   }
   .wrap { max-width: 480px; margin: 0 auto; }
 
-  /* ---------- Hero (크리스마스) ---------- */
+  /* ---------- Hero (크리스마스 연출컷 배경) ---------- */
   .hero {
     position: relative;
     overflow: hidden;
-    padding: calc(env(safe-area-inset-top, 0px) + 22px) 24px 0;
     text-align: center;
     color: #fff;
-    background: radial-gradient(130% 75% at 50% 0%, var(--xmas-hi) 0%, var(--xmas) 48%, var(--xmas-deep) 100%);
+    /* 위는 벽 색, 아래는 테이블 색 → 사진 아래 여백이 자연스럽게 이어짐 */
+    background: var(--choco);
   }
-  /* 눈 덮인 언덕 — 아래 흰 신청서와 이어지는 눈밭 */
-  .hero::after {
-    content: "";
-    position: absolute;
-    left: 50%; bottom: -690px;
-    width: 1100px; height: 760px;
-    transform: translateX(-50%);
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 -10px 0 rgba(255,255,255,.18);
-    z-index: 0;
+  .hero-copy {
+    position: relative; z-index: 2;
+    padding: calc(env(safe-area-inset-top, 0px) + 22px) 24px 0;
+    text-shadow: 0 2px 14px rgba(20, 8, 4, .55);
   }
-  .hero > * { position: relative; z-index: 1; }
+  /* 글자 뒤를 살짝 어둡게 — 트리 조명 위에서도 잘 읽히게 */
+  .hero-copy::before {
+    content: ""; position: absolute; z-index: -1;
+    left: -10%; right: -10%; top: 0; bottom: -150px;
+    background: radial-gradient(70% 60% at 50% 42%, rgba(31,17,11,.55) 0%, rgba(31,17,11,0) 100%);
+    pointer-events: none;
+  }
+  .hero-photo {
+    position: relative; z-index: 0;
+    display: block; width: 100%; height: auto;
+    aspect-ratio: 516 / 681; object-fit: cover; object-position: 50% 100%;
+    margin-top: -150px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 26%);
+  }
   /* 내리는 눈 (두 겹, 속도 다르게) */
-  .hero > .snow { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .hero > .snow { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: .7; }
   .snow::before, .snow::after {
     content: ""; position: absolute; left: 0; right: 0; top: -260px; bottom: 0;
     background-repeat: repeat;
@@ -98,19 +107,15 @@
   @keyframes snowfall { to { transform: translateY(var(--fall)); } }
   @media (prefers-reduced-motion: reduce) { .snow::before, .snow::after { animation: none; } }
 
-  /* 눈밭 위 전나무 */
-  .tree { position: absolute; z-index: 1; bottom: 38px; width: auto; pointer-events: none; }
-  .tree.t1 { left: 10px; height: 74px; }
-  .tree.t2 { left: 58px; height: 46px; bottom: 34px; }
-  .tree.t3 { right: 14px; height: 60px; }
-
-  .logo { display: block; text-align: left; height: 30px; margin-bottom: 14px; }
+  .logo { display: block; text-align: left; height: 30px; margin-bottom: 18px; }
+  .logo img { filter: drop-shadow(0 1px 6px rgba(20,8,4,.5)); }
   .logo img { display: block; height: 30px; width: auto; }
   .pill {
     display: inline-block; margin: 0;
     padding: 9px 28px; border-radius: 999px;
     background: var(--cream); color: var(--xmas-deep);
     font-size: 17px; font-weight: 800; letter-spacing: -0.02em;
+    text-shadow: none;
   }
   .hand {
     margin: 18px 0 4px;
@@ -125,17 +130,21 @@
   }
   .hero h1 .main {
     display: block; margin-top: 4px;
-    font-size: clamp(36px, 11vw, 52px); line-height: 1.1;
+    font-size: clamp(30px, 10.4vw, 52px); line-height: 1.1;
+    white-space: nowrap;
   }
   .period {
     display: inline-block; margin: 16px 0 0;
     padding: 6px 16px; border-radius: 999px;
-    border: 1.5px solid rgba(255,255,255,.55);
+    border: 1.5px solid rgba(255,255,255,.6);
+    background: rgba(31,17,11,.35);
     font-size: 18px; font-weight: 700; letter-spacing: .02em;
     font-variant-numeric: tabular-nums;
   }
-  .hero-img { display: block; width: 78%; max-width: 340px; margin: 18px auto -6px; }
-  .hero-spacer { height: 96px; }
+
+  /* ---------- 메뉴 이미지 (연출컷 아래) ---------- */
+  .menu-posters { position: relative; z-index: 1; background: var(--choco); padding-bottom: 40px; }
+  .menu-posters img { display: block; width: 100%; height: auto; }
 
   /* ---------- Form sheet ---------- */
   .sheet {
@@ -151,6 +160,7 @@
     border-radius: 14px; background: var(--warm);
     font-size: 14px; line-height: 1.65; color: var(--ink);
   }
+  .notice-title { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
   .notice ul { margin: 0; padding-left: 18px; }
   .notice li + li { margin-top: 2px; }
   .notice b { font-weight: 800; color: var(--xmas-deep); }
@@ -294,17 +304,22 @@ src="https://www.facebook.com/tr?id=1686148093182564&ev=PageView&noscript=1"
 <div class="wrap">
   <header class="hero">
     <div class="snow" aria-hidden="true"></div>
-    <div class="logo" id="logo"><img src="logo-benson-white.svg" alt="Benson" width="111" height="30"></div>
-    <p class="pill">픽업 사전예약 혜택</p>
-    <p class="hand">파티시에가 손수 만든</p>
-    <h1><span class="sub">크리스마스 아이스크림 케이크</span><span class="main" id="heroDiscount">사전예약 30% 할인</span></h1>
-    <p class="period" id="periodLabel">11.20 ~ 12.13</p>
-    <img class="hero-img" id="heroImg" alt="" hidden>
-    <div class="hero-spacer"></div>
-    <svg class="tree t1" viewBox="0 0 40 62" aria-hidden="true"><path fill="#F3E2B3" d="M20 0l1.6 3.4 3.7.4-2.8 2.5.8 3.7L20 8.2 16.7 10l.8-3.7-2.8-2.5 3.7-.4z"/><path fill="#1E4A35" d="M20 7l11 15H9zM20 15l14 18H6zM20 25l17 22H3z"/><path fill="#fff" d="M9 22c3-1.6 5 .6 7-.6s4 1.2 6 0 4 .8 9 .6l-1.6 2.2c-3 .3-5-1-7 .2s-4-.8-6 .2-4-.6-6.2.4zM6 33c4-1.6 6 .7 8.4-.4s4.8 1.2 7.2 0 5 .8 12.4.4L32 35.4c-4 .4-6.6-1-9 .2s-5-.8-7.4.2-5-.6-7.6.4zM3 47c5-1.6 7.2.8 10.2-.4s6 1.2 9 0 6 .8 14.8.4L35 49.5c-5 .4-8-1-11 .2s-6-.8-9 .2-6-.6-9.5.4z"/><path fill="#5B3A29" d="M17.5 47h5v9h-5z"/></svg>
-    <svg class="tree t2" viewBox="0 0 40 62" aria-hidden="true"><path fill="#24573F" d="M20 4l11 16H9zM20 13l14 19H6zM20 24l17 23H3z"/><path fill="#fff" d="M20 4l3.4 5c-2-.8-4.8-.8-6.8 0z"/><path fill="#5B3A29" d="M17.5 47h5v9h-5z"/></svg>
-    <svg class="tree t3" viewBox="0 0 40 62" aria-hidden="true"><path fill="#1E4A35" d="M20 2l11 17H9zM20 12l14 19H6zM20 23l17 24H3z"/><path fill="#fff" d="M20 2l3.6 5.6c-2.2-.9-5-.9-7.2 0zM9 19c3-1.4 5 .6 7-.5s4 1.1 6 0 4 .7 9 .5l-1.6 2c-3 .3-5-.9-7 .2s-4-.7-6 .2-4-.5-6.2.4zM6 31c4-1.5 6 .7 8.4-.4s4.8 1.1 7.2 0 5 .8 12.4.4L32 33.3c-4 .4-6.6-.9-9 .2s-5-.7-7.4.2-5-.6-7.6.4z"/><path fill="#5B3A29" d="M17.5 47h5v9h-5z"/></svg>
+    <div class="hero-copy">
+      <div class="logo" id="logo"><img src="logo-benson-white.svg" alt="Benson" width="111" height="30"></div>
+      <p class="pill">픽업 사전예약 혜택</p>
+      <p class="hand">파티시에가 손수 만든</p>
+      <h1><span class="sub">크리스마스 아이스크림 케이크</span><span class="main" id="heroDiscount">사전예약 30% 할인</span></h1>
+      <p class="period" id="periodLabel">11.20 ~ 12.13</p>
+    </div>
+    <img class="hero-photo" id="heroImg" src="xmas-hero.jpg" width="774" height="1022" alt="벤슨 크리스마스 아이스크림 케이크 연출 사진" fetchpriority="high">
   </header>
+
+  <section class="menu-posters" aria-label="크리스마스 케이크 메뉴">
+    <img src="xmas-poster-holiday.jpg" width="960" height="1362" loading="lazy" decoding="async"
+         alt="Holiday Special Edition — 홀리데이 스트로베리 기프트 박스, 초콜릿무스 원더랜드">
+    <img src="xmas-poster-petit.jpg" width="960" height="1362" loading="lazy" decoding="async"
+         alt="petit Cake — 위시트리 저지밀크 쁘띠, 시크릿산타 스트로베리 쁘띠, 디어마이 초코무스 쁘띠">
+  </section>
 
   <main class="sheet">
     <div id="setupWarning" class="setup-warning" hidden></div>
@@ -312,6 +327,7 @@ src="https://www.facebook.com/tr?id=1686148093182564&ev=PageView&noscript=1"
 
     <form id="form" novalidate>
       <div class="notice">
+        <p class="notice-title">유의사항</p>
         <ul>
           <li><b id="pickupRangeNote">픽업은 12월 21일(월) ~ 25일(금), 정해진 날짜에만 가능해요.</b></li>
           <li>신청 후 받는 <b>예약 확인 링크</b>에서 확정 여부를 볼 수 있어요. (확정 문자는 따로 보내지 않아요)</li>
@@ -431,7 +447,7 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 /* ---------- 브랜드 이미지 ---------- */
 if (BRAND.logoUrl) $("logo").innerHTML = `<img src="${BRAND.logoUrl}" alt="Benson">`;
-if (BRAND.heroImageUrl) { $("heroImg").src = BRAND.heroImageUrl; $("heroImg").alt = "벤슨 케이크"; $("heroImg").hidden = false; }
+if (BRAND.heroImageUrl) $("heroImg").src = BRAND.heroImageUrl;   // config.js에서 다른 사진으로 바꿀 때만
 
 /* ---------- 설정 확인 ---------- */
 const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
