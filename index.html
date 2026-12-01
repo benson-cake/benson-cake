@@ -255,6 +255,25 @@
   .outsourcing { margin: 16px 0 0; font-size: 12px; line-height: 1.6; color: var(--mute); }
   .outsourcing a { color: var(--navy); }
 
+  /* ---------- 첫 화면 '아래로' 안내 (스크롤하면 사라짐) ---------- */
+  .scroll-cue {
+    position: fixed; left: 50%; z-index: 9;
+    bottom: calc(94px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 16px 10px 20px; border: 0; border-radius: 999px;
+    background: rgba(255,255,255,.95); color: var(--choco);
+    box-shadow: 0 6px 22px rgba(20,8,4,.38);
+    font: 800 15px/1 var(--font); letter-spacing: -0.02em; white-space: nowrap;
+    cursor: pointer;
+    transition: opacity .25s, transform .25s, visibility .25s;
+  }
+  .scroll-cue svg { width: 18px; height: 18px; flex: none; animation: cue-bounce 1.4s ease-in-out infinite; }
+  .scroll-cue.gone { opacity: 0; visibility: hidden; transform: translate(-50%, 12px); pointer-events: none; }
+  .scroll-cue:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+  @keyframes cue-bounce { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .scroll-cue svg { animation: none; } .scroll-cue { transition: none; } }
+
   /* ---------- Sticky CTA ---------- */
   .cta-bar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
@@ -432,6 +451,25 @@ src="https://www.facebook.com/tr?id=1686148093182564&ev=PageView&noscript=1"
 
   </main>
 </div>
+
+<button type="button" class="scroll-cue" id="scrollCue" aria-label="아래로 내려 케이크 메뉴 보기">
+  케이크 메뉴 보기
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<script>
+  // 첫 화면에서 '아래로 내려 보세요' 안내. 누르면 메뉴로 이동, 조금이라도 내리면 사라짐
+  (() => {
+    const cue = document.getElementById("scrollCue");
+    const target = document.querySelector(".menu-posters") || document.querySelector(".sheet");
+    const update = () => cue.classList.toggle("gone", window.scrollY > 80);
+    cue.addEventListener("click", () => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+  })();
+</script>
 
 <div class="cta-bar" id="ctaBar">
   <div class="wrap">
