@@ -255,24 +255,32 @@
   .outsourcing { margin: 16px 0 0; font-size: 12px; line-height: 1.6; color: var(--mute); }
   .outsourcing a { color: var(--navy); }
 
-  /* ---------- 첫 화면 '아래로' 안내 (스크롤하면 사라짐) ---------- */
+  /* ---------- '아래로 내리기' 안내 (왼쪽 아래 · 누를 때마다 한 화면씩 내려감) ---------- */
   .scroll-cue {
-    position: fixed; left: 50%; z-index: 9;
-    bottom: calc(94px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%);
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 10px 16px 10px 20px; border: 0; border-radius: 999px;
-    background: rgba(255,255,255,.95); color: var(--choco);
+    position: fixed; z-index: 9;
+    left: max(14px, calc(50% - 226px));     /* 본문(최대 480px) 왼쪽 끝에 맞춤 */
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; gap: 10px;
+    max-width: calc(100% - 28px);
+    padding: 9px 16px 9px 9px; border: 0; border-radius: 18px;
+    background: rgba(255,255,255,.96); color: var(--choco); text-align: left;
     box-shadow: 0 6px 22px rgba(20,8,4,.38);
-    font: 800 15px/1 var(--font); letter-spacing: -0.02em; white-space: nowrap;
-    cursor: pointer;
+    font-family: var(--font); cursor: pointer;
     transition: opacity .25s, transform .25s, visibility .25s;
   }
-  .scroll-cue svg { width: 18px; height: 18px; flex: none; animation: cue-bounce 1.4s ease-in-out infinite; }
-  .scroll-cue.gone { opacity: 0; visibility: hidden; transform: translate(-50%, 12px); pointer-events: none; }
+  .scroll-cue .ico {
+    flex: none; display: grid; place-items: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--xmas); color: #fff;
+  }
+  .scroll-cue .ico svg { width: 20px; height: 20px; animation: cue-bounce 1.4s ease-in-out infinite; }
+  .scroll-cue .tx { display: flex; flex-direction: column; gap: 3px; }
+  .scroll-cue .tx small { font-size: 12.5px; font-weight: 700; line-height: 1.2; color: #8A6A58; }
+  .scroll-cue .tx b { font-size: 14px; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; }
+  .scroll-cue.gone { opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none; }
   .scroll-cue:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
-  @keyframes cue-bounce { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(4px); } }
-  @media (prefers-reduced-motion: reduce) { .scroll-cue svg { animation: none; } .scroll-cue { transition: none; } }
+  @keyframes cue-bounce { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+  @media (prefers-reduced-motion: reduce) { .scroll-cue .ico svg { animation: none; } .scroll-cue { transition: none; } }
 
   /* ---------- Sticky CTA ---------- */
   .cta-bar {
@@ -452,21 +460,30 @@ src="https://www.facebook.com/tr?id=1686148093182564&ev=PageView&noscript=1"
   </main>
 </div>
 
-<button type="button" class="scroll-cue" id="scrollCue" aria-label="아래로 내려 케이크 메뉴 보기">
-  케이크 메뉴 보기
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<button type="button" class="scroll-cue" id="scrollCue" aria-label="한 화면 아래로 내리기. 아래로 내리시면 케이크 메뉴 확인 및 예약이 가능합니다">
+  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <span class="tx"><small>아래로 내리시면</small><b>케이크 메뉴 확인 및 예약이 가능합니다</b></span>
 </button>
 <script>
-  // 첫 화면에서 '아래로 내려 보세요' 안내. 누르면 메뉴로 이동, 조금이라도 내리면 사라짐
+  // 누를 때마다 한 화면씩 아래로. 예약 신청서(유의사항)에 도착하면 안내는 사라짐
   (() => {
     const cue = document.getElementById("scrollCue");
-    const target = document.querySelector(".menu-posters") || document.querySelector(".sheet");
-    const update = () => cue.classList.toggle("gone", window.scrollY > 80);
+    const sheet = document.querySelector(".sheet");
+    const sheetTop = () => (sheet ? sheet.getBoundingClientRect().top + window.scrollY : Infinity);
+    const update = () => {
+      const arrived = sheet && sheet.getBoundingClientRect().top < window.innerHeight * 0.6;
+      cue.classList.toggle("gone", !!arrived);
+    };
     cue.addEventListener("click", () => {
+      const bar = document.getElementById("ctaBar");                // 아래 고정 버튼 영역
+      const barH = bar ? bar.offsetHeight : 0;
+      const page = Math.max(window.innerHeight - barH - 40, 200);   // 한 화면(아래 버튼 영역 제외, 40px 겹침)
+      const next = Math.min(window.scrollY + page, sheetTop() - 12); // 신청서를 지나치지 않게
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (target) target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      window.scrollTo({ top: next, behavior: reduce ? "auto" : "smooth" });
     });
     window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     update();
   })();
 </script>
