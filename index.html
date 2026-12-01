@@ -185,21 +185,24 @@
   textarea { min-height: 84px; resize: vertical; }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy); background: #fff; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .cake-list { display: grid; gap: 8px; }
+  .cake-list { display: grid; gap: 14px; }
   .cake-row {
-    display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nm nm" "pr st";
-    align-items: end; gap: 8px 12px;
-    padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--field);
-    transition: border-color .15s, background-color .15s;
+    display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nm nm" "ds ds" "pr st";
+    align-items: end; gap: 6px 12px;
+    padding: 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--field);
+    transition: border-color .15s, background-color .15s, box-shadow .15s;
   }
-  .cake-row.has-img { grid-template-columns: 84px 1fr auto; grid-template-areas: "im nm nm" "im pr st"; align-items: center; }
+  /* 사진이 있으면 카드형: 사진(4:3) 위, 이름·설명·가격·수량 아래 */
+  .cake-row.has-img { grid-template-areas: "im im" "nm nm" "ds ds" "pr st"; padding: 0 0 14px; overflow: hidden; background: #fff; }
+  .cake-row.has-img > :not(.thumb) { margin-left: 14px; margin-right: 14px; }
+  .cake-row.has-img .nm { margin-top: 6px; }
   .cake-row .thumb {
-    grid-area: im; display: block; width: 84px; height: 84px;
-    object-fit: cover; border-radius: 10px; background: #fff;
-    border: 1px solid var(--line);
+    grid-area: im; display: block; width: 100%; height: auto;
+    aspect-ratio: 4 / 3; object-fit: cover; background: var(--warm);
   }
-  .cake-row.on { border-color: var(--navy); background: #FBF4E1; }
-  .cake-row .nm { grid-area: nm; font-size: 16px; font-weight: 700; line-height: 1.35; }
+  .cake-row.on { border-color: var(--navy); background: #FBF4E1; box-shadow: 0 0 0 1.5px var(--navy) inset; }
+  .cake-row .nm { grid-area: nm; font-size: 17px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; }
+  .cake-row .ds { grid-area: ds; margin: 0 0 4px; font-size: 14px; line-height: 1.55; color: var(--mute); word-break: keep-all; }
   .cake-row .pr { grid-area: pr; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
   .cake-row .stepper { grid-area: st; }
   .pr .was { font-size: 13px; color: #8A98A8; white-space: nowrap; }
@@ -545,12 +548,13 @@ if (CAKES.length) {
     if (c.image) {
       const img = document.createElement("img");
       img.className = "thumb"; img.src = c.image; img.alt = name;
-      img.width = 400; img.height = 400; img.loading = "lazy"; img.decoding = "async";
+      img.width = 800; img.height = 600; img.loading = "lazy"; img.decoding = "async";
       img.onerror = () => { img.remove(); row.classList.remove("has-img"); };
       row.classList.add("has-img"); row.appendChild(img);
     }
     const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = name;
     row.appendChild(nm);
+    if (c && c.desc) { const ds = document.createElement("p"); ds.className = "ds"; ds.textContent = c.desc; row.appendChild(ds); }
     if (cakePrice(c)) row.appendChild(priceTag(c));
     const st = document.createElement("div"); st.className = "stepper"; st.setAttribute("role", "group"); st.setAttribute("aria-label", `${name} 수량`);
     const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", `${name} 1개 빼기`);

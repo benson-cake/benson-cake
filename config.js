@@ -85,14 +85,23 @@ export const PICKUP_DATES = { first: "2026-12-21", last: "2026-12-25" };
 export const PREORDER_DISCOUNT_RATE = 30;
 
 // 예약 가능 케이크 7종 (정가 price → 사전예약가 sale). image는 저장소에 올린 사진 파일 이름.
+// desc: 신청 화면 케이크 카드에 보이는 제품 설명 (비워 두면 표시 안 함)
+// image: 4:3 가로 사진 권장 (현재 800×600)
 export const CAKES = [
-  { name: "홀리데이 스트로베리 기프트박스",   price: 39000, sale: 27300, image: "xmas-holiday-strawberry-giftbox.jpg" },
-  { name: "초콜릿무스 원더랜드",             price: 43000, sale: 30100, image: "xmas-chocolate-mousse-wonderland.jpg" },
-  { name: "피스타치오 베리가든",             price: 39000, sale: 27300, image: "xmas-pistachio-berry-garden.jpg" },
-  { name: "초콜릿 기프트박스",               price: 39000, sale: 27300, image: "xmas-chocolate-giftbox.jpg" },
-  { name: "위시트리 저지밀크 쁘띠 케이크",     price: 15000, sale: 10500, image: "xmas-wishtree-petit.jpg" },
-  { name: "시크릿산타 스트로베리 쁘띠 케이크", price: 15000, sale: 10500, image: "xmas-secretsanta-petit.jpg" },
-  { name: "디어마이 초코무스 쁘띠 케이크",     price: 15000, sale: 10500, image: "xmas-dearmy-petit.jpg" }
+  { name: "홀리데이 스트로베리 기프트박스",   price: 39000, sale: 27300, image: "menu-holiday-strawberry-giftbox.jpg",
+    desc: "수제로 만든 초콜릿 크리스마스 선물상자에 스트로베리 아이스크림을 담은 매력적인 케이크" },
+  { name: "초콜릿무스 원더랜드",             price: 43000, sale: 30100, image: "menu-chocolate-mousse-wonderland.jpg",
+    desc: "초콜릿무스 아이스크림에 벤슨 원더랜드를 담은 연말 분위기의 케이크" },
+  { name: "피스타치오 베리가든",             price: 39000, sale: 27300, image: "menu-pistachio-berry-garden.jpg",
+    desc: "피스타치오 아이스크림에 상큼한 라즈베리를 더한 매력적인 케이크" },
+  { name: "초콜릿 기프트박스",               price: 39000, sale: 27300, image: "menu-chocolate-giftbox.jpg",
+    desc: "초콜릿으로 만든 선물상자에 초콜릿무스 아이스크림을 담은 고급스러운 케이크" },
+  { name: "위시트리 저지밀크 쁘띠 케이크",     price: 15000, sale: 10500, image: "menu-wishtree-petit.jpg",
+    desc: "소원을 비는 위시트리와 저지밀크 아이스크림의 귀엽고 감동적인 만남" },
+  { name: "시크릿산타 스트로베리 쁘띠 케이크", price: 15000, sale: 10500, image: "menu-secretsanta-petit.jpg",
+    desc: "선물을 전하는 시크릿산타와 스트로베리 아이스크림의 귀엽고 비밀스러운 만남" },
+  { name: "디어마이 초코무스 쁘띠 케이크",     price: 15000, sale: 10500, image: "menu-dearmy-petit.jpg",
+    desc: "산타의 친구 초코무스와 초콜릿무스 아이스크림의 귀엽고 달콤한 만남" }
 ];
 
 export const MAX_QTY = 5;            // 케이크 1종당 최대 수량 (여러 종류를 함께 담을 수 있음)
