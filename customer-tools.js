@@ -1,6 +1,8 @@
 // 고객 화면(신청 완료·예약 확인)에서 함께 쓰는 기능: 예약 내용 공유
 // 확정 문자를 보내지 않는 대신, 고객이 예약 내용을 직접 저장해 두도록 돕습니다.
 import { STORE_PHONES, PREORDER_DISCOUNT_RATE } from "./config.js";
+import * as CFG from "./config.js";
+const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -20,7 +22,7 @@ export function reservationText(r, statusUrl) {
   return [
     "[벤슨] 크리스마스 케이크 픽업 예약",
     `예약번호: ${r.code}`,
-    `픽업 매장: ${r.store}${tel ? ` (${tel})` : ""}`,
+    `픽업 매장: ${storeLabel(r.store)}${tel ? ` (${tel})` : ""}`,
     `픽업 일시: ${prettyDate(r.pickupDate)} ${r.pickupTime}`,
     `주문 상품 (총 ${r.qty}개)`,
     ...itemsOf(r).map((i) => `- ${i.name} ${i.qty}개`),

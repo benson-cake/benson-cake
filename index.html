@@ -498,6 +498,8 @@ src="https://www.facebook.com/tr?id=1686148093182564&ev=PageView&noscript=1"
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import * as CFG from "./config.js";
+const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, BRAND, STORES, STORE_PHONES, CAKES, MAX_QTY, MIN_DAYS_AHEAD, MAX_DAYS_AHEAD, PICKUP_TIME, PRIVACY, RESERVE_PERIOD, PICKUP_DATES, PREORDER_DISCOUNT_RATE, salePriceOf, CAMPAIGN } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -561,8 +563,8 @@ lockForPeriod();
 
 /* ---------- 선택지 채우기 ---------- */
 const storeSel = $("store");
-[...STORES].sort((a, b) => a.localeCompare(b, "ko")).forEach((s) => {
-  storeSel.add(new Option(s.replace(/^벤슨\s*/, ""), s));
+[...STORES].sort((a, b) => storeLabel(a).localeCompare(storeLabel(b), "ko")).forEach((s) => {
+  storeSel.add(new Option(storeLabel(s).replace(/^벤슨\s*/, ""), s));
 });
 
 storeSel.addEventListener("change", () => {

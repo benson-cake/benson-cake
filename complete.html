@@ -127,6 +127,8 @@ src="https://www.facebook.com/tr?id=1686148093182564&ev=PageView&noscript=1"
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import * as CFG from "./config.js";
+const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, BRAND, STORE_PHONES, salePriceOf } from "./config.js";
 import { payNote, wireSaveButtons } from "./customer-tools.js";
 
@@ -148,8 +150,8 @@ function showContact(store, show = true) {
   const tel = STORE_PHONES[store];
   if (!tel || !show) { $("contact").hidden = true; return; }
   $("callBtn").href = `tel:${tel.replace(/[^0-9]/g, "")}`;
-  $("callBtn").setAttribute("aria-label", `${store}에 전화하기 ${tel}`);
-  $("callStore").textContent = `${store} 전화하기`;
+  $("callBtn").setAttribute("aria-label", `${storeLabel(store)}에 전화하기 ${tel}`);
+  $("callStore").textContent = `${storeLabel(store)} 전화하기`;
   $("callNumber").textContent = tel;
   $("contact").hidden = false;
 }
@@ -173,7 +175,7 @@ if (!id) {
       const r = snap.data();
       $("code").textContent = r.code;
       const rows = [
-        ["픽업 매장", r.store],
+        ["픽업 매장", storeLabel(r.store)],
         ["픽업 일시", `${prettyDate(r.pickupDate)} ${r.pickupTime}`],
         ["케이크", Array.isArray(r.items) && r.items.length ? r.items.map((i) => `${i.name} ${i.qty}개`).join("\n") : `${r.cake} ${r.qty}개`],
         ["총 수량", `${r.qty}개`]

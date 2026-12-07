@@ -340,6 +340,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import * as CFG from "./config.js";
+const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, STORES, MESSAGES, PICKUP_TIME, CAKES, STORE_PHONES, salePriceOf, CAMPAIGN, LEGACY_CAMPAIGN } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -401,7 +403,7 @@ const itemsOf = (r) => Array.isArray(r.items) && r.items.length ? r.items : [{ n
 const CAKE_NAMES = CAKES.map((c) => (typeof c === "string" ? c : c.name));
 const fill = (tpl, r) => tpl
   .replaceAll("{items}", itemsOf(r).map((i) => `- ${i.name} ${i.qty}개`).join("\n"))
-  .replaceAll("{name}", r.name).replaceAll("{store}", r.store)
+  .replaceAll("{name}", r.name).replaceAll("{store}", storeLabel(r.store))
   .replaceAll("{storePhone}", STORE_PHONES[r.store] || "매장")
   .replaceAll("{datetime}", `${prettyLong(r.pickupDate)} ${r.pickupTime}`)
   .replaceAll("{cake}", r.cake).replaceAll("{qty}", String(r.qty))
