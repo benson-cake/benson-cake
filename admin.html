@@ -181,6 +181,8 @@
 
   /* 대시보드 (매장별 집계표) */
   .tab.dash-tab { margin-left: 6px; }
+  table.st td.strong { font-weight: 800; color: var(--navy); }
+  table.st.day td:first-child { white-space: nowrap; }
   .dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .dash > * { min-width: 0; }
   .dash-warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 13px; font-weight: 600; }
@@ -722,6 +724,23 @@ function storeAgg(list) {
   return a;
 }
 
+// 일자별(신청한 날, 한국 시간) 집계 — 수량 기준. 총 금액 = (확정 + 미확정) 수량 × 예약별 할인가
+function dayAgg(list) {
+  const a = { total: 0, conf: 0, open: 0, off: 0, amt: 0, unpriced: 0 };
+  list.forEach((r) => {
+    const rate = rateOf(r);
+    itemsOf(r).forEach((i) => {
+      const q = Number(i.qty) || 0;
+      a.total += q;
+      if (OFF_ST.includes(r.status)) { a.off += q; return; }
+      if (CONF_ST.includes(r.status)) a.conf += q; else a.open += q;
+      const p = priceAt(i.name, rate);
+      if (p == null) a.unpriced += q; else a.amt += p * q;
+    });
+  });
+  return a;
+}
+
 let dashTables = {};   // 표 복사용
 function renderDash(base) {
   const master = me.role === "master";
@@ -751,7 +770,23 @@ function renderDash(base) {
     <tbody>${mxRows.length > 1 ? `<tr class="sum"><td>합계</td>${mxCakes.map((n) => `<td>${num(cakeTot[n])}</td>`).join("")}<td>${num(mxTotal)}</td></tr>` : ""}
     ${mxRows.map((x) => `<tr><td>${esc(x.store)}</td>${mxCakes.map((n) => td(x.cakes[n] || 0)).join("")}<td>${num(x.conf + x.open)}</td></tr>`).join("")}</tbody></table>` : "";
 
+  // 일자별 예약 현황 (신청일 기준, 오래된 날짜부터, 합계는 맨 아래)
+  const byDay = new Map();
+  base.forEach((r) => {
+    const d = r.createdAt && r.createdAt.toDate ? kstYmdOf(r.createdAt.toDate()) : "날짜 없음";
+    if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(r);
+  });
+  const days = [...byDay.keys()].sort().map((d) => ({ day: d, ...dayAgg(byDay.get(d)) }));
+  const dsum = days.reduce((t, x) => ({ total: t.total + x.total, conf: t.conf + x.conf, open: t.open + x.open, off: t.off + x.off, amt: t.amt + x.amt, unpriced: t.unpriced + x.unpriced }),
+    { total: 0, conf: 0, open: 0, off: 0, amt: 0, unpriced: 0 });
+  const dHead = ["날짜", "총 예약수량", "확정", "미확정", "확정+미확정", "취소 및 노쇼", "총 금액"];
+  const dRow = (x, label, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}><td>${esc(label)}</td>${td(x.total)}${td(x.conf)}${td(x.open)}<td class="strong">${num(x.conf + x.open)}</td>${td(x.off)}<td class="amt">${num(x.amt)}</td></tr>`;
+  const wk = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? ["일", "월", "화", "수", "목", "금", "토"][new Date(d + "T00:00:00+09:00").getDay()] : "";
+  const dayTable = days.length ? `<table class="st day"><thead><tr>${dHead.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+    <tbody>${days.map((x) => dRow(x, wk(x.day) ? `${x.day} (${wk(x.day)})` : x.day)).join("")}${dRow(dsum, "합계", "sum")}</tbody></table>` : "";
+
   dashTables = {
+    daily: [dHead, ...days.map((x) => [x.day, x.total, x.conf, x.open, x.conf + x.open, x.off, x.amt]), ["합계", dsum.total, dsum.conf, dsum.open, dsum.conf + dsum.open, dsum.off, dsum.amt]],
     store: [head, ["합계", sum.total, sum.conf, sum.open, sum.off, sum.amt], ...all.map((x) => [x.store, x.total, x.conf, x.open, x.off, x.amt])],
     matrix: [["매장", ...mxCakes, "합계"], ["합계", ...mxCakes.map((n) => cakeTot[n]), mxTotal],
       ...mxRows.map((x) => [x.store, ...mxCakes.map((n) => x.cakes[n] || 0), x.conf + x.open])]
@@ -768,8 +803,15 @@ function renderDash(base) {
       <div class="tbl-wrap">${storeTable}</div>
       ${empty.length ? `<p class="notice"><b>예약 없는 매장 ${empty.length}곳</b> · ${empty.map(esc).join(", ")}</p>` : ""}
       <p class="notice">수량 기준 · 총 수량 = 확정 + 미확정 + 취소 및 노쇼 · 확정 = 확정 + 픽업 완료 · 미확정 = 확인 필요 + 시간 조정 중 ·
-        확정 금액 = 확정 수량 × 사전예약가(부가세 포함). 확정 금액이 높은 매장부터 보여요. [표 복사] 후 엑셀에 붙여넣으면 칸이 나뉘어 들어가요.</p>
+        확정 금액 = 확정 수량 × 할인가(예약별 30%/20%, 부가세 포함). 확정 금액이 높은 매장부터 보여요. [표 복사] 후 엑셀에 붙여넣으면 칸이 나뉘어 들어가요.</p>
     </div>
+    ${dayTable ? `<div class="panel">
+      <div class="panel-h"><h2>일자별 예약 현황</h2><span class="sub">신청한 날 기준 · ${esc(scope)}</span>
+        <span class="tools"><span class="unit">[단위: 원, vat포함]</span><button class="mini" type="button" data-copy="daily">표 복사</button></span></div>
+      <div class="tbl-wrap">${dayTable}</div>
+      <p class="notice">수량 기준 · 날짜 = 고객이 신청한 날(매장 직접 등록은 등록한 날) · 총 예약수량 = 확정 + 미확정 + 취소 및 노쇼 ·
+        총 금액 = (확정 + 미확정) 수량 × 할인가(예약별 30%/20%, 부가세 포함), 취소·노쇼는 금액에서 빠져요.${dsum.unpriced ? ` 가격을 찾을 수 없는 케이크 ${num(dsum.unpriced)}개는 금액에서 빠졌어요.` : ""}</p>
+    </div>` : ""}
     ${mxTable ? `<details class="more-dash"><summary>매장별 케이크 수량 보기 <span class="unit">(취소·노쇼 제외, 확정 + 미확정)</span></summary>
       <div class="panel-h" style="margin-top:8px"><span class="tools"><button class="mini" type="button" data-copy="matrix">표 복사</button></span></div>
       <div class="tbl-wrap">${mxTable}</div></details>` : ""}`;
