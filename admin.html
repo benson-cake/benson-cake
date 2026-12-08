@@ -165,6 +165,9 @@
   .add-sum { margin: 2px 0 12px; font-size: 14px; font-weight: 700; color: var(--navy); }
   .chk { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--ink); }
   .chk input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+  .tier-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .tier-opt { display: flex; align-items: center; gap: 6px; padding: 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .tier-opt:has(input:checked) { border-color: var(--navy); background: #F3F6FA; color: var(--navy); }
   .add-store-fixed { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--navy); }
   .cf-sum { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 14px; line-height: 1.6; }
   .cf-sum ul { margin: 2px 0 0; padding-left: 18px; font-weight: 700; }
@@ -254,7 +257,7 @@
         <button class="tbtn" type="button" data-app-reload hidden>새로고침</button>
         <button class="tbtn add" id="addBtn" type="button" hidden>+ 현장 예약 등록</button>
         <button class="tbtn" id="alertBtn">새 예약 알림 켜기</button>
-        <button class="tbtn" id="csvBtn" hidden>엑셀(CSV) 받기</button>
+        <button class="tbtn" id="csvBtn" hidden>엑셀 받기</button>
         <button class="tbtn" id="acctBtn" hidden>계정 관리</button>
         <button class="tbtn" id="pwBtn" type="button">비밀번호 변경</button>
         <button class="tbtn" id="logoutBtn">로그아웃</button>
@@ -369,6 +372,7 @@
   <form id="addForm" autocomplete="off" novalidate>
     <label class="f" id="addStoreWrap">매장<select id="addStore"></select></label>
     <p class="add-store-fixed" id="addStoreFixed" hidden></p>
+    <div class="f">할인 구분<div class="tier-seg" id="addTier"></div></div>
     <div class="f">케이크 (수량 선택)<div class="add-cakes" id="addCakes"></div></div>
     <p class="add-sum" id="addSum">선택한 케이크가 없어요</p>
     <div class="row2">
@@ -418,6 +422,11 @@ import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, creat
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
+// 할인 구간 (config.js의 DISCOUNT_TIERS, 없으면 아래 기본값)
+const TIERS = Array.isArray(CFG.DISCOUNT_TIERS) && CFG.DISCOUNT_TIERS.length ? CFG.DISCOUNT_TIERS : [
+  { until: "2026-12-13", rate: 30, label: "12/13까지 예약 (30% 할인)" },
+  { until: "9999-12-31", rate: 20, label: "12/14부터 예약 (20% 할인)" }
+];
 import { firebaseConfig, STORES, MESSAGES, PICKUP_TIME, CAKES, STORE_PHONES, salePriceOf, CAMPAIGN, LEGACY_CAMPAIGN, PICKUP_DATES } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -473,6 +482,29 @@ const ddayLabel = (ymd) => {
   if (n === 1) return '<span class="dday">내일</span>';
   if (n > 1) return `<span class="dday later">D-${n}</span>`;
   return '<span class="dday later">지남</span>';
+};
+/* ---------- 할인 구분 · 금액 ----------
+   온라인 신청: 신청한 날짜(한국 시간)로 구간 결정 / 매장 직접 등록: 등록할 때 고른 구분(discountRate) */
+const kstYmdOf = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+const tierFor = (ymd) => TIERS.find((t) => ymd <= t.until) || TIERS[TIERS.length - 1];
+const tierOfRate = (rate) => TIERS.find((t) => t.rate === rate) || { rate, label: `${rate}% 할인` };
+const rateOf = (r) => {
+  if (Number.isInteger(r.discountRate)) return r.discountRate;
+  if ((r.campaign || LEGACY_CAMPAIGN) === LEGACY_CAMPAIGN) return null;           // 이전 행사(할인 방식 다름)
+  return tierFor(r.createdAt && r.createdAt.toDate ? kstYmdOf(r.createdAt.toDate()) : kstDate(0)).rate;
+};
+const BASE_RATE = Number.isFinite(CFG.PREORDER_DISCOUNT_RATE) ? CFG.PREORDER_DISCOUNT_RATE : 30;
+const priceAt = (name, rate) => {
+  if (rate == null) return salePriceOf(name);
+  const c = CAKES.find((k) => k.name === name);
+  if (!c || !c.price) return null;
+  if (rate === BASE_RATE && Number.isFinite(c.sale)) return c.sale;
+  return Math.round((c.price * (100 - rate)) / 100 / 10) * 10;          // 10원 단위 반올림
+};
+const amountOf = (r) => {
+  const rate = rateOf(r);
+  const sums = itemsOf(r).map((i) => { const p = priceAt(i.name, rate); return p == null ? null : p * (Number(i.qty) || 0); });
+  return sums.every((x) => x != null) ? sums.reduce((a, b) => a + b, 0) : null;
 };
 const statusUrl = (id) => new URL(`status.html?r=${encodeURIComponent(id)}`, location.href).href;
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -671,7 +703,7 @@ $("tabs").addEventListener("click", (e) => {
    모든 값은 케이크 '수량' 기준입니다.
    총 수량 = 확정 + 미확정 + 취소·노쇼
    확정 = 확정 + 픽업 완료 / 미확정 = 확인 필요 + 시간 조정 중 / 취소 및 노쇼 = 취소 + 노쇼
-   확정 금액 = 확정 수량 × 케이크별 사전예약가(config.js, 부가세 포함 판매가) */
+   확정 금액 = 확정 수량 × 케이크별 할인가 (예약별 할인 구간 30%/20% 적용, 부가세 포함 판매가) */
 const num = (n) => Math.round(n || 0).toLocaleString("ko-KR");
 const CONF_ST = ["confirmed", "picked_up"], OPEN_ST = ["requested", "reschedule"], OFF_ST = ["cancelled", "no_show"];
 function storeAgg(list) {
@@ -683,7 +715,7 @@ function storeAgg(list) {
     a.cakes[i.name] = (a.cakes[i.name] || 0) + q;              // 매장별 케이크 수량 (취소·노쇼 제외)
     if (CONF_ST.includes(r.status)) {
       a.conf += q;
-      const sp = salePriceOf(i.name);
+      const sp = priceAt(i.name, rateOf(r));                    // 예약별 할인 구간(30%/20%) 적용
       if (sp == null) a.unpriced += q; else a.amt += sp * q;
     } else a.open += q;
   }));
@@ -795,6 +827,7 @@ function card(r) {
       <dt>연락처</dt><dd><a href="tel:${esc(r.phone)}">${esc(fmtPhone(r.phone))}</a></dd>
       <dt>예약번호</dt><dd>${esc(r.code)}</dd>
       <dt>${r.source === "store" ? "등록" : "신청"}</dt><dd>${esc(fmtTs(r.createdAt))}${r.source === "store" ? ` · 매장 직접 등록${r.createdBy ? ` (${esc(r.createdBy)})` : ""}` : ""}</dd>
+      ${rateOf(r) != null ? `<dt>할인</dt><dd>${esc(tierOfRate(rateOf(r)).label)}${amountOf(r) != null ? ` · ${amountOf(r).toLocaleString("ko-KR")}원` : ""}</dd>` : ""}
       ${r.prepaid ? `<dt>사전결제</dt><dd>완료${r.prepaidAt ? ` · ${esc(fmtTs(r.prepaidAt))}` : ""}</dd>` : ""}
       ${callMeta(r)}
       <dt>마케팅 수신</dt><dd>${r.consentMarketing ? "동의" : "미동의"}</dd>
@@ -1050,27 +1083,189 @@ function setBadge(n) {
 
 
 
-/* ---------- CSV (마스터) ---------- */
+/* ---------- 엑셀 받기 (본사) — 시트 2개: 사전결제 요약 · 예약 목록 ----------
+   외부 라이브러리 없이 .xlsx 파일을 직접 만듭니다. */
+const XL = (() => {
+  const enc = new TextEncoder();
+  const T = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
+  const crc32 = (u) => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = T[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) {
+    const parts = [], cen = []; let off = 0;
+    const d = new Date();
+    const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    for (const f of files) {
+      const nm = enc.encode(f.name), data = f.data, crc = crc32(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true);
+      h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nm, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true);
+      c.setUint32(42, off, true);
+      cen.push(new Uint8Array(c.buffer), nm);
+      off += 30 + nm.length + data.length;
+    }
+    const size = cen.reduce((s, x) => s + x.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, size, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+  const x = (v) => String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const col = (i) => { let s = ""; i += 1; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  // 셀 스타일: 0 기본 · 1 굵게 · 2 숫자(#,##0) · 3 굵게 숫자 · 4 머리글(굵게, 옅은 배경)
+  const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    + '<fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/></font></fonts>'
+    + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF2F7"/><bgColor indexed="64"/></patternFill></fill></fills>'
+    + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+    + '<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+    + '<xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'
+    + '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>'
+    + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const lastCol = (sh) => Math.max(1, ...sh.rows.map((r) => (r ? r.length : 0))) - 1;
+  function sheetXml(sh) {
+    const rows = sh.rows.map((row, ri) => {
+      if (!row || !row.length) return "";
+      const cells = row.map((cell, ci) => {
+        const o = cell !== null && typeof cell === "object" ? cell : { v: cell };
+        if (o.v == null || o.v === "") return "";
+        const ref = col(ci) + (ri + 1);
+        const isNum = typeof o.v === "number" && Number.isFinite(o.v);
+        const st = o.s != null ? o.s : (isNum ? 2 : 0);
+        return isNum ? `<c r="${ref}" s="${st}"><v>${o.v}</v></c>`
+          : `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(o.v)}</t></is></c>`;
+      }).join("");
+      return `<row r="${ri + 1}">${cells}</row>`;
+    }).join("");
+    const view = sh.freeze ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` : "";
+    const cols = sh.widths ? `<cols>${sh.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>` : "";
+    const af = sh.filter ? `<autoFilter ref="A${sh.filter}:${col(lastCol(sh))}${Math.max(sh.rows.length, sh.filter)}"/>` : "";
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      + view + cols + `<sheetData>${rows}</sheetData>` + af + '</worksheet>';
+  }
+  function build(sheets) {
+    const files = [];
+    const add = (name, str) => files.push({ name, data: enc.encode(str) });
+    add("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+      + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")
+      + '</Types>');
+    add("_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+    const names = sheets.map((sh, i) => sh.filter
+      ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${x(sh.name)}'!$A$${sh.filter}:$${col(lastCol(sh))}$${Math.max(sh.rows.length, sh.filter)}</definedName>` : "").join("");
+    add("xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'
+      + sheets.map((sh, i) => `<sheet name="${x(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")
+      + '</sheets>' + (names ? `<definedNames>${names}</definedNames>` : "") + '</workbook>');
+    add("xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")
+      + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+    add("xl/styles.xml", STYLES);
+    sheets.forEach((sh, i) => add(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(sh)));
+    return zip(files);
+  }
+  return { build };
+})();
+
+function summarySheet(all) {
+  const H = (v) => ({ v, s: 4 }), B = (v) => ({ v, s: typeof v === "number" ? 3 : 1 });
+  const live = all.filter((r) => r.status !== "cancelled");
+  const paid = live.filter((r) => r.prepaid && rateOf(r) != null);
+  const paidCancelled = all.filter((r) => r.prepaid && r.status === "cancelled").length;
+  const paidLegacy = live.filter((r) => r.prepaid && rateOf(r) == null).length;
+  const qtyOf = (r) => Number(r.qty) || itemsOf(r).reduce((s, i) => s + (Number(i.qty) || 0), 0);
+  const amt = (list) => list.reduce((s, r) => s + (amountOf(r) || 0), 0);
+  const qty = (list) => list.reduce((s, r) => s + qtyOf(r), 0);
+  const rows = [];
+  rows.push([B("벤슨 케이크 예약 — 사전결제 요약")]);
+  rows.push([`기준 시각: ${kstDate(0)} ${new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date())} · 금액은 할인가(부가세 포함) 기준 · 취소된 예약은 제외`]);
+  rows.push([`할인 구분: 온라인 신청은 신청한 날짜 기준(${TIERS.map((t) => t.label).join(" / ")}), 매장 직접 등록은 등록할 때 고른 구분`]);
+  rows.push([]);
+  // 1. 할인 구분별
+  rows.push([B("1. 할인 구분별")]);
+  rows.push([H("구분"), H("사전결제 건수"), H("케이크 수량"), H("결제 금액"), H("전체 예약 건수(참고)")]);
+  TIERS.forEach((t) => {
+    const p = paid.filter((r) => rateOf(r) === t.rate), l = live.filter((r) => rateOf(r) === t.rate);
+    rows.push([t.label, p.length, qty(p), amt(p), l.length]);
+  });
+  rows.push([B("합계"), B(paid.length), B(qty(paid)), B(amt(paid)), B(live.filter((r) => rateOf(r) != null).length)]);
+  rows.push([]);
+  // 2. 케이크 종류별
+  rows.push([B("2. 케이크 종류별 (사전결제 건)")]);
+  rows.push([H("케이크"), ...TIERS.map((t) => H(`${t.rate}% 할인 수량`)), H("합계 수량"), H("결제 금액")]);
+  const cakeNames = [...new Set([...CAKES.map((c) => c.name), ...paid.flatMap((r) => itemsOf(r).map((i) => i.name))])];
+  const tot = { tiers: TIERS.map(() => 0), q: 0, a: 0 };
+  cakeNames.forEach((n) => {
+    const per = TIERS.map((t) => paid.filter((r) => rateOf(r) === t.rate).reduce((s, r) => s + itemsOf(r).filter((i) => i.name === n).reduce((a, i) => a + (Number(i.qty) || 0), 0), 0));
+    const q = per.reduce((a, b) => a + b, 0);
+    const a = TIERS.reduce((s, t, ti) => s + (priceAt(n, t.rate) || 0) * per[ti], 0);
+    per.forEach((v, i) => { tot.tiers[i] += v; }); tot.q += q; tot.a += a;
+    rows.push([n, ...per, q, a]);
+  });
+  rows.push([B("합계"), ...tot.tiers.map(B), B(tot.q), B(tot.a)]);
+  rows.push([]);
+  // 3. 매장별
+  rows.push([B("3. 매장별 (사전결제 건)")]);
+  rows.push([H("매장"), ...TIERS.map((t) => H(`${t.rate}% 할인 건수`)), H("합계 건수"), H("케이크 수량"), H("결제 금액")]);
+  const stores = [...new Set(paid.map((r) => r.store))].sort((a, b) => a.localeCompare(b, "ko"));
+  stores.forEach((st) => {
+    const p = paid.filter((r) => r.store === st);
+    rows.push([st, ...TIERS.map((t) => p.filter((r) => rateOf(r) === t.rate).length), p.length, qty(p), amt(p)]);
+  });
+  if (!stores.length) rows.push(["사전결제 예약이 아직 없어요"]);
+  rows.push([B("합계"), ...TIERS.map((t) => B(paid.filter((r) => rateOf(r) === t.rate).length)), B(paid.length), B(qty(paid)), B(amt(paid))]);
+  rows.push([]);
+  // 4. 등록 경로별
+  rows.push([B("4. 등록 경로별 (사전결제 건)")]);
+  rows.push([H("경로"), H("사전결제 건수"), H("케이크 수량"), H("결제 금액")]);
+  const online = paid.filter((r) => r.source !== "store"), walk = paid.filter((r) => r.source === "store");
+  rows.push(["온라인 신청", online.length, qty(online), amt(online)]);
+  rows.push(["매장 직접 등록 (현장 대면예약)", walk.length, qty(walk), amt(walk)]);
+  rows.push([B("합계"), B(paid.length), B(qty(paid)), B(amt(paid))]);
+  rows.push([]);
+  rows.push([`참고: 사전결제로 표시된 예약 중 취소 ${paidCancelled}건은 위 집계에서 제외했어요.${paidLegacy ? ` 이전 행사 예약 ${paidLegacy}건도 할인 방식이 달라 제외했어요.` : ""}`]);
+  return { name: "사전결제 요약", rows, widths: [34, 16, 16, 16, 18, 16, 16] };
+}
+
 $("csvBtn").onclick = async () => {
   try {
     const snap = await getDocs(collection(db, "reservations"));
-    const head = ["예약번호", "구분", "상태", "매장", "주문 상품", "총 수량", ...CAKE_NAMES, "사전예약가 합계", "픽업일", "픽업시간", "이름", "연락처", "고객 요청", "매장 메모", "신청일시", "처리자", "확정 문자 발송 확인", "사전결제", "사전결제 표시 시각", "유선 연락 결과", "마지막 연락 시각", "연락 안 됨 횟수", "등록 경로", "마케팅 수신 동의", "동의서 버전", "utm_source", "utm_medium", "utm_campaign", "utm_content"];
-    const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const lines = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-      .sort((a, b) => (a.pickupDate + a.pickupTime).localeCompare(b.pickupDate + b.pickupTime))
-      .map((r) => {
-        const its = itemsOf(r);
-        const perCake = CAKE_NAMES.map((n) => its.filter((i) => i.name === n).reduce((s, i) => s + i.qty, 0));
-        const sums = its.map((i) => { const sp = salePriceOf(i.name); return sp == null ? null : sp * i.qty; });
-        const total = sums.every((x) => x != null) ? sums.reduce((s, x) => s + x, 0) : "";
-        return [r.code, campaignOf(r), STATUS[r.status]?.label || r.status, r.store, r.cake, r.qty, ...perCake, total, r.pickupDate, r.pickupTime, r.name, fmtPhone(r.phone), r.memo, r.storeNote, fmtTs(r.createdAt), r.updatedBy, fmtTs(r.confirmSmsAt), r.prepaid ? "Y" : "", fmtTs(r.prepaidAt), r.callResult === "connected" ? "통화 완료" : r.callResult === "no_answer" ? "연락 안 됨" : "", fmtTs(r.callAt), r.noAnswerCount || "", r.source === "store" ? `매장 직접 등록 (${r.createdBy || ""})` : "온라인 신청", r.consentMarketing ? "Y" : "N", r.consentVersion, r.utmSource, r.utmMedium, r.utmCampaign, r.utmContent].map(cell).join(",");
-      });
-    const csv = "\uFEFF" + [head.map(cell).join(","), ...lines].join("\r\n");
+    const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (a.pickupDate + a.pickupTime).localeCompare(b.pickupDate + b.pickupTime));
+    const head = ["예약번호", "구분", "상태", "매장", "주문 상품", "총 수량", ...CAKE_NAMES, "할인 구분", "할인율(%)", "할인가 합계", "사전결제", "사전결제 표시 시각",
+      "픽업일", "픽업시간", "이름", "연락처", "고객 요청", "매장 메모", "신청일시", "처리자", "확정 문자 발송 확인",
+      "유선 연락 결과", "마지막 연락 시각", "연락 안 됨 횟수", "등록 경로", "마케팅 수신 동의", "동의서 버전", "utm_source", "utm_medium", "utm_campaign", "utm_content"];
+    const list = all.map((r) => {
+      const its = itemsOf(r);
+      const perCake = CAKE_NAMES.map((n) => its.filter((i) => i.name === n).reduce((s, i) => s + (Number(i.qty) || 0), 0));
+      const rate = rateOf(r), total = amountOf(r);
+      return [r.code, campaignOf(r), STATUS[r.status]?.label || r.status, r.store, r.cake, Number(r.qty) || 0, ...perCake,
+        rate != null ? tierOfRate(rate).label : "", rate != null ? rate : "", total != null ? total : "", r.prepaid ? "Y" : "", fmtTs(r.prepaidAt),
+        r.pickupDate, r.pickupTime, r.name, fmtPhone(r.phone), r.memo, r.storeNote, fmtTs(r.createdAt), r.updatedBy, fmtTs(r.confirmSmsAt),
+        r.callResult === "connected" ? "통화 완료" : r.callResult === "no_answer" ? "연락 안 됨" : "", fmtTs(r.callAt), r.noAnswerCount || "",
+        r.source === "store" ? `매장 직접 등록${r.createdBy ? ` (${r.createdBy})` : ""}` : "온라인 신청",
+        r.consentMarketing ? "Y" : "N", r.consentVersion, r.utmSource, r.utmMedium, r.utmCampaign, r.utmContent];
+    });
+    const widths = [10, 14, 10, 20, 40, 8, ...CAKE_NAMES.map(() => 12), 24, 9, 12, 8, 14, 11, 8, 10, 14, 24, 24, 12, 22, 14, 12, 14, 9, 30, 9, 12, 12, 12, 12, 12];
+    const blob = XL.build([
+      summarySheet(all),
+      { name: "예약 목록", rows: [head.map((h) => ({ v: h, s: 4 })), ...list], widths, freeze: 1, filter: 1 }
+    ]);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `벤슨_케이크예약_${kstDate(0).replaceAll("-", "")}.csv`;
+    a.href = URL.createObjectURL(blob);
+    a.download = `벤슨_케이크예약_${kstDate(0).replaceAll("-", "")}.xlsx`;
     a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   } catch (err) { console.error(err); toast("내려받지 못했어요."); }
 };
 
@@ -1124,17 +1319,26 @@ const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const makeCode = () => { const a = new Uint32Array(6); crypto.getRandomValues(a); return [...a].map((n) => CODE_CHARS[n % CODE_CHARS.length]).join(""); };
 const maskName = (n) => n.length <= 1 ? n : n.length === 2 ? n[0] + "*" : n[0] + "*".repeat(n.length - 2) + n.slice(-1);
 const addQty = new Map();
+let addRate = TIERS[0].rate;
 const won = (n) => n.toLocaleString("ko-KR") + "원";
+function renderAddTier() {
+  $("addTier").innerHTML = TIERS.map((t) =>
+    `<label class="tier-opt"><input type="radio" name="addTier" value="${t.rate}"${t.rate === addRate ? " checked" : ""}> ${esc(t.label)}</label>`).join("");
+}
+$("addTier").addEventListener("change", (e) => {
+  if (e.target.name !== "addTier") return;
+  addRate = Number(e.target.value); renderAddCakes();
+});
 function renderAddCakes() {
   $("addCakes").innerHTML = CAKES.map((c, i) => {
-    const q = addQty.get(c.name) || 0; const sp = salePriceOf(c.name);
-    return `<div class="add-cake${q ? " on" : ""}"><div><span class="nm">${esc(c.name)}</span><span class="pr">${sp != null ? `사전예약가 ${won(sp)}` : ""}</span></div>
+    const q = addQty.get(c.name) || 0; const sp = priceAt(c.name, addRate);
+    return `<div class="add-cake${q ? " on" : ""}"><div><span class="nm">${esc(c.name)}</span><span class="pr">${sp != null ? `할인가 ${won(sp)}${c.price ? ` (정상가 ${won(c.price)})` : ""}` : ""}</span></div>
       <div class="add-step"><button type="button" data-add="${i}" data-d="-1" aria-label="${esc(c.name)} 빼기">−</button><b>${q}</b><button type="button" data-add="${i}" data-d="1" aria-label="${esc(c.name)} 더하기">+</button></div></div>`;
   }).join("");
   const items = CAKES.filter((c) => addQty.get(c.name)).map((c) => ({ name: c.name, qty: addQty.get(c.name) }));
   const qty = items.reduce((s, i) => s + i.qty, 0);
-  const sums = items.map((i) => { const sp = salePriceOf(i.name); return sp == null ? null : sp * i.qty; });
-  $("addSum").textContent = qty ? `총 ${qty}개${sums.every((x) => x != null) ? ` · 사전예약가 합계 ${won(sums.reduce((s, x) => s + x, 0))}` : ""}` : "선택한 케이크가 없어요";
+  const sums = items.map((i) => { const sp = priceAt(i.name, addRate); return sp == null ? null : sp * i.qty; });
+  $("addSum").textContent = qty ? `총 ${qty}개${sums.every((x) => x != null) ? ` · 할인가 합계 ${won(sums.reduce((s, x) => s + x, 0))} (${addRate}% 할인)` : ""}` : "선택한 케이크가 없어요";
 }
 $("addCakes").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-add]"); if (!b) return;
@@ -1151,7 +1355,9 @@ $("addPhone").addEventListener("input", (e) => {
   e.target.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
 });
 function openAdd() {
-  addQty.clear(); renderAddCakes();
+  addQty.clear();
+  addRate = tierFor(kstDate(0)).rate;             // 오늘 날짜에 맞는 구간을 기본 선택
+  renderAddTier(); renderAddCakes();
   const master = me.role === "master";
   $("addStoreWrap").hidden = !master; $("addStoreFixed").hidden = master;
   if (master) { $("addStore").value = state.store || ""; if (!$("addStore").value) $("addStore").selectedIndex = 0; }
@@ -1196,7 +1402,7 @@ $("addForm").addEventListener("submit", async (e) => {
     const resv = {
       code, name, phone, phoneLast4: phone.slice(-4), store, cake, qty, items, campaign: WALKIN_CAMPAIGN,
       pickupDate, pickupTime, consent: true, consentMarketing: false, consentVersion: "in-person",
-      status: "confirmed", source: "store", createdBy: me.email || me.uid, prepaid,
+      status: "confirmed", source: "store", createdBy: me.email || me.uid, prepaid, discountRate: addRate,
       createdAt: ts, updatedAt: ts
     };
     if (memo) resv.memo = memo;
