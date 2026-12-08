@@ -432,8 +432,10 @@ const STATUS = {
 };
 const TABS = [
   ["requested", "확인 필요"], ["reschedule", "시간 조정 중"], ["confirmed", "확정"],
-  ["picked_up", "픽업 완료"], ["closed", "취소·노쇼"], ["all", "전체"], ["dashboard", "대시보드"]
+  ["picked_up", "픽업 완료"], ["closed", "취소·노쇼"], ["walkin", "현장 예약"], ["all", "전체"], ["dashboard", "대시보드"]
 ];
+const WALKIN_CAMPAIGN = "현장 대면예약";            // 매장에서 직접 등록한 예약의 구분값
+const isWalkin = (r) => r.source === "store" || r.campaign === WALKIN_CAMPAIGN;
 
 if (!firebaseConfig.apiKey) {
   document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">config.js에 Firebase 설정을 먼저 입력해 주세요.</p>';
@@ -618,11 +620,11 @@ function subscribe() {
 }
 
 /* ---------- 목록 ---------- */
-function baseFiltered() {
+function baseFiltered(ignoreCampaign = false) {      // ignoreCampaign: ‘현장 예약’ 탭은 구분 선택과 상관없이 보여줌
   const today = kstDate(0), tomorrow = kstDate(1);
   const q = state.q.toLowerCase();
   return rows.filter((r) => {
-    if (state.campaign !== "__all" && campaignOf(r) !== state.campaign) return false;
+    if (!ignoreCampaign && state.campaign !== "__all" && campaignOf(r) !== state.campaign) return false;
     if (me.role === "master" && state.store && r.store !== state.store) return false;
     if (state.day === "today" && r.pickupDate !== today) return false;
     if (state.day === "tomorrow" && r.pickupDate !== tomorrow) return false;
@@ -631,14 +633,15 @@ function baseFiltered() {
     return true;
   });
 }
-const inTab = (r, tab) => tab === "all" ? true : tab === "closed" ? (r.status === "cancelled" || r.status === "no_show") : r.status === tab;
+const inTab = (r, tab) => tab === "all" ? true : tab === "walkin" ? isWalkin(r) : tab === "closed" ? (r.status === "cancelled" || r.status === "no_show") : r.status === tab;
 
 function render() {
   fillCampaignFilter();
   const base = baseFiltered();
+  const walkBase = baseFiltered(true);
   $("tabs").innerHTML = TABS.map(([key, label]) => {
     if (key === "dashboard") return `<button class="tab dash-tab${state.tab === key ? " on" : ""}" data-tab="${key}">${label}</button>`;
-    const n = base.filter((r) => inTab(r, key)).length;
+    const n = (key === "walkin" ? walkBase : base).filter((r) => inTab(r, key)).length;
     const attn = (key === "requested" || key === "reschedule") && n > 0;
     return `<button class="tab${state.tab === key ? " on" : ""}${attn ? " attn" : ""}" data-tab="${key}">${label}<b>${n}</b></button>`;
   }).join("");
@@ -646,10 +649,12 @@ function render() {
   const isDash = state.tab === "dashboard";
   $("list").hidden = isDash; $("dash").hidden = !isDash;
   if (isDash) renderDash(base);
-  const list = isDash ? [] : base.filter((r) => inTab(r, state.tab))
+  const list = isDash ? [] : (state.tab === "walkin" ? walkBase : base).filter((r) => inTab(r, state.tab))
     .sort((a, b) => (a.pickupDate + a.pickupTime).localeCompare(b.pickupDate + b.pickupTime));
-  if (!isDash) $("list").innerHTML = list.length ? list.map(card).join("")
-    : `<div class="empty">${state.tab === "requested" ? "확인할 새 예약이 없어요." : "해당하는 예약이 없어요."}</div>`;
+  const emptyText = state.tab === "requested" ? "확인할 새 예약이 없어요."
+    : state.tab === "walkin" ? "등록된 현장 예약이 없어요. 상단 ‘+ 현장 예약 등록’으로 추가할 수 있어요."
+    : "해당하는 예약이 없어요.";
+  if (!isDash) $("list").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">${emptyText}</div>`;
 
   const pending = rows.filter((r) => r.status === "requested").length;
   document.title = (pending ? `(${pending}) ` : "") + "벤슨 케이크 예약 관리";
@@ -744,7 +749,6 @@ $("dash").addEventListener("click", async (e) => {
   toast("표를 복사했어요. 엑셀에 붙여넣으세요.");
 });
 
-const WALKIN_CAMPAIGN = "현장 대면예약";            // 매장에서 직접 등록한 예약의 구분값
 const ACTIVE = ["requested", "reschedule", "confirmed"];
 function callChip(r) {
   if (r.callResult === "connected") return '<span class="badge b-call-ok">통화 완료</span>';
@@ -1204,6 +1208,7 @@ $("addForm").addEventListener("submit", async (e) => {
     });
     await b.commit();
     $("addDlg").close();
+    state.tab = "walkin"; render();
     toast(`현장 예약을 등록했어요 · 예약번호 ${code}`);
   } catch (err2) {
     console.error(err2);
