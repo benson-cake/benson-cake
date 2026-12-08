@@ -136,6 +136,10 @@
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   table.staff { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
   table.staff th, table.staff td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+  table.staff td.pw-cell { width: 1%; white-space: nowrap; }
+  .pwbtn { min-height: 30px; padding: 0 10px; border: 1.5px solid var(--navy); border-radius: 999px; background: #fff; color: var(--navy); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; }
+  .pw-show { display: flex; align-items: center; gap: 6px; margin: -4px 0 4px; font-size: 13px; color: var(--mute); }
+  .linkbtn { padding: 0; border: 0; background: none; color: var(--navy); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
   .staff-wrap { max-height: 220px; overflow: auto; margin-bottom: 8px; }
 
   .b-promise { background: #fff; color: var(--alert); border: 1px solid #EBB8B1; }
@@ -228,6 +232,7 @@
         <button class="tbtn" id="alertBtn">새 예약 알림 켜기</button>
         <button class="tbtn" id="csvBtn" hidden>엑셀(CSV) 받기</button>
         <button class="tbtn" id="acctBtn" hidden>계정 관리</button>
+        <button class="tbtn" id="pwBtn" type="button">비밀번호 변경</button>
         <button class="tbtn" id="logoutBtn">로그아웃</button>
       </div>
     </div>
@@ -315,7 +320,7 @@
 <dialog id="acctDlg">
   <h2>계정 관리</h2>
   <p class="to">매장 계정은 해당 매장 예약만 보고 처리할 수 있어요.</p>
-  <div class="staff-wrap"><table class="staff"><thead><tr><th>이메일</th><th>권한</th><th>매장</th></tr></thead><tbody id="staffBody"></tbody></table></div>
+  <div class="staff-wrap"><table class="staff"><thead><tr><th>이메일</th><th>권한</th><th>매장</th><th>비밀번호</th></tr></thead><tbody id="staffBody"></tbody></table></div>
   <form id="acctForm">
     <div class="row2">
       <label class="f">권한
@@ -333,12 +338,31 @@
   </form>
 </dialog>
 
+<!-- 비밀번호 변경 (내 계정 / 본사: 다른 계정) -->
+<dialog id="pwDlg">
+  <h2 id="pwTitle">비밀번호 변경</h2>
+  <p class="to" id="pwTo"></p>
+  <form id="pwForm" autocomplete="off">
+    <label class="f"><span id="pwCurLabel">현재 비밀번호</span><input type="password" id="pwCur" required autocomplete="current-password"></label>
+    <label class="f">새 비밀번호 (6자 이상)<input type="password" id="pwNew" minlength="6" required autocomplete="new-password"></label>
+    <label class="f">새 비밀번호 확인<input type="password" id="pwNew2" minlength="6" required autocomplete="new-password"></label>
+    <label class="pw-show"><input type="checkbox" id="pwShow"> 비밀번호 보기</label>
+    <p class="msg-err" id="pwErr"></p>
+    <div class="dlg-actions">
+      <button class="dlg-btn main" id="pwSave">변경하기</button>
+      <button class="dlg-btn plain" type="button" data-close>닫기</button>
+    </div>
+    <p class="hint">현재 비밀번호를 모르면 <button type="button" class="linkbtn" id="pwReset">재설정 메일 보내기</button><br>계정 이메일이 실제로 메일을 받을 수 있는 주소일 때만 쓸 수 있어요.</p>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" hidden></div>
 
 <script type="module" src="app-shell.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword,
+         updatePassword, reauthenticateWithCredential, EmailAuthProvider, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
@@ -966,13 +990,13 @@ $("acctRole").onchange = () => { $("acctStore").disabled = $("acctRole").value !
 async function loadStaff() {
   const snap = await getDocs(collection(db, "staff"));
   const list = snap.docs.map((d) => d.data()).sort((a, b) => (a.role + (a.store || "")).localeCompare(b.role + (b.store || ""), "ko"));
-  $("staffBody").innerHTML = list.map((s) => `<tr><td>${esc(s.email)}</td><td>${s.role === "master" ? "본사" : "매장"}</td><td>${esc(s.store || "-")}</td></tr>`).join("")
-    || '<tr><td colspan="3">등록된 계정이 없어요.</td></tr>';
+  $("staffBody").innerHTML = list.map((s) => `<tr><td>${esc(s.email)}</td><td>${s.role === "master" ? "본사" : "매장"}</td><td>${esc(s.store || "-")}</td><td class="pw-cell"><button type="button" class="pwbtn" data-pw="${esc(s.email || "")}">변경</button></td></tr>`).join("")
+    || '<tr><td colspan="4">등록된 계정이 없어요.</td></tr>';
 }
 $("acctBtn").onclick = async () => {
   $("acctErr").textContent = "";
   $("acctDlg").showModal();
-  try { await loadStaff(); } catch (err) { console.error(err); $("staffBody").innerHTML = '<tr><td colspan="3">목록을 불러오지 못했어요.</td></tr>'; }
+  try { await loadStaff(); } catch (err) { console.error(err); $("staffBody").innerHTML = '<tr><td colspan="4">목록을 불러오지 못했어요.</td></tr>'; }
 };
 $("acctForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -999,6 +1023,86 @@ $("acctForm").addEventListener("submit", async (e) => {
       "계정을 만들지 못했어요: " + (err.message || err.code);
   } finally { $("acctSave").disabled = false; }
 });
+/* ---------- 비밀번호 변경 ----------
+   · 내 계정: 현재 비밀번호로 본인 확인 → 새 비밀번호로 변경 (모든 계정)
+   · 다른 계정(본사만): 그 계정의 현재 비밀번호로 보조 로그인 → 변경 → 보조 로그아웃
+     (무료 요금제에서는 서버가 없어, 현재 비밀번호 없이 다른 계정 비밀번호를 바꿀 수 없음)
+   · 현재 비밀번호를 모르면: 재설정 메일 (계정 이메일이 실제 메일 주소일 때만) */
+let pwTarget = "";
+const pwSelf = () => !pwTarget || (me && pwTarget.toLowerCase() === String(me.email || "").toLowerCase());
+function openPw(email) {
+  pwTarget = email || "";
+  const self = pwSelf();
+  $("pwTitle").textContent = self ? "내 비밀번호 변경" : "계정 비밀번호 변경";
+  $("pwTo").textContent = self ? `${me.email} (지금 로그인한 계정)` : pwTarget;
+  $("pwCurLabel").textContent = self ? "현재 비밀번호" : "이 계정의 현재 비밀번호";
+  ["pwCur", "pwNew", "pwNew2"].forEach((id) => { $(id).value = ""; });
+  $("pwShow").checked = false; ["pwCur", "pwNew", "pwNew2"].forEach((id) => { $(id).type = "password"; });
+  $("pwErr").textContent = ""; $("pwSave").disabled = false;
+  if (!$("pwDlg").open) $("pwDlg").showModal();
+  $("pwCur").focus();
+}
+$("pwBtn").onclick = () => openPw("");
+$("staffBody").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pw]"); if (!b) return;
+  openPw(b.dataset.pw);
+});
+$("pwShow").onchange = () => ["pwCur", "pwNew", "pwNew2"].forEach((id) => { $(id).type = $("pwShow").checked ? "text" : "password"; });
+const pwErrText = (err) => {
+  const c = (err && err.code) || "";
+  if (["auth/invalid-credential", "auth/wrong-password", "auth/invalid-login-credentials"].includes(c)) return "현재 비밀번호가 맞지 않아요.";
+  if (c === "auth/user-not-found") return "이 이메일로 된 로그인 계정이 없어요.";
+  if (c === "auth/too-many-requests") return "여러 번 틀려서 잠시 막혔어요. 몇 분 뒤 다시 해 주세요.";
+  if (c === "auth/weak-password") return "새 비밀번호는 6자 이상이어야 해요.";
+  if (c === "auth/requires-recent-login") return "로그아웃 후 다시 로그인한 뒤 시도해 주세요.";
+  if (c === "auth/network-request-failed") return "인터넷 연결을 확인해 주세요.";
+  if (c === "auth/missing-password") return "현재 비밀번호를 입력해 주세요.";
+  return "변경하지 못했어요: " + ((err && (err.message || err.code)) || "알 수 없는 오류");
+};
+$("pwForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("pwErr").textContent = "";
+  const cur = $("pwCur").value, nw = $("pwNew").value, nw2 = $("pwNew2").value;
+  if (!cur) { $("pwErr").textContent = "현재 비밀번호를 입력해 주세요."; return; }
+  if (nw.length < 6) { $("pwErr").textContent = "새 비밀번호는 6자 이상이어야 해요."; return; }
+  if (nw !== nw2) { $("pwErr").textContent = "새 비밀번호 두 칸이 서로 달라요."; return; }
+  if (nw === cur) { $("pwErr").textContent = "현재 비밀번호와 다른 비밀번호를 입력해 주세요."; return; }
+  $("pwSave").disabled = true;
+  try {
+    if (pwSelf()) {
+      const user = auth.currentUser;
+      await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, cur));
+      await updatePassword(user, nw);
+      $("pwDlg").close();
+      toast("비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 쓰세요.");
+    } else {
+      if (!me || me.role !== "master") throw { code: "not-master", message: "본사 계정만 다른 계정을 바꿀 수 있어요." };
+      const sa = getSecondaryAuth();
+      try {
+        const cred = await signInWithEmailAndPassword(sa, pwTarget, cur);
+        await updatePassword(cred.user, nw);
+      } finally { try { await signOut(sa); } catch (_) {} }
+      $("pwDlg").close();
+      toast(`${pwTarget} 비밀번호를 바꿨어요. 매장에 새 비밀번호를 알려 주세요.`);
+    }
+  } catch (err) {
+    console.error(err);
+    $("pwErr").textContent = pwErrText(err);
+  } finally { $("pwSave").disabled = false; }
+});
+$("pwReset").onclick = async () => {
+  const email = pwSelf() ? (me && me.email) : pwTarget;
+  if (!email) return;
+  if (!confirm(`${email} 로 비밀번호 재설정 메일을 보낼까요?\n메일의 링크에서 새 비밀번호를 정할 수 있어요.`)) return;
+  try {
+    auth.languageCode = "ko";
+    await sendPasswordResetEmail(auth, email);
+    toast("재설정 메일을 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.");
+  } catch (err) {
+    console.error(err);
+    $("pwErr").textContent = err.code === "auth/invalid-email" ? "이메일 형식이 올바르지 않아요." : "메일을 보내지 못했어요: " + (err.message || err.code);
+  }
+};
 </script>
 </body>
 </html>
