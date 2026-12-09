@@ -71,6 +71,15 @@
   .tab.on { color: var(--navy); border-bottom-color: var(--navy); }
   .tab.attn b { background: var(--warn); color: #fff; }
 
+  /* 탭 아래 세부 필터 (유선 연락 · 사전결제) */
+  .subfilters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: -6px 0 12px; }
+  .subfilters .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .subfilters .gl { font-size: 12px; font-weight: 700; color: var(--mute); margin-right: 2px; }
+  .fchip { min-height: 32px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper); font-family: inherit; font-size: 13px; font-weight: 700; color: var(--mute); cursor: pointer; }
+  .fchip b { margin-left: 4px; font-weight: 800; }
+  .fchip.on { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .fchip.ok.on { border-color: #2E7D5B; background: #2E7D5B; }
+  .fchip.no.on { border-color: var(--alert); background: var(--alert); }
   .list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   .empty { padding: 40px 16px; text-align: center; color: var(--mute); background: var(--paper); border-radius: 14px; }
   .banner { margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: var(--alert-bg); color: var(--alert); font-size: 14px; font-weight: 600; word-break: break-all; }
@@ -284,6 +293,7 @@
       <input type="search" id="search" placeholder="전화번호 뒷자리 검색" inputmode="search">
     </div>
     <nav class="tabs" id="tabs"></nav>
+    <div class="subfilters" id="subFilters" hidden></div>
     <div class="list" id="list"></div>
     <section class="dash" id="dash" hidden></section>
   </main>
@@ -378,7 +388,7 @@
     <div class="f">케이크 (수량 선택)<div class="add-cakes" id="addCakes"></div></div>
     <p class="add-sum" id="addSum">선택한 케이크가 없어요</p>
     <div class="row2">
-      <label class="f">픽업 날짜<input type="date" id="addDate"></label>
+      <label class="f">픽업 날짜<select id="addDate"></select></label>
       <label class="f">픽업 시간<select id="addTime"></select></label>
     </div>
     <div class="row2">
@@ -543,7 +553,7 @@ let me = null;
 let rows = [];
 let unsub = null;
 let firstLoad = true;
-const state = { tab: "requested", day: "all", dayValue: "", q: "", store: "", period: "all", campaign: "__all" };   // 기본: 전체 기간 · 전체 구분
+const state = { tab: "requested", day: "all", dayValue: "", q: "", store: "", period: "all", campaign: "__all", call: "all", paid: "all" };   // 기본: 전체 기간 · 전체 구분
 const campaignOf = (r) => r.campaign || LEGACY_CAMPAIGN;
 /* 확정 문자 없이 버튼으로 확정하도록 바꾼 시점.
    이 시각 이전에 신청한 고객은 ‘문자로 확정을 알려 드린다’는 안내를 받았으므로,
@@ -683,9 +693,30 @@ function render() {
   const isDash = state.tab === "dashboard";
   $("list").hidden = isDash; $("dash").hidden = !isDash;
   if (isDash) renderDash(base);
-  const list = isDash ? [] : (state.tab === "walkin" ? walkBase : base).filter((r) => inTab(r, state.tab))
+  const tabList = isDash ? [] : (state.tab === "walkin" ? walkBase : base).filter((r) => inTab(r, state.tab));
+  // 세부 필터: 유선 연락(확인 필요·시간 조정 중·확정 탭) · 사전결제(모든 목록 탭)
+  const showCall = CALL_TABS.includes(state.tab);
+  if (!showCall) state.call = "all";
+  const byPaid = (r) => state.paid === "all" || (state.paid === "paid" ? !!r.prepaid : !r.prepaid);
+  const byCall = (r) => state.call === "all" || callCat(r) === state.call;
+  $("subFilters").hidden = isDash;
+  if (!isDash) {
+    const forCall = tabList.filter(byPaid), forPaid = tabList.filter(byCall);
+    const F = (k, v, label, n, cls = "") => `<button type="button" class="fchip ${cls}${state[k] === v ? " on" : ""}" data-k="${k}" data-v="${v}">${label}<b>${n}</b></button>`;
+    $("subFilters").innerHTML =
+      (showCall ? `<div class="grp"><span class="gl">유선 연락</span>${F("call", "all", "전체", forCall.length)}`
+        + F("call", "connected", "통화 완료", forCall.filter((r) => callCat(r) === "connected").length, "ok")
+        + F("call", "no_answer", "연락 안 됨", forCall.filter((r) => callCat(r) === "no_answer").length, "no")
+        + F("call", "none", "연락 안 함", forCall.filter((r) => callCat(r) === "none").length) + "</div>" : "")
+      + `<div class="grp"><span class="gl">사전결제</span>${F("paid", "all", "전체", forPaid.length)}`
+      + F("paid", "paid", "사전결제 완료", forPaid.filter((r) => r.prepaid).length, "ok")
+      + F("paid", "unpaid", "미결제", forPaid.filter((r) => !r.prepaid).length) + "</div>";
+  }
+  const filtered = state.call !== "all" || state.paid !== "all";
+  const list = tabList.filter(byPaid).filter(byCall)
     .sort((a, b) => (a.pickupDate + a.pickupTime).localeCompare(b.pickupDate + b.pickupTime));
-  const emptyText = state.tab === "requested" ? "확인할 새 예약이 없어요."
+  const emptyText = filtered && tabList.length ? "선택한 조건(유선 연락·사전결제)에 맞는 예약이 없어요."
+    : state.tab === "requested" ? "확인할 새 예약이 없어요."
     : state.tab === "walkin" ? "등록된 현장 예약이 없어요. 상단 ‘+ 현장 예약 등록’으로 추가할 수 있어요."
     : "해당하는 예약이 없어요.";
   if (!isDash) $("list").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">${emptyText}</div>`;
@@ -694,6 +725,11 @@ function render() {
   document.title = (pending ? `(${pending}) ` : "") + "벤슨 케이크 예약 관리";
   setBadge(pending);
 }
+$("subFilters").addEventListener("click", (e) => {
+  const b = e.target.closest(".fchip"); if (!b) return;
+  state[b.dataset.k] = b.dataset.v;
+  render();
+});
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest(".tab"); if (!b) return;
   state.tab = b.dataset.tab;
@@ -824,6 +860,8 @@ $("dash").addEventListener("click", async (e) => {
 });
 
 const ACTIVE = ["requested", "reschedule", "confirmed"];
+const CALL_TABS = ["requested", "reschedule", "confirmed"];          // 유선 연락 세부 필터를 보여줄 탭
+const callCat = (r) => r.callResult === "connected" ? "connected" : r.callResult === "no_answer" ? "no_answer" : "none";
 function callChip(r) {
   if (r.callResult === "connected") return '<span class="badge b-call-ok">통화 완료</span>';
   if (r.callResult === "no_answer") return `<span class="badge b-call-no">연락 안 됨${r.noAnswerCount > 1 ? ` ${r.noAnswerCount}회` : ""}</span>`;
@@ -1396,6 +1434,19 @@ $("addPhone").addEventListener("input", (e) => {
   const d = e.target.value.replace(/\D/g, "").slice(0, 11);
   e.target.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
 });
+function addPickupDays() {
+  const today = kstDate(0), out = [];
+  const first = (PICKUP_DATES && PICKUP_DATES.first) || today;
+  const last = (PICKUP_DATES && PICKUP_DATES.last) || first;
+  for (let d = new Date(first + "T00:00:00Z"); out.length < 60; d.setUTCDate(d.getUTCDate() + 1)) {
+    const ymd = d.toISOString().slice(0, 10);
+    if (ymd > last) break;
+    if (ymd >= today) out.push(ymd);
+  }
+  return out;
+}
+const pickupRangeText = () => PICKUP_DATES && PICKUP_DATES.first && PICKUP_DATES.last
+  ? `${Number(PICKUP_DATES.first.slice(5, 7))}/${Number(PICKUP_DATES.first.slice(8))}~${Number(PICKUP_DATES.last.slice(5, 7))}/${Number(PICKUP_DATES.last.slice(8))}` : "픽업 기간";
 function openAdd() {
   addQty.clear();
   addRate = tierFor(kstDate(0)).rate;             // 오늘 날짜에 맞는 구간을 기본 선택
@@ -1404,9 +1455,9 @@ function openAdd() {
   $("addStoreWrap").hidden = !master; $("addStoreFixed").hidden = master;
   if (master) { $("addStore").value = state.store || ""; if (!$("addStore").value) $("addStore").selectedIndex = 0; }
   else $("addStoreFixed").textContent = `매장: ${me.store}`;
-  const today = kstDate(0);
-  $("addDate").min = today;
-  $("addDate").value = PICKUP_DATES && PICKUP_DATES.first && PICKUP_DATES.first >= today ? PICKUP_DATES.first : today;
+  const opts = addPickupDays();                     // 픽업 기간(config.js PICKUP_DATES) 중 오늘 이후 날짜만
+  $("addDate").innerHTML = opts.length ? opts.map((d) => `<option value="${d}">${esc(pretty(d))}</option>`).join("")
+    : '<option value="">선택할 수 있는 픽업 날짜가 없어요</option>';
   $("addTime").value = PICKUP_TIME.start;
   ["addName", "addPhone", "addMemo"].forEach((id) => { $(id).value = ""; });
   $("addPaid").checked = true; $("addConsent").checked = false;
@@ -1426,8 +1477,7 @@ $("addForm").addEventListener("submit", async (e) => {
     !store ? "매장을 선택해 주세요." :
     !qty ? "케이크를 1개 이상 선택해 주세요." :
     qty > 50 ? "한 번에 50개까지 등록할 수 있어요." :
-    !/^\d{4}-\d{2}-\d{2}$/.test(pickupDate) ? "픽업 날짜를 선택해 주세요." :
-    pickupDate < kstDate(0) ? "지난 날짜는 선택할 수 없어요." :
+    !addPickupDays().includes(pickupDate) ? `픽업 날짜는 ${pickupRangeText()} 중에서 골라 주세요.` :
     !pickupTime ? "픽업 시간을 선택해 주세요." :
     !name ? "고객 이름을 입력해 주세요." :
     !/^01[016789]\d{7,8}$/.test(phone) ? "휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)" :
