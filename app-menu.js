@@ -11,5 +11,6 @@ export const APP_NAME = "벤슨 관리자";
 
 export const APP_MENU = [
   { title: "크리스마스 케이크 사전예약", desc: "예약 확인 · 확정 문자 · 픽업 처리", href: "admin.html", icon: "cake" },
-  { title: "매장 점검", desc: "점장·SV 매장 점검 · 사진 · 승인", href: "inspection.html", icon: "clipboard" }
+  { title: "매장 점검", desc: "점장·SV 매장 점검 · 사진 · 승인", href: "inspection.html", icon: "clipboard" },
+  { title: "매장 컨설팅", desc: "SV·본사: 목표 대비 매출 리포트 · 점장: 합의 액션", href: "consulting.html", icon: "chart" }
 ];
