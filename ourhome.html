@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>아워홈 임직원 케이크 사전예약 (30% 할인) | 벤슨</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="아워홈 임직원을 위한 벤슨 크리스마스 케이크 사전예약 혜택 (30% 할인). 12.22 ~ 12.24 마곡식품센터 또는 벤슨 역삼역점에서 픽업, 픽업 후 이동은 최대 2시간까지 가능해요.">
+<meta name="description" content="아워홈 임직원을 위한 벤슨 크리스마스 케이크 사전예약 혜택 (30% 할인). 12.22 ~ 12.24 마곡식품연구센터 1층 아워플레저 앞 또는 벤슨 역삼역점에서 픽업, 픽업 후 이동은 최대 2시간까지 가능해요.">
 <meta property="og:title" content="아워홈 임직원을 위한 케이크 사전예약 혜택 (30% 할인)">
-<meta property="og:description" content="픽업 후 이동은 최대 2시간! 벤슨 크리스마스 아이스크림 케이크 · 12.22 ~ 12.24 마곡식품센터 / 벤슨 역삼역점 픽업">
+<meta property="og:description" content="픽업 후 이동은 최대 2시간! 벤슨 크리스마스 아이스크림 케이크 · 12.22 ~ 12.24 마곡식품연구센터 1층 아워플레저 앞 / 벤슨 역삼역점 픽업">
 <meta name="theme-color" content="#2B1912">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -319,6 +319,12 @@
   .callout-2h { margin: 0 0 14px; padding: 12px 16px; border-radius: 12px; background: var(--xmas); color: #fff; }
   .notice .callout-2h b { display: block; font-size: 18px; font-weight: 900; letter-spacing: -0.3px; color: #fff; }
   .callout-2h span { display: block; margin-top: 2px; font-size: 13px; opacity: .92; }
+  .place-box { margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; background: #fff; border: 2px solid var(--xmas); }
+  .place-box .pt { margin: 0 0 6px; font-size: 13px; font-weight: 800; color: var(--xmas); }
+  .place-box ol { margin: 0; padding-left: 20px; }
+  .place-box li { margin: 0; font-size: 17px; font-weight: 900; line-height: 1.45; color: var(--ink); }
+  .place-box li span { font-size: 13px; font-weight: 700; color: var(--xmas); }
+  .place-spot { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: #FBE9EA; color: var(--xmas-deep); font-size: 15px; font-weight: 800; }
   .sub-legend { margin: 18px 0 8px; font-size: 14px; font-weight: 800; color: var(--ink); }
   .setup-warning { margin: 0 0 20px; padding: 12px 14px; border-radius: 12px; background: #FFF1E6; color: #8A3B12; font-size: 14px; font-weight: 600; }
 
@@ -351,11 +357,18 @@
 
     <form id="form" novalidate>
       <div class="notice">
+        <div class="place-box" id="placeBox">
+          <p class="pt">픽업 위치</p>
+          <ol>
+            <li>마곡식품연구센터 1층 아워플레저 앞</li>
+            <li>벤슨 역삼역점</li>
+          </ol>
+        </div>
         <p class="callout-2h"><b>픽업 후 이동은 최대 2시간까지 가능해요</b><span>아이스크림 케이크예요. 아래 요청사항에서 이동 시간을 꼭 골라 주세요.</span></p>
         <p class="notice-title">유의사항</p>
         <ul>
           <li><b>아워홈 임직원 전용 예약 페이지예요.</b> 소속 사업부·팀을 함께 적어 주세요.</li>
-          <li><b id="pickupRangeNote">픽업은 12월 22일(화) ~ 24일(목), 마곡식품센터 또는 벤슨 역삼역점에서 해요.</b></li>
+          <li><b id="pickupRangeNote">픽업은 12월 22일(화) ~ 24일(목), 마곡식품연구센터 1층 아워플레저 앞 또는 벤슨 역삼역점에서 해요.</b></li>
           <li>신청 후 받는 <b>예약 확인 링크</b>에서 확정 여부를 볼 수 있어요. (확정 문자는 따로 보내지 않아요)</li>
           <li id="contactLi"><b>취소·변경은 픽업 장소로 연락 부탁드립니다.</b></li>
         </ul>
@@ -366,6 +379,7 @@
         <div class="field">
           <label for="store">픽업 장소</label>
           <select id="store" name="store" required><option value="">픽업 장소를 선택해 주세요</option></select>
+          <p class="place-spot" id="placeSpot" hidden></p>
           <p class="hint" id="storeTel" hidden></p>
           <p class="err" data-for="store"></p>
         </div>
@@ -518,6 +532,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getFirestore, collection, doc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
+const placeOf = (s) => ((CFG.OURHOME && CFG.OURHOME.places.find((p) => p.store === s)) || {});
+const placeName = (s) => `${storeLabel(s)}${placeOf(s).spot ? ` ${placeOf(s).spot}` : ""}`;   // 예: 마곡식품연구센터 1층 아워플레저 앞
 import { firebaseConfig, BRAND, STORE_PHONES, CAKES as ALL_CAKES, MAX_QTY, MIN_DAYS_AHEAD, MAX_DAYS_AHEAD, PRIVACY as MAIN_PRIVACY, salePriceOf } from "./config.js";
 
 /* ---------- 아워홈 임직원 사전예약 설정 (config.js OURHOME) ---------- */
@@ -576,7 +592,7 @@ if (PICKUP_DATES.first && PICKUP_DATES.last) {
   const range = m1 === m2
     ? `${m1}월 ${d1}일(${prettyDate(PICKUP_DATES.first).slice(-2, -1)}) ~ ${d2}일(${prettyDate(PICKUP_DATES.last).slice(-2, -1)})`
     : `${prettyDate(PICKUP_DATES.first)} ~ ${prettyDate(PICKUP_DATES.last)}`;
-  const places = STORES.map((x) => storeLabel(x)).join(" 또는 ");
+  const places = STORES.map((x) => placeName(x)).join(" 또는 ");
   $("pickupRangeNote").textContent = `픽업은 ${range}, ${places}에서 해요.`;
   const lunch = OH.pickupTimes.filter((t) => t < "15:00"), dinner = OH.pickupTimes.filter((t) => t >= "15:00");
   const timesText = lunch.length && dinner.length ? `점심 ${lunch.join("·")}, 저녁 ${dinner.join("·")}` : OH.pickupTimes.join("·");
@@ -603,15 +619,19 @@ lockForPeriod();
 
 /* ---------- 선택지 채우기 ---------- */
 const storeSel = $("store");
-STORES.forEach((s) => storeSel.add(new Option(storeLabel(s), s)));   // config 순서 그대로 (마곡식품센터 먼저)
-const placeOf = (s) => (OH ? OH.places.find((p) => p.store === s) : null) || {};
+STORES.forEach((s) => storeSel.add(new Option(placeName(s), s)));   // config 순서 그대로 (마곡 먼저)
 const placeTel = (s) => placeOf(s).tel || STORE_PHONES[s] || "";       // 아워홈 예약 문의 연락처 (없으면 매장 번호)
-const telHtml = (tel) => `<a href="tel:${tel.replace(/[^0-9]/g, "")}" style="color:var(--navy);font-weight:700">${tel}</a>`;
+const telHtml = (tel) => `<a href="tel:${tel.replace(/[^0-9]/g, "")}" style="color:var(--navy);font-weight:700;white-space:nowrap">${tel}</a>`;
 storeSel.addEventListener("change", () => {
   const tel = placeTel(storeSel.value);
+  const spot = placeOf(storeSel.value).spot;
+  $("placeSpot").hidden = !spot;
+  $("placeSpot").textContent = spot ? `픽업 위치: ${placeName(storeSel.value)}` : "";
   $("storeTel").hidden = !tel;
   if (tel) $("storeTel").innerHTML = `${storeLabel(storeSel.value)} 연락처 ${telHtml(tel)}${placeOf(storeSel.value).contact ? ` (${placeOf(storeSel.value).contact})` : ""} · 취소·변경 시 연락해 주세요`;
 });
+// 유의사항 맨 위 '픽업 위치' 상자 (config.js OURHOME.places 기준)
+if (STORES.length) $("placeBox").querySelector("ol").innerHTML = STORES.map((s) => `<li>${placeName(s)}</li>`).join("");
 // 유의사항: 장소별 문의 연락처
 {
   const parts = STORES.filter((s) => placeTel(s)).map((s) => `${storeLabel(s)} ${telHtml(placeTel(s))}${placeOf(s).contact ? ` (${placeOf(s).contact})` : ""}`);

@@ -875,7 +875,7 @@ function renderDash(base) {
     const lines = keys.map((k) => { const [d, st] = k.split("|"); return { d, st, ...agg(groups.get(k)) }; });
     const tot = agg(live);
     const oHead = ["픽업일", "픽업 장소", ...T, "합계 수량", "예약 건수", "사전결제 완료(건)", "미결제(건)", "금액"];
-    const oRow = (x, d, st, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}><td>${esc(d)}</td><td>${esc(st)}</td>${x.slots.map(td).join("")}<td class="strong">${num(x.qty)}</td>${td(x.n)}${td(x.paid)}<td${x.unpaid ? ' class="warn"' : ' class="z"'}>${num(x.unpaid)}</td><td class="amt">${num(x.amt)}</td></tr>`;
+    const oRow = (x, d, st, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}><td>${esc(d)}</td><td>${esc(st ? storeLabel(st) : "")}</td>${x.slots.map(td).join("")}<td class="strong">${num(x.qty)}</td>${td(x.n)}${td(x.paid)}<td${x.unpaid ? ' class="warn"' : ' class="z"'}>${num(x.unpaid)}</td><td class="amt">${num(x.amt)}</td></tr>`;
     const paidAmt = live.filter((r) => r.prepaid).reduce((s, r) => s + (amountOf(r) || 0), 0);
     dashTables.ourhome = [oHead, ...lines.map((x) => [x.d, x.st, ...x.slots, x.qty, x.n, x.paid, x.unpaid, x.amt]), ["합계", "", ...tot.slots, tot.qty, tot.n, tot.paid, tot.unpaid, tot.amt]];
     ohPanel = `<div class="panel">

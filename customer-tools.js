@@ -29,6 +29,8 @@ export const homeHref = (r) => (isOurhome(r) ? "ourhome.html" : "./");
 const placeOf = (r) => (isOurhome(r) && OH.places.find((p) => p.store === r.store)) || {};
 /** 예약 문의 연락처 — 아워홈 예약은 장소별 담당자 번호, 그 외는 매장 번호 */
 export const telFor = (r) => placeOf(r).tel || STORE_PHONES[r.store] || "";
+/** 화면에 보여줄 픽업 위치 — 아워홈 장소는 정확한 위치(spot)까지 (예: 마곡식품연구센터 1층 아워플레저 앞) */
+export const placeText = (r) => `${storeLabel(r.store)}${placeOf(r).spot ? ` ${placeOf(r).spot}` : ""}`;
 /** 문의 담당자 이름 (예: 안효철 책임), 없으면 "" — 아워홈 장소 담당자 → 매장 담당자(STORE_CONTACTS) 순 */
 export const contactFor = (r) => placeOf(r).contact || (CFG.STORE_CONTACTS && CFG.STORE_CONTACTS[r.store]) || "";
 /** 받침에 맞는 조사 (으)로 */
@@ -46,7 +48,7 @@ export function reservationText(r, statusUrl) {
   return [
     isOurhome(r) ? "[벤슨] 아워홈 임직원 케이크 사전예약" : "[벤슨] 크리스마스 케이크 픽업 예약",
     `예약번호: ${r.code}`,
-    `${placeTitle(r)}: ${storeLabel(r.store)}${tel ? ` (${tel}${who ? ` ${who}` : ""})` : ""}`,
+    `${placeTitle(r)}: ${placeText(r)}`,
     `픽업 일시: ${prettyDate(r.pickupDate)} ${timeText(r.pickupTime)}`,
     `주문 상품 (총 ${r.qty}개)`,
     ...itemsOf(r).map((i) => `- ${i.name} ${i.qty}개`),

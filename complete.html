@@ -133,7 +133,7 @@ import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, BRAND, STORE_PHONES, salePriceOf } from "./config.js";
-import { payNoteFor, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, homeHref, telFor, contactFor } from "./customer-tools.js";
+import { payNoteFor, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, placeText, homeHref, telFor, contactFor } from "./customer-tools.js";
 
 const $ = (id) => document.getElementById(id);
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -179,7 +179,7 @@ if (!id) {
       const r = snap.data();
       $("code").textContent = r.code;
       const rows = [
-        [placeTitle(r), storeLabel(r.store)],
+        [placeTitle(r), placeText(r)],
         ["픽업 일시", `${prettyDate(r.pickupDate)} ${timeText(r.pickupTime)}`],
         ["케이크", Array.isArray(r.items) && r.items.length ? r.items.map((i) => `${i.name} ${i.qty}개`).join("\n") : `${r.cake} ${r.qty}개`],
         ["총 수량", `${r.qty}개`]
