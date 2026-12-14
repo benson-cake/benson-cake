@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>아워홈 임직원 케이크 사전예약 (30% 할인) | 벤슨</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="아워홈 임직원을 위한 벤슨 크리스마스 케이크 사전예약 혜택 (30% 할인). 12.22 ~ 12.24 마곡식품센터 또는 벤슨 역삼역점에서 픽업하세요.">
+<meta name="description" content="아워홈 임직원을 위한 벤슨 크리스마스 케이크 사전예약 혜택 (30% 할인). 12.22 ~ 12.24 마곡식품센터 또는 벤슨 역삼역점에서 픽업, 픽업 후 이동은 최대 2시간까지 가능해요.">
 <meta property="og:title" content="아워홈 임직원을 위한 케이크 사전예약 혜택 (30% 할인)">
-<meta property="og:description" content="벤슨 크리스마스 아이스크림 케이크 · 12.22 ~ 12.24 마곡식품센터 / 벤슨 역삼역점 픽업">
+<meta property="og:description" content="픽업 후 이동은 최대 2시간! 벤슨 크리스마스 아이스크림 케이크 · 12.22 ~ 12.24 마곡식품센터 / 벤슨 역삼역점 픽업">
 <meta name="theme-color" content="#2B1912">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -315,6 +315,10 @@
   .recent.show { display: block; }
   .recent a { color: var(--navy); font-weight: 700; }
   .notice li b.oh { color: var(--xmas); }
+  .max2h { color: var(--xmas); font-weight: 800; }
+  .callout-2h { margin: 0 0 14px; padding: 12px 16px; border-radius: 12px; background: var(--xmas); color: #fff; }
+  .notice .callout-2h b { display: block; font-size: 18px; font-weight: 900; letter-spacing: -0.3px; color: #fff; }
+  .callout-2h span { display: block; margin-top: 2px; font-size: 13px; opacity: .92; }
   .sub-legend { margin: 18px 0 8px; font-size: 14px; font-weight: 800; color: var(--ink); }
   .setup-warning { margin: 0 0 20px; padding: 12px 14px; border-radius: 12px; background: #FFF1E6; color: #8A3B12; font-size: 14px; font-weight: 600; }
 
@@ -339,8 +343,6 @@
   <section class="menu-posters" aria-label="크리스마스 케이크 메뉴">
     <img src="xmas-poster-holiday.jpg" width="960" height="1362" loading="lazy" decoding="async"
          alt="Holiday Special Edition — 홀리데이 스트로베리 기프트 박스, 초콜릿무스 원더랜드">
-    <img src="xmas-poster-petit.jpg" width="960" height="1362" loading="lazy" decoding="async"
-         alt="petit Cake — 위시트리 저지밀크 쁘띠, 시크릿산타 스트로베리 쁘띠, 디어마이 초코무스 쁘띠">
   </section>
 
   <main class="sheet">
@@ -349,6 +351,7 @@
 
     <form id="form" novalidate>
       <div class="notice">
+        <p class="callout-2h"><b>픽업 후 이동은 최대 2시간까지 가능해요</b><span>아이스크림 케이크예요. 아래 요청사항에서 이동 시간을 꼭 골라 주세요.</span></p>
         <p class="notice-title">유의사항</p>
         <ul>
           <li><b>아워홈 임직원 전용 예약 페이지예요.</b> 소속 사업부·팀을 함께 적어 주세요.</li>
@@ -427,7 +430,7 @@
             <input type="text" id="candle" name="candle" maxlength="20" placeholder="예: 3개">
           </div>
           <div class="field">
-            <label for="travel">픽업 후 이동 시간</label>
+            <label for="travel">픽업 후 이동 시간 <span class="max2h">(최대 2시간)</span></label>
             <select id="travel" name="travel"><option value="">선택 안 함</option></select>
           </div>
         </div>
