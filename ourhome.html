@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아워홈 임직원 케이크 사전예약 (30% 할인) | 벤슨</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="아워홈 임직원을 위한 벤슨 크리스마스 케이크 사전예약 혜택 (30% 할인). 12.22 ~ 12.24 마곡식품센터 또는 벤슨 역삼역점에서 픽업하세요.">
+<meta property="og:title" content="아워홈 임직원을 위한 케이크 사전예약 혜택 (30% 할인)">
+<meta property="og:description" content="벤슨 크리스마스 아이스크림 케이크 · 12.22 ~ 12.24 마곡식품센터 / 벤슨 역삼역점 픽업">
+<meta name="theme-color" content="#2B1912">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --sky: #7EA9DB;
+    --sky-soft: #A6C4E8;
+    --cream: #F3E2B3;
+    --navy: #22364A;
+    --ink: #1E2B38;
+    --mute: #5E6E7F;
+    --line: #D6E0EC;
+    --field: #F5F8FC;
+    --paper: #FFFFFF;
+    --error: #C0392B;
+    --sale: #D9473B;
+    --xmas: #A91F2C;          /* 크리스마스 레드 */
+    --xmas-hi: #C42E3B;
+    --xmas-deep: #84141F;
+    --pine: #1E4A35;          /* 전나무 그린 */
+    --pine-deep: #153626;
+    --warm: #F6F2EA;
+    --choco: #2B1912;         /* 연출컷 배경(벽) 색 */
+    --choco-deep: #1F110B;
+    --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    box-sizing: border-box;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--choco);
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+
+  /* ---------- Hero (크리스마스 연출컷 배경) ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    color: #fff;
+    /* 위는 벽 색, 아래는 테이블 색 → 사진 아래 여백이 자연스럽게 이어짐 */
+    background: var(--choco);
+  }
+  .hero-copy {
+    position: relative; z-index: 2;
+    padding: calc(env(safe-area-inset-top, 0px) + 22px) 24px 0;
+    text-shadow: 0 2px 14px rgba(20, 8, 4, .55);
+  }
+  /* 글자 뒤를 살짝 어둡게 — 트리 조명 위에서도 잘 읽히게 */
+  .hero-copy::before {
+    content: ""; position: absolute; z-index: -1;
+    left: -10%; right: -10%; top: 0; bottom: -150px;
+    background: radial-gradient(70% 60% at 50% 42%, rgba(31,17,11,.55) 0%, rgba(31,17,11,0) 100%);
+    pointer-events: none;
+  }
+  .hero-photo {
+    position: relative; z-index: 0;
+    display: block; width: 100%; height: auto;
+    aspect-ratio: 516 / 681; object-fit: cover; object-position: 50% 100%;
+    margin-top: -150px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 26%);
+  }
+  /* 내리는 눈 (두 겹, 속도 다르게) */
+  .hero > .snow { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: .7; }
+  .snow::before, .snow::after {
+    content: ""; position: absolute; left: 0; right: 0; top: -260px; bottom: 0;
+    background-repeat: repeat;
+    animation: snowfall linear infinite;
+  }
+  .snow::before {
+    background-image:
+      radial-gradient(circle at 18px 26px, rgba(255,255,255,.9) 0 1.6px, transparent 2.2px),
+      radial-gradient(circle at 96px 64px, rgba(255,255,255,.75) 0 1.3px, transparent 1.9px),
+      radial-gradient(circle at 150px 12px, rgba(255,255,255,.85) 0 1.8px, transparent 2.4px),
+      radial-gradient(circle at 60px 132px, rgba(255,255,255,.7) 0 1.2px, transparent 1.8px),
+      radial-gradient(circle at 128px 150px, rgba(255,255,255,.8) 0 1.5px, transparent 2.1px);
+    background-size: 180px 180px;
+    --fall: 180px; animation-duration: 13s;
+  }
+  .snow::after {
+    background-image:
+      radial-gradient(circle at 40px 70px, rgba(255,255,255,.95) 0 2.6px, transparent 3.3px),
+      radial-gradient(circle at 190px 180px, rgba(255,255,255,.85) 0 2.2px, transparent 2.9px),
+      radial-gradient(circle at 230px 40px, rgba(255,255,255,.8) 0 2px, transparent 2.7px);
+    background-size: 260px 260px;
+    --fall: 260px; animation-duration: 21s;
+  }
+  @keyframes snowfall { to { transform: translateY(var(--fall)); } }
+  @media (prefers-reduced-motion: reduce) { .snow::before, .snow::after { animation: none; } }
+
+  .logo { display: block; text-align: left; height: 30px; margin-bottom: 18px; }
+  .logo img { filter: drop-shadow(0 1px 6px rgba(20,8,4,.5)); }
+  .logo img { display: block; height: 30px; width: auto; }
+  .pill {
+    display: inline-block; margin: 0;
+    padding: 9px 28px; border-radius: 999px;
+    background: var(--cream); color: var(--xmas-deep);
+    font-size: 17px; font-weight: 800; letter-spacing: -0.02em;
+    text-shadow: none;
+  }
+  .hand {
+    margin: 18px 0 4px;
+    font-family: "Nanum Pen Script", var(--font);
+    font-size: clamp(22px, 6.8vw, 28px); line-height: 1.2;
+    color: var(--cream);
+  }
+  .hero h1 { margin: 0; font-weight: 900; letter-spacing: -0.045em; }
+  .hero h1 .sub {
+    display: block;
+    font-size: clamp(23px, 7vw, 31px); line-height: 1.25; font-weight: 800; letter-spacing: -0.035em;
+  }
+  .hero h1 .main {
+    display: block; margin-top: 4px;
+    font-size: clamp(29px, 9.2vw, 48px); line-height: 1.1;
+    white-space: nowrap;
+  }
+  .hero h1 .tail {
+    display: block; margin-top: 8px;
+    font-size: clamp(24px, 7.6vw, 36px); line-height: 1.15; font-weight: 900;
+    color: var(--cream);
+  }
+  .period {
+    display: inline-block; margin: 16px 0 0;
+    padding: 6px 16px; border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,.6);
+    background: rgba(31,17,11,.35);
+    font-size: 18px; font-weight: 700; letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 메뉴 이미지 (연출컷 아래) ---------- */
+  .menu-posters { position: relative; z-index: 1; background: var(--choco); padding-bottom: 40px; }
+  .menu-posters img { display: block; width: 100%; height: auto; }
+
+  /* ---------- Form sheet ---------- */
+  .sheet {
+    position: relative; z-index: 2;
+    margin-top: -28px;
+    background: var(--paper);
+    border-radius: 28px 28px 0 0;
+    padding: 12px 22px calc(120px + env(safe-area-inset-bottom, 0px));
+    min-height: 60vh;
+  }
+  .notice {
+    margin: 0 0 26px; padding: 14px 16px;
+    border-radius: 14px; background: var(--warm);
+    font-size: 14px; line-height: 1.65; color: var(--ink);
+  }
+  .notice-title { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+  .notice ul { margin: 0; padding-left: 18px; }
+  .notice li + li { margin-top: 2px; }
+  .notice b { font-weight: 800; color: var(--xmas-deep); }
+
+  fieldset { border: 0; margin: 0 0 28px; padding: 0; }
+  legend { padding: 0; margin-bottom: 12px; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .field { margin-bottom: 14px; }
+  .field > label, .label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 600; color: var(--mute); }
+  .opt { font-weight: 500; color: #8A98A8; }
+  input[type=text], input[type=tel], input[type=date], select, textarea {
+    width: 100%; min-height: 52px;
+    padding: 13px 14px;
+    border: 1.5px solid var(--line); border-radius: 12px;
+    background: var(--field); color: var(--ink);
+    font: 500 16px/1.4 var(--font);
+    appearance: none; -webkit-appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2322364A' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy); background: #fff; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cake-list { display: grid; gap: 14px; }
+  .cake-row {
+    display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nm nm" "ds ds" "pr st";
+    align-items: end; gap: 6px 12px;
+    padding: 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--field);
+    transition: border-color .15s, background-color .15s, box-shadow .15s;
+  }
+  /* 사진이 있으면 카드형: 사진(4:3) 위, 이름·설명·가격·수량 아래 */
+  .cake-row.has-img { grid-template-areas: "im im" "nm nm" "ds ds" "pr st"; padding: 0 0 14px; overflow: hidden; background: #fff; }
+  .cake-row.has-img > :not(.thumb) { margin-left: 14px; margin-right: 14px; }
+  .cake-row.has-img .nm { margin-top: 6px; }
+  .cake-row .thumb {
+    grid-area: im; display: block; width: 100%; height: auto;
+    aspect-ratio: 4 / 3; object-fit: cover; background: var(--warm);
+  }
+  .cake-row.on { border-color: var(--navy); background: #FBF4E1; box-shadow: 0 0 0 1.5px var(--navy) inset; }
+  .cake-row .nm { grid-area: nm; font-size: 17px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; }
+  .cake-row .ds { grid-area: ds; margin: 0 0 4px; font-size: 14px; line-height: 1.55; color: var(--mute); word-break: keep-all; }
+  .cake-row .pr { grid-area: pr; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+  .cake-row .stepper { grid-area: st; }
+  .pr .was { font-size: 13px; color: #8A98A8; white-space: nowrap; }
+  .pr .was s { text-decoration-thickness: 1.5px; }
+  .pr .off { margin-right: 5px; font-weight: 800; color: var(--sale); }
+  .pr .now { font-size: 17px; font-weight: 800; color: var(--navy); white-space: nowrap; }
+  .price-note {
+    display: flex; align-items: center; gap: 8px;
+    margin: -2px 0 12px; font-size: 14px; color: var(--mute);
+  }
+  .price-note b {
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--xmas); color: #fff; font-size: 13px; font-weight: 800;
+  }
+  .order-sum {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin-top: 12px; padding: 14px 16px; border-radius: 12px;
+    background: var(--pine); color: #fff; font-size: 14px;
+  }
+  .order-sum b { font-size: 17px; font-weight: 800; }
+  .order-sum .total b { color: var(--cream); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  .stepper { display: flex; align-items: center; height: 44px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; }
+  .stepper button {
+    width: 42px; height: 100%; border: 0; background: none;
+    font: 700 22px/1 var(--font); color: var(--navy); cursor: pointer;
+  }
+  .stepper button:disabled { color: #B8C4D2; cursor: default; }
+  .stepper output { min-width: 26px; text-align: center; font-weight: 700; font-size: 17px; }
+  .hint { margin: 6px 2px 0; font-size: 13px; color: var(--mute); }
+  .err { margin: 6px 2px 0; font-size: 13px; color: var(--error); font-weight: 600; min-height: 0; }
+  .err:empty { display: none; }
+  .invalid { border-color: var(--error) !important; }
+
+  .consent { border-top: 1px solid var(--line); padding-top: 20px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; font-weight: 600; cursor: pointer; line-height: 1.45; }
+  .check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--navy); }
+  .check.all { padding: 14px; border-radius: 12px; background: var(--warm); font-size: 16px; font-weight: 800; color: var(--navy); }
+  .consent-item { padding: 14px 2px 0; }
+  .consent-item + .consent-item { margin-top: 2px; }
+  details { margin: 8px 0 0 32px; font-size: 13px; color: var(--mute); }
+  summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
+  .terms-intro { margin: 10px 0 0; line-height: 1.6; }
+  .terms-wrap { overflow-x: auto; margin-top: 10px; }
+  .terms { width: 100%; min-width: 300px; border-collapse: collapse; }
+  .terms th, .terms td { text-align: left; vertical-align: top; padding: 8px 6px; border-top: 1px solid var(--line); line-height: 1.5; }
+  .terms th { width: 84px; font-weight: 600; color: var(--navy); }
+  .terms-note { margin: 8px 0 0; line-height: 1.6; }
+  .outsourcing { margin: 16px 0 0; font-size: 12px; line-height: 1.6; color: var(--mute); }
+  .outsourcing a { color: var(--navy); }
+
+  /* ---------- '아래로 내리기' 안내 (왼쪽 아래 · 누를 때마다 한 화면씩 내려감) ---------- */
+  .scroll-cue {
+    position: fixed; z-index: 9;
+    left: max(14px, calc(50% - 226px));     /* 본문(최대 480px) 왼쪽 끝에 맞춤 */
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; gap: 10px;
+    max-width: calc(100% - 28px);
+    padding: 9px 16px 9px 9px; border: 0; border-radius: 18px;
+    background: rgba(255,255,255,.96); color: var(--choco); text-align: left;
+    box-shadow: 0 6px 22px rgba(20,8,4,.38);
+    font-family: var(--font); cursor: pointer;
+    transition: opacity .25s, transform .25s, visibility .25s;
+  }
+  .scroll-cue .ico {
+    flex: none; display: grid; place-items: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--xmas); color: #fff;
+  }
+  .scroll-cue .ico svg { width: 20px; height: 20px; animation: cue-bounce 1.4s ease-in-out infinite; }
+  .scroll-cue .tx { display: flex; flex-direction: column; gap: 3px; }
+  .scroll-cue .tx small { font-size: 12.5px; font-weight: 700; line-height: 1.2; color: #8A6A58; }
+  .scroll-cue .tx b { font-size: 14px; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; }
+  .scroll-cue.gone { opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none; }
+  .scroll-cue:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+  @keyframes cue-bounce { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+  @media (prefers-reduced-motion: reduce) { .scroll-cue .ico svg { animation: none; } .scroll-cue { transition: none; } }
+
+  /* ---------- Sticky CTA ---------- */
+  .cta-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    background: var(--pine);
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .cta-bar .wrap { display: block; }
+  .btn {
+    display: block; width: 100%; min-height: 56px;
+    border: 0; border-radius: 999px;
+    background: var(--cream); color: var(--xmas-deep);
+    font: 800 18px/1 var(--font); letter-spacing: -0.02em;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn.closed, .btn.closed:disabled { opacity: 1; cursor: not-allowed; background: rgba(255,255,255,.16); color: #fff; font-size: 16px; }
+
+  .btn:focus-visible, .stepper button:focus-visible, .check input:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--sky); outline-offset: 2px;
+  }
+  .form-error { margin: 0 0 10px; color: #FFD8D2; font-size: 14px; text-align: center; font-weight: 600; }
+  .form-error:empty { display: none; }
+
+  .recent { display: none; margin: 0 0 22px; font-size: 14px; text-align: center; }
+  .recent.show { display: block; }
+  .recent a { color: var(--navy); font-weight: 700; }
+  .notice li b.oh { color: var(--xmas); }
+  .sub-legend { margin: 18px 0 8px; font-size: 14px; font-weight: 800; color: var(--ink); }
+  .setup-warning { margin: 0 0 20px; padding: 12px 14px; border-radius: 12px; background: #FFF1E6; color: #8A3B12; font-size: 14px; font-weight: 600; }
+
+</style>
+
+<!-- 아워홈 임직원 페이지: 광고 전환 데이터와 섞이지 않도록 메타 픽셀을 넣지 않음 -->
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="snow" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <div class="logo" id="logo"><img src="logo-benson-white.svg" alt="Benson" width="111" height="30"></div>
+      <p class="pill">아워홈 임직원 전용</p>
+      <p class="hand">벤슨 크리스마스 케이크</p>
+      <h1 id="heroTitle"><span class="sub">아워홈 임직원을 위한</span><span class="main">케이크 사전예약 혜택</span><span class="tail">(30% 할인)</span></h1>
+      <p class="period" id="periodLabel">픽업 12.22 ~ 12.24</p>
+    </div>
+    <img class="hero-photo" id="heroImg" src="xmas-hero.jpg" width="774" height="1022" alt="벤슨 크리스마스 아이스크림 케이크 연출 사진" fetchpriority="high">
+  </header>
+
+  <section class="menu-posters" aria-label="크리스마스 케이크 메뉴">
+    <img src="xmas-poster-holiday.jpg" width="960" height="1362" loading="lazy" decoding="async"
+         alt="Holiday Special Edition — 홀리데이 스트로베리 기프트 박스, 초콜릿무스 원더랜드">
+    <img src="xmas-poster-petit.jpg" width="960" height="1362" loading="lazy" decoding="async"
+         alt="petit Cake — 위시트리 저지밀크 쁘띠, 시크릿산타 스트로베리 쁘띠, 디어마이 초코무스 쁘띠">
+  </section>
+
+  <main class="sheet">
+    <div id="setupWarning" class="setup-warning" hidden></div>
+    <p class="recent" id="recent">이전에 신청하신 예약이 있어요. <a id="recentLink" href="#">예약 상태 보기</a></p>
+
+    <form id="form" novalidate>
+      <div class="notice">
+        <p class="notice-title">유의사항</p>
+        <ul>
+          <li><b>아워홈 임직원 전용 예약 페이지예요.</b> 소속 팀·직책을 함께 적어 주세요.</li>
+          <li><b id="pickupRangeNote">픽업은 12월 22일(화) ~ 24일(목), 마곡식품센터 또는 벤슨 역삼역점에서 해요.</b></li>
+          <li><b class="oh" id="payNoteLi">케이크 금액은 전액 사전결제예요. 12월 17일(목) ~ 18일(금) 마곡 현장 부스에서 결제해 주세요.</b></li>
+          <li>신청 후 받는 <b>예약 확인 링크</b>에서 확정 여부를 볼 수 있어요. (확정 문자는 따로 보내지 않아요)</li>
+          <li id="contactLi"><b>취소·변경은 픽업 장소로 연락 부탁드립니다.</b></li>
+        </ul>
+      </div>
+
+      <fieldset>
+        <legend>어디에서 받으시나요?</legend>
+        <div class="field">
+          <label for="store">픽업 장소</label>
+          <select id="store" name="store" required><option value="">픽업 장소를 선택해 주세요</option></select>
+          <p class="hint" id="storeTel" hidden></p>
+          <p class="err" data-for="store"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>어떤 케이크를 예약하시나요?</legend>
+        <div id="cakeSlot"></div>
+        <div class="order-sum" id="orderSum" hidden aria-live="polite">
+          <span>선택 <b id="sumQty">0</b>개</span>
+          <span class="total" id="sumPriceWrap">사전예약가 합계 <b id="sumPrice">0원</b></span>
+        </div>
+        <p class="err" data-for="cake"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>언제 받으시나요?</legend>
+        <div class="row">
+          <div class="field">
+            <label for="date">픽업 날짜</label>
+            <select id="date" name="date" required><option value="">날짜 선택</option></select>
+          </div>
+          <div class="field">
+            <label for="time">픽업 시간</label>
+            <select id="time" name="time" required><option value="">시간 선택</option></select>
+          </div>
+        </div>
+        <p class="hint" id="dateHint">픽업은 12월 22일(화) ~ 24일(목) 중에서 고를 수 있어요. 시간은 12:00, 17:30, 그 외 중에서 골라 주세요.</p>
+        <p class="hint" id="otherTimeHint" hidden>‘그 외’를 고르셨다면 원하시는 시간을 아래 기타 요청사항에 적어 주세요.</p>
+        <p class="err" data-for="date"></p>
+        <p class="err" data-for="time"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>예약하시는 분 (아워홈 임직원)</legend>
+        <div class="row">
+          <div class="field">
+            <label for="team">소속 팀</label>
+            <input type="text" id="team" name="team" autocomplete="organization-title" maxlength="30" placeholder="예: 벤슨사업부 영업팀" required>
+            <p class="err" data-for="team"></p>
+          </div>
+          <div class="field">
+            <label for="position">직책</label>
+            <input type="text" id="position" name="position" maxlength="20" placeholder="예: 책임" required>
+            <p class="err" data-for="position"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="name">이름</label>
+          <input type="text" id="name" name="name" autocomplete="name" maxlength="20" required>
+          <p class="err" data-for="name"></p>
+        </div>
+        <div class="field">
+          <label for="phone">휴대폰 번호</label>
+          <input type="tel" id="phone" name="phone" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13" required>
+          <p class="hint">픽업할 때 뒷자리 4개로 예약을 확인해요. 일정 조정이 필요하면 이 번호로 연락드려요.</p>
+          <p class="err" data-for="phone"></p>
+        </div>
+        <p class="sub-legend">요청사항 <span class="opt">(선택)</span></p>
+        <div class="row">
+          <div class="field">
+            <label for="candle">초</label>
+            <input type="text" id="candle" name="candle" maxlength="20" placeholder="예: 3개">
+          </div>
+          <div class="field">
+            <label for="travel">픽업 후 이동 시간</label>
+            <select id="travel" name="travel"><option value="">선택 안 함</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="memo">기타 요청사항</label>
+          <textarea id="memo" name="memo" maxlength="120" placeholder="예: 그 외 시간 선택 시 원하시는 픽업 시간"></textarea>
+        </div>
+      </fieldset>
+
+      <div class="consent" id="consentBox">
+        <label class="check all">
+          <input type="checkbox" id="agreeAll">
+          <span>아래 내용에 모두 동의합니다</span>
+        </label>
+
+        <div class="consent-item">
+          <label class="check">
+            <input type="checkbox" id="consent" class="agree" required>
+            <span>[필수] 개인정보 수집·이용 동의</span>
+          </label>
+          <details><summary>내용 보기</summary><div id="termsCollect"></div></details>
+        </div>
+
+        <div class="consent-item">
+          <label class="check">
+            <input type="checkbox" id="consent3p" class="agree" required>
+            <span>[필수] 개인정보 제3자 제공 동의</span>
+          </label>
+          <details><summary>내용 보기</summary><div id="termsThird"></div></details>
+        </div>
+
+        <div class="consent-item">
+          <label class="check">
+            <input type="checkbox" id="consentMkt" class="agree">
+            <span>[선택] 마케팅 정보 수신 동의</span>
+          </label>
+          <details><summary>내용 보기</summary><div id="termsMkt"></div></details>
+        </div>
+
+        <p class="err" data-for="consent"></p>
+        <p class="outsourcing" id="outsourcing"></p>
+      </div>
+    </form>
+
+  </main>
+</div>
+
+<button type="button" class="scroll-cue" id="scrollCue" aria-label="한 화면 아래로 내리기. 아래로 내리시면 케이크 메뉴 확인 및 예약이 가능합니다">
+  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <span class="tx"><small>아래로 내리시면</small><b>케이크 메뉴 확인 및 예약이 가능합니다</b></span>
+</button>
+<script>
+  // 누를 때마다 한 화면씩 아래로. 예약 신청서(유의사항)에 도착하면 안내는 사라짐
+  (() => {
+    const cue = document.getElementById("scrollCue");
+    const sheet = document.querySelector(".sheet");
+    const sheetTop = () => (sheet ? sheet.getBoundingClientRect().top + window.scrollY : Infinity);
+    const update = () => {
+      const arrived = sheet && sheet.getBoundingClientRect().top < window.innerHeight * 0.6;
+      cue.classList.toggle("gone", !!arrived);
+    };
+    cue.addEventListener("click", () => {
+      const bar = document.getElementById("ctaBar");                // 아래 고정 버튼 영역
+      const barH = bar ? bar.offsetHeight : 0;
+      const page = Math.max(window.innerHeight - barH - 40, 200);   // 한 화면(아래 버튼 영역 제외, 40px 겹침)
+      const next = Math.min(window.scrollY + page, sheetTop() - 12); // 신청서를 지나치지 않게
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: next, behavior: reduce ? "auto" : "smooth" });
+    });
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  })();
+</script>
+
+<div class="cta-bar" id="ctaBar">
+  <div class="wrap">
+    <p class="form-error" id="formError" role="alert"></p>
+    <button type="submit" form="form" class="btn" id="submitBtn">사전예약 신청하기</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import * as CFG from "./config.js";
+const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
+import { firebaseConfig, BRAND, STORE_PHONES, CAKES as ALL_CAKES, MAX_QTY, MIN_DAYS_AHEAD, MAX_DAYS_AHEAD, PRIVACY as MAIN_PRIVACY, salePriceOf } from "./config.js";
+
+/* ---------- 아워홈 임직원 사전예약 설정 (config.js OURHOME) ---------- */
+const OH = CFG.OURHOME || null;
+const PRIVACY = CFG.OURHOME_PRIVACY || MAIN_PRIVACY;
+const nameOfCake = (c) => (typeof c === "string" ? c : c.name);
+const CAKES = OH ? OH.cakes.map((n) => ALL_CAKES.find((c) => nameOfCake(c) === n)).filter(Boolean) : [];
+const STORES = OH ? OH.places.map((p) => p.store) : [];
+const PICKUP_DATES = OH ? OH.pickupDates : { first: "", last: "" };
+
+const $ = (id) => document.getElementById(id);
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+
+/* ---------- 할인율·구분값 (아워홈 사전예약 30%) ---------- */
+const RATE = OH ? OH.rate : 30;
+const PAGE_CAMPAIGN = OH ? OH.campaign : "아워홈 사전예약";
+const priceNow = (name) => (typeof CFG.priceAtRate === "function" ? CFG.priceAtRate(name, RATE) : salePriceOf(name));
+
+/* ---------- 브랜드 이미지 ---------- */
+if (BRAND.logoUrl) $("logo").innerHTML = `<img src="${BRAND.logoUrl}" alt="Benson">`;
+if (BRAND.heroImageUrl) $("heroImg").src = BRAND.heroImageUrl;   // config.js에서 다른 사진으로 바꿀 때만
+
+/* ---------- 설정 확인 ---------- */
+const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && OH);
+let db = null;
+if (configured) {
+  db = getFirestore(initializeApp(firebaseConfig));
+} else {
+  $("setupWarning").textContent = OH ? "config.js에 Firebase 설정이 비어 있어 신청이 저장되지 않습니다." : "config.js에 아워홈 설정(OURHOME)이 없어요. 최신 config.js를 함께 올려 주세요.";
+  $("setupWarning").hidden = false;
+}
+
+/* ---------- 날짜 (한국 시간 기준) ---------- */
+const kstDate = (offsetDays = 0) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(new Date(Date.now() + offsetDays * 86400000));
+const prettyDate = (ymd) => {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return `${m}월 ${d}일(${WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`;
+};
+const today = kstDate(0);
+const tomorrowish = kstDate(MIN_DAYS_AHEAD);
+const minDate = PICKUP_DATES.first && PICKUP_DATES.first > tomorrowish ? PICKUP_DATES.first : tomorrowish;
+const maxDate = PICKUP_DATES.last || kstDate(MAX_DAYS_AHEAD);
+const addDays = (ymd, n) => {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+};
+const pickupDays = [];
+for (let d = minDate; d <= maxDate && pickupDays.length < 62; d = addDays(d, 1)) pickupDays.push(d);
+pickupDays.forEach((d) => $("date").add(new Option(prettyDate(d), d)));
+if (PICKUP_DATES.first && PICKUP_DATES.last) {
+  const [, m1, d1] = PICKUP_DATES.first.split("-").map(Number);
+  const [, m2, d2] = PICKUP_DATES.last.split("-").map(Number);
+  const range = m1 === m2
+    ? `${m1}월 ${d1}일(${prettyDate(PICKUP_DATES.first).slice(-2, -1)}) ~ ${d2}일(${prettyDate(PICKUP_DATES.last).slice(-2, -1)})`
+    : `${prettyDate(PICKUP_DATES.first)} ~ ${prettyDate(PICKUP_DATES.last)}`;
+  const places = STORES.map((x) => storeLabel(x)).join(" 또는 ");
+  $("pickupRangeNote").textContent = `픽업은 ${range}, ${places}에서 해요.`;
+  $("dateHint").textContent = `픽업은 ${range} 중에서 고를 수 있어요. 시간은 ${OH.pickupTimes.join(", ")} 중에서 골라 주세요.`;
+}
+
+/* ---------- 사전예약 기간 ---------- */
+if (OH) {
+  $("periodLabel").textContent = OH.periodLabel;
+  const t = OH.title || {};
+  $("heroTitle").querySelector(".sub").textContent = t.sub || "";
+  $("heroTitle").querySelector(".main").textContent = t.main || "";
+  $("heroTitle").querySelector(".tail").textContent = t.tail || "";
+  $("payNoteLi").textContent = OH.payNote;
+}
+// 신청 접수: OURHOME.reserveUntil(한국 시간)까지, 고를 수 있는 픽업 날짜가 남아 있는 동안
+const reserveOpen = Boolean(OH) && pickupDays.length > 0 && today <= OH.reserveUntil;
+function lockForPeriod() {
+  if (reserveOpen) return;
+  const btn = $("submitBtn");
+  btn.disabled = true; btn.classList.add("closed");
+  btn.textContent = "아워홈 임직원 사전예약이 마감되었어요";
+}
+lockForPeriod();
+
+/* ---------- 선택지 채우기 ---------- */
+const storeSel = $("store");
+STORES.forEach((s) => storeSel.add(new Option(storeLabel(s), s)));   // config 순서 그대로 (마곡식품센터 먼저)
+const placeOf = (s) => (OH ? OH.places.find((p) => p.store === s) : null) || {};
+const telHtml = (tel) => `<a href="tel:${tel.replace(/[^0-9]/g, "")}" style="color:var(--navy);font-weight:700">${tel}</a>`;
+storeSel.addEventListener("change", () => {
+  const tel = STORE_PHONES[storeSel.value];
+  $("storeTel").hidden = !tel;
+  if (tel) $("storeTel").innerHTML = `${storeLabel(storeSel.value)} 연락처 ${telHtml(tel)}${placeOf(storeSel.value).contact ? ` (${placeOf(storeSel.value).contact})` : ""} · 취소·변경 시 연락해 주세요`;
+});
+// 유의사항: 장소별 문의 연락처
+{
+  const parts = STORES.filter((s) => STORE_PHONES[s]).map((s) => `${storeLabel(s)} ${telHtml(STORE_PHONES[s])}${placeOf(s).contact ? ` (${placeOf(s).contact})` : ""}`);
+  if (parts.length) $("contactLi").innerHTML = `<b>취소·변경 문의</b> ${parts.join(" / ")}`;
+}
+
+const cakeName = (c) => (typeof c === "string" ? c : c.name);
+const cakePrice = (c) => (typeof c === "string" ? null : c.price);
+const won = (n) => `${n.toLocaleString("ko-KR")}원`;
+function priceTag(c) {
+  const pr = document.createElement("span"); pr.className = "pr";
+  const price = cakePrice(c), sale = priceNow(cakeName(c));
+  if (!sale || sale >= price) { pr.innerHTML = `<span class="now">${won(price)}</span>`; return pr; }
+  const off = Math.round((1 - sale / price) * 100);
+  pr.innerHTML =
+    `<span class="sr-only">정상가 ${won(price)}, 사전예약가 ${won(sale)}</span>` +
+    `<span class="was" aria-hidden="true"><span class="off">-${off}%</span><s>${won(price)}</s></span>` +
+    `<span class="now" aria-hidden="true">${won(sale)}</span>`;
+  return pr;
+}
+/* ---------- 케이크별 수량 선택 ---------- */
+const counts = new Map(CAKES.map((c) => [cakeName(c), 0]));
+const saleOf = (name) => priceNow(name);
+
+if (CAKES.length) {
+  if (RATE && CAKES.some(cakePrice)) {
+    const note = document.createElement("p"); note.className = "price-note";
+    note.innerHTML = `<b>사전예약가</b><span>1개당 ${RATE}% 할인된 가격이에요</span>`;
+    $("cakeSlot").appendChild(note);
+  }
+  const list = document.createElement("div");
+  list.className = "cake-list"; list.id = "cake";
+  CAKES.forEach((c) => {
+    const name = cakeName(c);
+    const row = document.createElement("div"); row.className = "cake-row";
+    if (c.image) {
+      const img = document.createElement("img");
+      img.className = "thumb"; img.src = c.image; img.alt = name;
+      img.width = 800; img.height = 600; img.loading = "lazy"; img.decoding = "async";
+      img.onerror = () => { img.remove(); row.classList.remove("has-img"); };
+      row.classList.add("has-img"); row.appendChild(img);
+    }
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = name;
+    row.appendChild(nm);
+    if (c && c.desc) { const ds = document.createElement("p"); ds.className = "ds"; ds.textContent = c.desc; row.appendChild(ds); }
+    if (cakePrice(c)) row.appendChild(priceTag(c));
+    const st = document.createElement("div"); st.className = "stepper"; st.setAttribute("role", "group"); st.setAttribute("aria-label", `${name} 수량`);
+    const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", `${name} 1개 빼기`);
+    const out = document.createElement("output"); out.textContent = "0"; out.setAttribute("aria-live", "polite");
+    const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", `${name} 1개 담기`);
+    st.append(minus, out, plus); row.appendChild(st);
+    const paint = () => {
+      const n = counts.get(name);
+      out.textContent = n; minus.disabled = n <= 0; plus.disabled = n >= MAX_QTY;
+      row.classList.toggle("on", n > 0);
+    };
+    minus.onclick = () => { counts.set(name, Math.max(counts.get(name) - 1, 0)); paint(); updateSum(); };
+    plus.onclick = () => { counts.set(name, Math.min(counts.get(name) + 1, MAX_QTY)); paint(); updateSum(); };
+    paint();
+    list.appendChild(row);
+  });
+  $("cakeSlot").appendChild(list);
+} else {
+  $("cakeSlot").textContent = "config.js의 CAKES에 케이크 목록을 입력해 주세요.";
+}
+const getItems = () => CAKES.map(cakeName).filter((n) => counts.get(n) > 0).map((n) => ({ name: n, qty: counts.get(n) }));
+function updateSum() {
+  const items = getItems();
+  const total = items.reduce((a, i) => a + i.qty, 0);
+  $("orderSum").hidden = total === 0;
+  $("sumQty").textContent = total;
+  const priced = items.every((i) => saleOf(i.name) != null);
+  $("sumPriceWrap").hidden = !priced;
+  if (priced) $("sumPrice").textContent = won(items.reduce((a, i) => a + saleOf(i.name) * i.qty, 0));
+  if (total > 0) setErr("cake", "");
+}
+
+const toMin = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+const pad = (n) => String(n).padStart(2, "0");
+// 픽업 시간: 12:00 / 17:30 / 그 외 (config.js OURHOME.pickupTimes)
+(OH ? OH.pickupTimes : []).forEach((v) => $("time").add(new Option(v, v)));
+$("time").addEventListener("change", () => { $("otherTimeHint").hidden = $("time").value !== "그 외"; });
+// 픽업 후 이동 시간: 30분 단위, 최대 2시간
+(OH ? OH.travelTimes : []).forEach((v) => $("travel").add(new Option(v, v)));
+
+/* ---------- 동의서 (config.js의 PRIVACY로 생성) ---------- */
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function termsTable(rows) {
+  const wrap = el("div", "terms-wrap");
+  const t = el("table", "terms");
+  rows.forEach(([k, v]) => {
+    const tr = document.createElement("tr");
+    const th = el("th", null, k); th.scope = "row";
+    tr.append(th, el("td", null, v)); t.appendChild(tr);
+  });
+  wrap.appendChild(t); return wrap;
+}
+$("termsCollect").append(
+  el("p", "terms-intro", PRIVACY.intro),
+  termsTable([["수집 항목", PRIVACY.collect.items], ["수집·이용 목적", PRIVACY.collect.purpose], ["보유 기간", PRIVACY.collect.retention]]),
+  el("p", "terms-note", PRIVACY.refusalRequired)
+);
+$("termsThird").append(
+  ...PRIVACY.thirdParty.map((tp) => termsTable([["제공받는 자", tp.recipient], ["제공 목적", tp.purpose], ["제공 항목", tp.items], ["보유 기간", tp.retention]])),
+  el("p", "terms-note", PRIVACY.refusalRequired)
+);
+$("termsMkt").append(
+  termsTable([["수집 항목", PRIVACY.marketing.items], ["이용 목적", PRIVACY.marketing.purpose], ["연락 방법", PRIVACY.marketing.channels], ["보유 기간", PRIVACY.marketing.retention]]),
+  el("p", "terms-note", PRIVACY.refusalMarketing)
+);
+{
+  const o = $("outsourcing");
+  o.textContent = "개인정보 처리 위탁: " + PRIVACY.outsourcing.map((x) => `${x.vendor} – ${x.task}`).join(" / ");
+  if (PRIVACY.policyUrl) {
+    o.append(" ");
+    const a = el("a", null, "개인정보처리방침 전문 보기"); a.href = PRIVACY.policyUrl; a.target = "_blank"; a.rel = "noopener";
+    o.appendChild(a);
+  }
+}
+
+/* ---------- 전체 동의 ---------- */
+const agrees = [...document.querySelectorAll(".agree")];
+$("agreeAll").addEventListener("change", (e) => { agrees.forEach((c) => { c.checked = e.target.checked; }); setErr("consent", ""); });
+agrees.forEach((c) => c.addEventListener("change", () => { $("agreeAll").checked = agrees.every((x) => x.checked); }));
+
+/* ---------- 전화번호 자동 하이픈 ---------- */
+const digits = (s) => s.replace(/\D/g, "");
+const formatPhone = (d) => d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
+$("phone").addEventListener("input", (e) => { e.target.value = formatPhone(digits(e.target.value).slice(0, 11)); });
+
+/* ---------- 이전 신청 ---------- */
+const statusUrl = (id) => new URL(`status.html?r=${encodeURIComponent(id)}`, location.href).href;
+try {
+  const last = localStorage.getItem("benson_last_reservation");
+  if (last) { $("recentLink").href = statusUrl(last); $("recent").classList.add("show"); }
+} catch (_) {}
+
+/* ---------- 검증 ---------- */
+const setErr = (key, msg) => {
+  const p = document.querySelector(`.err[data-for="${key}"]`);
+  if (p) p.textContent = msg || "";
+  const el = $(key);
+  if (el) el.classList.toggle("invalid", Boolean(msg));
+};
+// 요청사항 = 초 · 이동 시간 · 기타 요청을 한 줄로 합쳐 memo에 저장 (최대 200자)
+const composeMemo = (candle, travel, memo) =>
+  [candle ? `초: ${candle}` : "", travel ? `이동 시간: ${travel}` : "", memo].filter(Boolean).join(" / ").slice(0, 200);
+function validate() {
+  const v = {
+    team: $("team").value.trim(),
+    position: $("position").value.trim(),
+    store: storeSel.value,
+    items: getItems(),
+    date: $("date").value,
+    time: $("time").value,
+    name: $("name").value.trim(),
+    phone: digits($("phone").value),
+    memo: composeMemo($("candle").value.trim(), $("travel").value, $("memo").value.trim()),
+    consent: $("consent").checked,
+    consent3p: $("consent3p").checked,
+    consentMkt: $("consentMkt").checked
+  };
+  const errs = {};
+  if (!v.store) errs.store = "픽업 장소를 선택해 주세요.";
+  if (!v.items.length) errs.cake = "케이크를 1개 이상 담아 주세요. (+ 버튼으로 수량 선택)";
+  if (!v.date) errs.date = "픽업 날짜를 선택해 주세요.";
+  else if (!pickupDays.includes(v.date)) errs.date = "픽업 가능한 날짜 중에서 다시 골라 주세요.";
+  if (!v.time) errs.time = "픽업 시간을 선택해 주세요.";
+  else if (!OH || !OH.pickupTimes.includes(v.time)) errs.time = "픽업 시간을 다시 골라 주세요.";
+  if (!v.team) errs.team = "소속 팀을 적어 주세요.";
+  if (!v.position) errs.position = "직책을 적어 주세요.";
+  if (!v.name) errs.name = "이름을 적어 주세요.";
+  if (!/^01[016789]\d{7,8}$/.test(v.phone)) errs.phone = "휴대폰 번호를 정확히 적어 주세요.";
+  if (!v.consent || !v.consent3p) errs.consent = "[필수] 항목 2개에 모두 동의해야 신청할 수 있어요.";
+  const order = ["store", "cake", "date", "time", "team", "position", "name", "phone", "consent"];
+  order.forEach((k) => setErr(k, errs[k]));
+  return { v, ok: Object.keys(errs).length === 0, first: order.find((k) => errs[k]) };
+}
+["store", "date", "time", "team", "position", "name", "phone", "consent"].forEach((k) =>
+  $(k).addEventListener("change", () => setErr(k, "")));
+$("consent3p").addEventListener("change", () => setErr("consent", ""));
+
+/* ---------- 저장 ---------- */
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const makeCode = () => {
+  const a = new Uint32Array(6); crypto.getRandomValues(a);
+  return [...a].map((n) => CODE_CHARS[n % CODE_CHARS.length]).join("");
+};
+const maskName = (n) => n.length <= 1 ? n : n.length === 2 ? n[0] + "*" : n[0] + "*".repeat(n.length - 2) + n.slice(-1);
+const utm = (() => {
+  const p = new URLSearchParams(location.search);
+  const g = (k) => (p.get(k) || "").slice(0, 100);
+  return { utmSource: g("utm_source"), utmMedium: g("utm_medium"), utmCampaign: g("utm_campaign"), utmContent: g("utm_content") };
+})();
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("formError").textContent = "";
+  if (!reserveOpen) { lockForPeriod(); return; }
+  const { v, ok, first } = validate();
+  if (!ok) {
+    const el = $(first);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      const target = first === "cake" ? el.querySelector("button:not([disabled])") : el;
+      if (target) target.focus({ preventScroll: true });
+    }
+    return;
+  }
+  if (!db) { $("formError").textContent = "아직 접수 준비 중이에요. 잠시 후 다시 시도해 주세요."; return; }
+
+  const btn = $("submitBtn");
+  btn.disabled = true; btn.textContent = "신청하는 중…";
+  try {
+    const ref = doc(collection(db, "reservations"));
+    const code = makeCode();
+    const now = serverTimestamp();
+    const items = v.items;
+    const qty = items.reduce((a, i) => a + i.qty, 0);
+    const cake = items.map((i) => `${i.name} ${i.qty}개`).join(", ");
+    const batch = writeBatch(db);
+    batch.set(ref, {
+      code, name: v.name, team: v.team, position: v.position, phone: v.phone, phoneLast4: v.phone.slice(-4),
+      store: v.store, cake, qty, items, campaign: PAGE_CAMPAIGN,
+      pickupDate: v.date, pickupTime: v.time,
+      memo: v.memo, consent: true, consentThirdParty: true,
+      consentMarketing: v.consentMkt, consentVersion: PRIVACY.version,
+      ...utm,
+      status: "requested", createdAt: now, updatedAt: now
+    });
+    batch.set(doc(db, "publicStatus", ref.id), {
+      code, nameMasked: maskName(v.name),
+      store: v.store, cake, qty, items, campaign: PAGE_CAMPAIGN,
+      pickupDate: v.date, pickupTime: v.time,
+      status: "requested", createdAt: now, updatedAt: now
+    });
+    // 예약 신청 서버 전송 — commit이 오류 없이 끝나면 DB 저장 성공(response.success)
+    await batch.commit();
+
+
+    // 신청 완료 메시지 → 완료 페이지로 이동 (이벤트가 전송될 시간을 위해 잠깐 대기)
+    try { localStorage.setItem("benson_last_reservation", ref.id); } catch (_) {}
+    btn.textContent = "신청이 완료되었습니다";
+    setTimeout(() => {
+      location.replace(new URL(`complete.html?r=${encodeURIComponent(ref.id)}&src=oh`, location.href).href);
+    }, 700);
+  } catch (err) {
+    console.error(err);
+    $("formError").textContent = "신청이 접수되지 않았어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+    btn.disabled = false; btn.textContent = "사전예약 신청하기";
+    lockForPeriod();
+  }
+});
+
+</script>
+</body>
+</html>

@@ -67,7 +67,9 @@ export const STORE_PHONES = {
   "벤슨 선릉역": "070-4172-6092",
   "벤슨 방배점": "070-4104-2236",
   "벤슨 역삼역점": "070-4160-4835",
-  "벤슨 순화빌딩점": "070-4240-4938"
+  "벤슨 순화빌딩점": "070-4240-4938",
+  // 아워홈 임직원 사전예약 픽업 장소 (매장 목록에는 안 나옴 — 아래 OURHOME 참고)
+  "마곡식품센터": "010-6407-8093"
 };
 
 // 화면에 보여줄 매장 이름 (선택)
@@ -234,5 +236,48 @@ export const priceAtRate = (name, rate) => {
 export const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 export const tierForDate = (ymd) => DISCOUNT_TIERS.find((t) => ymd <= t.until) || DISCOUNT_TIERS[DISCOUNT_TIERS.length - 1];
 export const currentTier = () => tierForDate(kstToday());
-// 예약 구분값으로 할인 구간 찾기 (신청 페이지로 들어온 예약만 해당, 없으면 null)
-export const tierOfCampaign = (campaign) => DISCOUNT_TIERS.find((t) => t.campaign && t.campaign === campaign) || null;
+// 예약 구분값으로 할인 구간 찾기 (신청 페이지·아워홈 페이지로 들어온 예약만 해당, 없으면 null)
+export const tierOfCampaign = (campaign) => {
+  if (campaign && campaign === OURHOME.campaign) return { rate: OURHOME.rate, label: OURHOME.label, campaign };
+  return DISCOUNT_TIERS.find((t) => t.campaign && t.campaign === campaign) || null;
+};
+
+// ---------------------------------------------------------------------
+// 아워홈 임직원 케이크 사전예약 (ourhome.html) — 12/17~18 마곡 현장 영업
+// 링크: https://benson-cake.github.io/benson-cake/ourhome.html
+// ---------------------------------------------------------------------
+export const OURHOME = {
+  campaign: "아워홈 사전예약",                 // 관리자 화면 '구분' 값 (대시보드에서 따로 보기)
+  rate: 30,                                    // 할인율(%) — 금액은 위 CAKES의 30% 할인가(sale)
+  label: "아워홈 사전예약 (30% 할인)",          // 관리자·엑셀 할인 구분 표시
+  title: { sub: "아워홈 임직원을 위한", main: "케이크 사전예약 혜택", tail: "(30% 할인)" },
+  periodLabel: "픽업 12.22 ~ 12.24",            // 상단 기간 문구
+  reserveUntil: "2026-12-23",                  // 이 날짜(한국 시간)까지 신청 접수, 이후 신청 버튼 잠김
+  cakes: [                                     // CAKES의 이름과 똑같이
+    "홀리데이 스트로베리 기프트박스",
+    "초콜릿무스 원더랜드",
+    "위시트리 저지밀크 쁘띠 케이크",
+    "시크릿산타 스트로베리 쁘띠 케이크",
+    "디어마이 초코무스 쁘띠 케이크"
+  ],
+  places: [                                    // 픽업 장소 (store 값으로 저장, 연락처는 STORE_PHONES)
+    { store: "마곡식품센터", contact: "안효철 책임" },
+    { store: "벤슨 역삼역점" }
+  ],
+  pickupDates: { first: "2026-12-22", last: "2026-12-24" },
+  pickupTimes: ["12:00", "17:30", "그 외"],     // '그 외'는 시간 없이 그대로 저장
+  travelTimes: ["30분", "1시간", "1시간 30분", "2시간"],   // 픽업 후 이동 시간 (30분 단위, 최대 2시간)
+  payTitle: "전액 사전결제",
+  payNote: "케이크 금액은 전액 사전결제예요. 12월 17일(목) ~ 18일(금) 마곡 현장 부스에서 결제해 주세요."
+};
+
+// 아워홈 페이지 동의서 — 수집 항목에 소속 팀·직책이 더해져 버전을 따로 둡니다 (문구를 바꾸면 version도 바꿔 주세요)
+export const OURHOME_PRIVACY = {
+  ...PRIVACY,
+  version: "2026-12-14.ourhome",
+  collect: {
+    ...PRIVACY.collect,
+    items: "소속 팀, 직책, 이름, 휴대폰번호, 픽업 장소, 픽업 희망 일시, 주문 상품·수량, 요청사항(초·이동 시간 포함)"
+  },
+  thirdParty: PRIVACY.thirdParty.map((tp) => ({ ...tp, items: "소속 팀, 직책, 이름, 휴대폰번호, 픽업 장소, 픽업 희망 일시, 주문 상품·수량" }))
+};

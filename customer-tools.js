@@ -20,22 +20,36 @@ export const rateOfRow = (r) => {
   return t ? t.rate : null;
 };
 
+/* 아워홈 임직원 사전예약 (ourhome.html) — 전액 사전결제·픽업 장소 안내 */
+const OH = CFG.OURHOME || null;
+export const isOurhome = (r) => Boolean(OH && r && r.campaign === OH.campaign);
+export const timeText = (t) => (t === "그 외" ? "그 외 시간" : t);
+export const placeTitle = (r) => (isOurhome(r) ? "픽업 장소" : "픽업 매장");
+export const homeHref = (r) => (isOurhome(r) ? "ourhome.html" : "./");
+/** 장소 담당자 이름 (예: 마곡식품센터 → 안효철 책임), 없으면 "" */
+export const contactOf = (store) => ((OH && OH.places.find((p) => p.store === store)) || {}).contact || "";
+/** 받침에 맞는 조사 (으)로 */
+export const ro = (w) => { const c = (w || "").charCodeAt(w.length - 1) - 0xac00; const j = c >= 0 && c < 11172 ? c % 28 : 0; return j === 0 || j === 8 ? "로" : "으로"; };
+
 export const payNote = (rate) =>
   `매장에서 휴대폰 번호 뒷자리 4자리를 말씀해 주시면 ${rate != null ? `사전예약가(${rate}% 할인)` : "사전예약가"}로 결제해 드려요.`;
+
+/** 예약별 결제 안내 (아워홈은 전액 사전결제) */
+export const payNoteFor = (r) => (isOurhome(r) ? OH.payNote : payNote(rateOfRow(r)));
 
 /** 공유·복사용 예약 요약 문구 */
 export function reservationText(r, statusUrl) {
   const tel = STORE_PHONES[r.store];
   return [
-    "[벤슨] 크리스마스 케이크 픽업 예약",
+    isOurhome(r) ? "[벤슨] 아워홈 임직원 케이크 사전예약" : "[벤슨] 크리스마스 케이크 픽업 예약",
     `예약번호: ${r.code}`,
-    `픽업 매장: ${storeLabel(r.store)}${tel ? ` (${tel})` : ""}`,
-    `픽업 일시: ${prettyDate(r.pickupDate)} ${r.pickupTime}`,
+    `${placeTitle(r)}: ${storeLabel(r.store)}${tel ? ` (${tel}${contactOf(r.store) ? ` ${contactOf(r.store)}` : ""})` : ""}`,
+    `픽업 일시: ${prettyDate(r.pickupDate)} ${timeText(r.pickupTime)}`,
     `주문 상품 (총 ${r.qty}개)`,
     ...itemsOf(r).map((i) => `- ${i.name} ${i.qty}개`),
     "",
-    `결제: ${payNote(rateOfRow(r))}`,
-    tel ? `취소·변경: 매장(${tel})으로 연락해 주세요.` : "취소·변경: 예약한 매장으로 연락해 주세요.",
+    `결제: ${payNoteFor(r)}`,
+    tel ? `취소·변경: ${isOurhome(r) ? storeLabel(r.store) : "매장"}(${tel})으로 연락해 주세요.` : "취소·변경: 예약한 매장으로 연락해 주세요.",
     `예약 확인: ${statusUrl}`
   ].join("\n");
 }

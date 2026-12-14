@@ -66,6 +66,8 @@
 
 <!-- Meta Pixel Code (넥스트픽 전달 · 데이터세트 1686148093182564) -->
 <script>
+// 아워홈 임직원 페이지(ourhome.html)에서 온 경우(src=oh)는 광고 데이터와 섞이지 않게 픽셀을 켜지 않음
+if (!/[?&]src=oh(&|$)/.test(location.search)) {
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -76,6 +78,7 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '1686148093182564');
 fbq('track', 'PageView');
+}
 </script>
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=1686148093182564&ev=PageView&noscript=1"
@@ -130,7 +133,7 @@ import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, BRAND, STORE_PHONES, salePriceOf } from "./config.js";
-import { payNote, rateOfRow, wireSaveButtons } from "./customer-tools.js";
+import { payNoteFor, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, homeHref, contactOf } from "./customer-tools.js";
 
 const $ = (id) => document.getElementById(id);
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -153,7 +156,7 @@ function showContact(store, show = true) {
   $("callBtn").href = `tel:${tel.replace(/[^0-9]/g, "")}`;
   $("callBtn").setAttribute("aria-label", `${storeLabel(store)}에 전화하기 ${tel}`);
   $("callStore").textContent = `${storeLabel(store)} 전화하기`;
-  $("callNumber").textContent = tel;
+  $("callNumber").textContent = contactOf(store) ? `${tel} (${contactOf(store)})` : tel;
   $("contact").hidden = false;
 }
 
@@ -176,15 +179,15 @@ if (!id) {
       const r = snap.data();
       $("code").textContent = r.code;
       const rows = [
-        ["픽업 매장", storeLabel(r.store)],
-        ["픽업 일시", `${prettyDate(r.pickupDate)} ${r.pickupTime}`],
+        [placeTitle(r), storeLabel(r.store)],
+        ["픽업 일시", `${prettyDate(r.pickupDate)} ${timeText(r.pickupTime)}`],
         ["케이크", Array.isArray(r.items) && r.items.length ? r.items.map((i) => `${i.name} ${i.qty}개`).join("\n") : `${r.cake} ${r.qty}개`],
         ["총 수량", `${r.qty}개`]
       ];
       const lines = Array.isArray(r.items) && r.items.length ? r.items : [{ name: r.cake, qty: r.qty }];
       const rate = rateOfRow(r);
       const sums = lines.map((i) => { const sp = salePrice(i.name, rate); return sp == null ? null : sp * i.qty; });
-      if (sums.every((x) => x != null)) rows.push(["사전예약가 합계", `${won(sums.reduce((a, b) => a + b, 0))} (현장 결제)`]);
+      if (sums.every((x) => x != null)) rows.push(["사전예약가 합계", `${won(sums.reduce((a, b) => a + b, 0))} (${isOurhome(r) ? "전액 사전결제" : "현장 결제"})`]);
       rows.push(["예약자", r.nameMasked]);
       $("summary").replaceChildren(...rows.map(([k, val]) => {
         const li = document.createElement("li");
@@ -193,7 +196,13 @@ if (!id) {
         li.append(a, b); return li;
       }));
       showContact(r.store);
-      $("payNote").textContent = payNote(rate);
+      $("payNote").textContent = payNoteFor(r);
+      if (isOurhome(r)) {   // 아워홈 임직원 사전예약: 전액 사전결제 · 픽업 장소 안내
+        $("payBox").querySelector("b").textContent = "결제 안내 · 전액 사전결제";
+        $("contactTitle").textContent = "취소 시, 픽업 장소로 연락해 주세요";
+        $("contact").querySelector("p").textContent = "취소 또는 제품 변경 필요 시, 아래 연락처로 연락 부탁드립니다.";
+      }
+      document.querySelector(".foot a").href = homeHref(r);
       wireSaveButtons({ shareBtn: $("shareBtn"), noteEl: $("saveNote"), getRow: () => r, statusUrl, id });
       $("openStatus").href = statusUrl;
       $("copyLink").onclick = async () => {

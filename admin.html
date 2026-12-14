@@ -195,6 +195,10 @@
   .dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .dash > * { min-width: 0; }
   .dash-warn { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 13px; font-weight: 600; }
+  .dash-tip { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--paper); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .dash-tip .mini { margin-left: auto; }
+  .oh-pay { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; font-size: 13px; }
+  .oh-pay b { font-size: 15px; }
   .panel { background: var(--paper); border-radius: 14px; padding: 14px 16px; }
   .panel-h { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
   .panel-h h2 { margin: 0; font-size: 16px; font-weight: 800; }
@@ -210,6 +214,7 @@
   table.st td:first-child { text-align: left; font-weight: 600; }
   table.st td.amt { text-align: right; font-weight: 700; }
   table.st td.z { color: #A3AFBC; }
+  table.st td.warn { color: var(--warn); font-weight: 800; }
   table.st tr.sum td { background: #DCE6F2; font-weight: 800; border-top: 1.5px solid var(--navy); border-bottom: 1.5px solid var(--navy); }
   table.st tr.sum td:first-child { text-align: center; letter-spacing: .3em; }
   table.st tbody tr:not(.sum):hover td { background: #F5F8FC; }
@@ -440,6 +445,10 @@ const TIERS = Array.isArray(CFG.DISCOUNT_TIERS) && CFG.DISCOUNT_TIERS.length ? C
   { until: "9999-12-31", rate: 20, label: "12/14부터 예약 (20% 할인)", campaign: "12/14부터 예약 (20% 할인)" }
 ];
 import { firebaseConfig, STORES, MESSAGES, PICKUP_TIME, CAKES, STORE_PHONES, salePriceOf, CAMPAIGN, LEGACY_CAMPAIGN, PICKUP_DATES } from "./config.js";
+// 아워홈 임직원 사전예약 (ourhome.html — config.js의 OURHOME, 없으면 꺼짐)
+const OH = CFG.OURHOME || null;
+const isOH = (r) => Boolean(OH && r && r.campaign === OH.campaign);
+const OH_PLACES = OH ? OH.places.map((p) => p.store) : [];
 
 const $ = (id) => document.getElementById(id);
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -502,8 +511,10 @@ const ddayLabel = (ymd) => {
 const kstYmdOf = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 const tierFor = (ymd) => TIERS.find((t) => ymd <= t.until) || TIERS[TIERS.length - 1];
 const tierOfRate = (rate) => TIERS.find((t) => t.rate === rate) || { rate, label: `${rate}% 할인` };
+const discLabelOf = (r) => (isOH(r) ? OH.label : tierOfRate(rateOf(r)).label);      // 할인 구분 표시 이름
 const rateOf = (r) => {
   if (Number.isInteger(r.discountRate)) return r.discountRate;
+  if (isOH(r)) return OH.rate;                                                     // 아워홈 사전예약 30%
   const byCampaign = TIERS.find((t) => t.campaign && t.campaign === r.campaign);
   if (byCampaign) return byCampaign.rate;
   if ((r.campaign || LEGACY_CAMPAIGN) === LEGACY_CAMPAIGN) return null;           // 이전 행사(할인 방식 다름)
@@ -535,7 +546,8 @@ const fill = (tpl, r) => tpl
   .replaceAll("{cake}", r.cake).replaceAll("{qty}", String(r.qty))
   .replaceAll("{code}", r.code).replaceAll("{link}", statusUrl(r.id))
   .replaceAll("{discount}", rateOf(r) != null ? `${rateOf(r)}% 할인` : "사전예약 할인")
-  .replace(/사전예약가\(\d+% 할인\)/g, rateOf(r) != null ? `사전예약가(${rateOf(r)}% 할인)` : "사전예약가");   // 이전 문구 호환
+  .replace(/사전예약가\(\d+% 할인\)/g, rateOf(r) != null ? `사전예약가(${rateOf(r)}% 할인)` : "사전예약가")   // 이전 문구 호환
+  .replace(/방문하셔서 휴대폰 번호 뒷자리를 말씀해 주시면 [^\n]*결제해 드립니다\./, (m) => (isOH(r) ? "방문하셔서 휴대폰 번호 뒷자리를 말씀해 주세요. (전액 사전결제 예약)" : m));
 
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); }
@@ -575,7 +587,7 @@ const matchCampaign = (r, c) => c === "__all" || (c === ONLINE ? ONLINE_CAMPAIGN
 const campaignText = (c) => (c === "__all" ? "전체 구분" : c === ONLINE ? ONLINE_LABEL : c);
 function fillCampaignFilter() {
   const sel = $("campaignFilter");
-  const names = new Set([...ONLINE_CAMPAIGNS, ...rows.map(campaignOf)]);
+  const names = new Set([...ONLINE_CAMPAIGNS, ...(OH ? [OH.campaign] : []), ...rows.map(campaignOf)]);
   const opts = [["__all", "전체 구분"], [ONLINE, ONLINE_LABEL], ...[...names].map((n) => [n, n])];
   const sig = opts.map((o) => o[0]).join("|");
   if (sel.dataset.sig === sig) return;
@@ -632,7 +644,7 @@ function setupApp() {
   $("acctBtn").hidden = !master;
   $("addBtn").hidden = false;              // 현장 예약 등록: 본사·매장 모두
   if (master && $("storeFilter").options.length === 1) {
-    [...STORES].sort((a, b) => a.localeCompare(b, "ko")).forEach((s) => $("storeFilter").add(new Option(s, s)));
+    [...new Set([...STORES, ...OH_PLACES])].sort((a, b) => a.localeCompare(b, "ko")).forEach((s) => $("storeFilter").add(new Option(s, s)));
   }
 }
 
@@ -685,7 +697,7 @@ function baseFiltered(ignoreCampaign = false) {      // ignoreCampaign: ‘현�
     if (state.day === "today" && r.pickupDate !== today) return false;
     if (state.day === "tomorrow" && r.pickupDate !== tomorrow) return false;
     if (state.day === "date" && r.pickupDate !== state.dayValue) return false;
-    if (q && !((r.phoneLast4 || "").includes(q) || (r.phone || "").includes(q) || (r.name || "").toLowerCase().includes(q) || (r.code || "").toLowerCase().includes(q))) return false;
+    if (q && !((r.phoneLast4 || "").includes(q) || (r.phone || "").includes(q) || (r.name || "").toLowerCase().includes(q) || (r.code || "").toLowerCase().includes(q) || (r.team || "").toLowerCase().includes(q))) return false;
     return true;
   });
 }
@@ -794,7 +806,8 @@ function renderDash(base) {
   const master = me.role === "master";
   const byStore = new Map();
   base.forEach((r) => { if (!byStore.has(r.store)) byStore.set(r.store, []); byStore.get(r.store).push(r); });
-  const names = master ? (state.store ? [state.store] : [...new Set([...STORES, ...byStore.keys()])]) : [me.store];
+  const ohView = Boolean(OH) && state.campaign === OH.campaign;
+  const names = master ? (state.store ? [state.store] : [...new Set([...(ohView ? OH_PLACES : STORES), ...byStore.keys()])]) : [me.store];
   const all = names.map((s) => ({ store: s, ...storeAgg(byStore.get(s) || []) }))
     .sort((x, y) => y.amt - x.amt || y.total - x.total || x.store.localeCompare(y.store, "ko"));
   const rowsShown = all.length > 1 ? all.filter((x) => x.total) : all;
@@ -840,9 +853,47 @@ function renderDash(base) {
       ...mxRows.map((x) => [x.store, ...mxCakes.map((n) => x.cakes[n] || 0), x.conf + x.open])]
   };
 
+  // 아워홈 픽업 일정 — 픽업일 × 장소 × 시간(12:00 / 17:30 / 그 외), 취소·노쇼 제외
+  let ohPanel = "", ohTip = "";
+  if (OH && ohView) {
+    const live = base.filter((r) => !OFF_ST.includes(r.status));
+    const T = OH.pickupTimes.filter((t) => t !== "그 외");
+    const slot = (r) => (T.includes(r.pickupTime) ? r.pickupTime : "그 외");
+    const qOf = (r) => itemsOf(r).reduce((s, i) => s + (Number(i.qty) || 0), 0);
+    const keyOf = (r) => `${r.pickupDate}|${r.store}`;
+    const groups = new Map();
+    live.forEach((r) => { const k = keyOf(r); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+    const order = (k) => { const [d, st] = k.split("|"); const i = OH_PLACES.indexOf(st); return `${d}|${i < 0 ? 9 : i}|${st}`; };
+    const agg = (list) => ({
+      slots: [...T, "그 외"].map((t) => list.filter((r) => slot(r) === t).reduce((s, r) => s + qOf(r), 0)),
+      qty: list.reduce((s, r) => s + qOf(r), 0), n: list.length,
+      paid: list.filter((r) => r.prepaid).length, unpaid: list.filter((r) => !r.prepaid).length,
+      amt: list.reduce((s, r) => s + (amountOf(r) || 0), 0)
+    });
+    const keys = [...groups.keys()].sort((a, b) => order(a).localeCompare(order(b)));
+    const lines = keys.map((k) => { const [d, st] = k.split("|"); return { d, st, ...agg(groups.get(k)) }; });
+    const tot = agg(live);
+    const oHead = ["픽업일", "픽업 장소", ...T, "그 외", "합계 수량", "예약 건수", "사전결제 완료(건)", "미결제(건)", "금액"];
+    const oRow = (x, d, st, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}><td>${esc(d)}</td><td>${esc(st)}</td>${x.slots.map(td).join("")}<td class="strong">${num(x.qty)}</td>${td(x.n)}${td(x.paid)}<td${x.unpaid ? ' class="warn"' : ' class="z"'}>${num(x.unpaid)}</td><td class="amt">${num(x.amt)}</td></tr>`;
+    const paidAmt = live.filter((r) => r.prepaid).reduce((s, r) => s + (amountOf(r) || 0), 0);
+    dashTables.ourhome = [oHead, ...lines.map((x) => [x.d, x.st, ...x.slots, x.qty, x.n, x.paid, x.unpaid, x.amt]), ["합계", "", ...tot.slots, tot.qty, tot.n, tot.paid, tot.unpaid, tot.amt]];
+    ohPanel = `<div class="panel">
+      <div class="panel-h"><h2>아워홈 픽업 일정</h2><span class="sub">취소·노쇼 제외 · 수량 기준</span>
+        <span class="tools"><span class="unit">[단위: 개·건·원, vat포함]</span><button class="mini" type="button" data-copy="ourhome">표 복사</button></span></div>
+      <p class="oh-pay"><span>사전결제 완료 <b>${num(tot.paid)}건</b> · ${num(paidAmt)}원</span><span>미결제 <b>${num(tot.unpaid)}건</b> · ${num(tot.amt - paidAmt)}원</span><span>전체 <b>${num(tot.n)}건</b> · 케이크 ${num(tot.qty)}개 · ${num(tot.amt)}원</span></p>
+      <div class="tbl-wrap">${lines.length ? `<table class="st"><thead><tr>${oHead.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+        <tbody>${lines.map((x) => oRow(x, wk(x.d) ? `${x.d} (${wk(x.d)})` : x.d, x.st)).join("")}${oRow(tot, "합계", "", "sum")}</tbody></table>` : '<p class="notice">아직 아워홈 예약이 없어요.</p>'}</div>
+      <p class="notice">시간 = 픽업 시간 12:00 / 17:30 / 그 외(일시 변경으로 다른 시간이 된 예약 포함) · 금액 = 30% 할인가 · 결제 확인 후 카드의 [사전결제 완료 표시]를 눌러 주세요.</p>
+    </div>`;
+  } else if (OH) {
+    const n = rows.filter((r) => isOH(r) && !OFF_ST.includes(r.status)).length;
+    ohTip = `<p class="dash-tip"><span>아워홈 임직원 사전예약${n ? ` ${num(n)}건` : ""}은 따로 집계돼요.</span><button class="mini" type="button" data-oh-view>아워홈 사전예약 보기</button></p>`;
+  }
+
   const dayText = state.day === "today" ? "오늘 픽업" : state.day === "tomorrow" ? "내일 픽업" : state.day === "date" ? `${pretty(state.dayValue)} 픽업` : "";
   const scope = [campaignText(state.campaign), dayText, state.q ? `검색 ‘${state.q}’` : ""].filter(Boolean).join(" · ");
   $("dash").innerHTML = `
+    ${ohTip}${ohPanel}
     ${state.campaign === "__all" && base.some((r) => !ONLINE_CAMPAIGNS.has(campaignOf(r))) ? `<p class="dash-warn">‘전체 구분’이라 ${esc([...new Set(base.map(campaignOf).filter((c) => !ONLINE_CAMPAIGNS.has(c)))].join("·"))} 건도 함께 집계 중이에요. 온라인 예약만 보려면 맨 왼쪽에서 ‘${ONLINE_LABEL}’를 고르세요.</p>` : ""}
     ${sum.unpriced ? `<p class="dash-warn">가격을 찾을 수 없는 확정 케이크 ${num(sum.unpriced)}개는 확정 금액에서 빠졌어요(이전 행사 상품 등).</p>` : ""}
     <div class="panel">
@@ -865,6 +916,10 @@ function renderDash(base) {
       <div class="tbl-wrap">${mxTable}</div></details>` : ""}`;
 }
 $("dash").addEventListener("click", async (e) => {
+  if (OH && e.target.closest("[data-oh-view]")) {
+    state.campaign = OH.campaign; state.store = ""; $("campaignFilter").value = OH.campaign; $("storeFilter").value = "";
+    render(); return;
+  }
   const b = e.target.closest("[data-copy]"); if (!b) return;
   const t = dashTables[b.dataset.copy]; if (!t) return;
   await copyText(t.map((row) => row.map((v) => String(v ?? "").replace(/[\t\n]/g, " ")).join("\t")).join("\n"));
@@ -916,10 +971,11 @@ function card(r) {
     ${itemsOf(r).length > 1 ? `<p class="cake-total">총 ${Number(r.qty) || 0}개</p>` : ""}
     <dl class="meta">
       <dt>예약자</dt><dd>${esc(r.name)}</dd>
+      ${r.team || r.position ? `<dt>소속</dt><dd>${esc([r.team, r.position].filter(Boolean).join(" · "))}</dd>` : ""}
       <dt>연락처</dt><dd><a href="tel:${esc(r.phone)}">${esc(fmtPhone(r.phone))}</a></dd>
       <dt>예약번호</dt><dd>${esc(r.code)}</dd>
       <dt>${r.source === "store" ? "등록" : "신청"}</dt><dd>${esc(fmtTs(r.createdAt))}${r.source === "store" ? ` · 매장 직접 등록${r.createdBy ? ` (${esc(r.createdBy)})` : ""}` : ""}</dd>
-      ${rateOf(r) != null ? `<dt>할인</dt><dd>${esc(tierOfRate(rateOf(r)).label)}${amountOf(r) != null ? ` · ${amountOf(r).toLocaleString("ko-KR")}원` : ""}</dd>` : ""}
+      ${rateOf(r) != null ? `<dt>할인</dt><dd>${esc(discLabelOf(r))}${amountOf(r) != null ? ` · ${amountOf(r).toLocaleString("ko-KR")}원` : ""}</dd>` : ""}
       ${r.prepaid ? `<dt>사전결제</dt><dd>완료${r.prepaidAt ? ` · ${esc(fmtTs(r.prepaidAt))}` : ""}</dd>` : ""}
       ${callMeta(r)}
       <dt>마케팅 수신</dt><dd>${r.consentMarketing ? "동의" : "미동의"}</dd>
@@ -1281,15 +1337,19 @@ function summarySheet(all) {
   const rows = [];
   rows.push([B("벤슨 케이크 예약 — 사전결제 요약")]);
   rows.push([`기준 시각: ${kstDate(0)} ${new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date())} · 금액은 할인가(부가세 포함) 기준 · 취소된 예약은 제외`]);
-  rows.push([`할인 구분: 온라인 신청은 신청 페이지 구분값 기준(${TIERS.filter((t) => t.campaign).map((t) => `${t.campaign} = ${t.rate}%`).join(" / ")}), 매장 직접 등록은 등록할 때 고른 구분`]);
+  rows.push([`할인 구분: 온라인 신청은 신청 페이지 구분값 기준(${[...TIERS.filter((t) => t.campaign).map((t) => `${t.campaign} = ${t.rate}%`), ...(OH ? [`${OH.campaign} = ${OH.rate}%`] : [])].join(" / ")}), 매장 직접 등록은 등록할 때 고른 구분`]);
   rows.push([]);
   // 1. 할인 구분별
   rows.push([B("1. 할인 구분별")]);
   rows.push([H("구분"), H("사전결제 건수"), H("케이크 수량"), H("결제 금액"), H("전체 예약 건수(참고)")]);
   TIERS.forEach((t) => {
-    const p = paid.filter((r) => rateOf(r) === t.rate), l = live.filter((r) => rateOf(r) === t.rate);
+    const p = paid.filter((r) => !isOH(r) && rateOf(r) === t.rate), l = live.filter((r) => !isOH(r) && rateOf(r) === t.rate);
     rows.push([t.label, p.length, qty(p), amt(p), l.length]);
   });
+  if (OH) {
+    const p = paid.filter(isOH), l = live.filter(isOH);
+    rows.push([OH.label, p.length, qty(p), amt(p), l.length]);
+  }
   rows.push([B("합계"), B(paid.length), B(qty(paid)), B(amt(paid)), B(live.filter((r) => rateOf(r) != null).length)]);
   rows.push([]);
   // 2. 케이크 종류별
@@ -1320,8 +1380,9 @@ function summarySheet(all) {
   // 4. 등록 경로별
   rows.push([B("4. 등록 경로별 (사전결제 건)")]);
   rows.push([H("경로"), H("사전결제 건수"), H("케이크 수량"), H("결제 금액")]);
-  const online = paid.filter((r) => r.source !== "store"), walk = paid.filter((r) => r.source === "store");
+  const online = paid.filter((r) => r.source !== "store" && !isOH(r)), walk = paid.filter((r) => r.source === "store"), ohPaid = paid.filter(isOH);
   rows.push(["온라인 신청", online.length, qty(online), amt(online)]);
+  if (OH) rows.push(["아워홈 임직원 페이지", ohPaid.length, qty(ohPaid), amt(ohPaid)]);
   rows.push(["매장 직접 등록 (현장 대면예약)", walk.length, qty(walk), amt(walk)]);
   rows.push([B("합계"), B(paid.length), B(qty(paid)), B(amt(paid))]);
   rows.push([]);
@@ -1335,20 +1396,20 @@ $("csvBtn").onclick = async () => {
     const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
       .sort((a, b) => (a.pickupDate + a.pickupTime).localeCompare(b.pickupDate + b.pickupTime));
     const head = ["예약번호", "구분", "상태", "매장", "주문 상품", "총 수량", ...CAKE_NAMES, "할인 구분", "할인율(%)", "할인가 합계", "사전결제", "사전결제 표시 시각",
-      "픽업일", "픽업시간", "이름", "연락처", "고객 요청", "매장 메모", "신청일시", "처리자", "확정 문자 발송 확인",
+      "픽업일", "픽업시간", "이름", "연락처", "소속 팀", "직책", "고객 요청", "매장 메모", "신청일시", "처리자", "확정 문자 발송 확인",
       "유선 연락 결과", "마지막 연락 시각", "연락 안 됨 횟수", "등록 경로", "마케팅 수신 동의", "동의서 버전", "utm_source", "utm_medium", "utm_campaign", "utm_content"];
     const list = all.map((r) => {
       const its = itemsOf(r);
       const perCake = CAKE_NAMES.map((n) => its.filter((i) => i.name === n).reduce((s, i) => s + (Number(i.qty) || 0), 0));
       const rate = rateOf(r), total = amountOf(r);
       return [r.code, campaignOf(r), STATUS[r.status]?.label || r.status, r.store, r.cake, Number(r.qty) || 0, ...perCake,
-        rate != null ? tierOfRate(rate).label : "", rate != null ? rate : "", total != null ? total : "", r.prepaid ? "Y" : "", fmtTs(r.prepaidAt),
-        r.pickupDate, r.pickupTime, r.name, fmtPhone(r.phone), r.memo, r.storeNote, fmtTs(r.createdAt), r.updatedBy, fmtTs(r.confirmSmsAt),
+        rate != null ? discLabelOf(r) : "", rate != null ? rate : "", total != null ? total : "", r.prepaid ? "Y" : "", fmtTs(r.prepaidAt),
+        r.pickupDate, r.pickupTime, r.name, fmtPhone(r.phone), r.team || "", r.position || "", r.memo, r.storeNote, fmtTs(r.createdAt), r.updatedBy, fmtTs(r.confirmSmsAt),
         r.callResult === "connected" ? "통화 완료" : r.callResult === "no_answer" ? "연락 안 됨" : "", fmtTs(r.callAt), r.noAnswerCount || "",
-        r.source === "store" ? `매장 직접 등록${r.createdBy ? ` (${r.createdBy})` : ""}` : "온라인 신청",
+        r.source === "store" ? `매장 직접 등록${r.createdBy ? ` (${r.createdBy})` : ""}` : isOH(r) ? "아워홈 임직원 페이지" : "온라인 신청",
         r.consentMarketing ? "Y" : "N", r.consentVersion, r.utmSource, r.utmMedium, r.utmCampaign, r.utmContent];
     });
-    const widths = [10, 14, 10, 20, 40, 8, ...CAKE_NAMES.map(() => 12), 24, 9, 12, 8, 14, 11, 8, 10, 14, 24, 24, 12, 22, 14, 12, 14, 9, 30, 9, 12, 12, 12, 12, 12];
+    const widths = [10, 14, 10, 20, 40, 8, ...CAKE_NAMES.map(() => 12), 24, 9, 12, 8, 14, 11, 8, 10, 14, 18, 10, 24, 24, 12, 22, 14, 12, 14, 9, 30, 9, 12, 12, 12, 12, 12];
     const blob = XL.build([
       summarySheet(all),
       { name: "예약 목록", rows: [head.map((h) => ({ v: h, s: 4 })), ...list], widths, freeze: 1, filter: 1 }
