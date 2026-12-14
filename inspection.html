@@ -277,7 +277,7 @@ const STORE_LOGIN_DOMAIN = FIREBASE_CONFIG.authDomain || "benson-inspect.firebas
 const CHECKLISTS = {
   /* SV용 점검 (기존 QSC) */
   qsc: {
-    key: "qsc", label: "QSC 점검", short: "QSC", version: "QSC-2026-10", special: true,
+    key: "qsc", label: "QSC 점검", short: "QSC", version: "QSC-2026-12", special: true,
     yWord: "준수", nWord: "미흡", rateWord: "준수율",
     cats: [
       { key: "Q", label: "품질", badge: "Q" },
@@ -292,6 +292,10 @@ const CHECKLISTS = {
       { no: 5,  cat: "Q", type: "yn", title: "보관 온도",   criteria: "쇼케이스 및 냉장·냉동고가 내부 기준 온도로 유지되고 있는가?" },
       { no: 6,  cat: "S", type: "yn", title: "고객 응대",   criteria: "고객 입·퇴점 시 인사하고, 친절한 말투와 태도로 응대하고 있는가?" },
       { no: 7,  cat: "S", type: "yn", title: "제공 속도",   criteria: "주문을 불필요한 지연 없이 제공하고, 지연 발생 시 고객에게 안내하고 있는가?" },
+      // 2026-12 추가. 저장 번호(no)는 13이지만 화면에는 순서대로 8번으로 보입니다. 이 버전 전에 만든 점검에는 나오지 않습니다(since).
+      { no: 13, cat: "S", type: "yn", since: "QSC-2026-12", title: "품절 메뉴",
+        criteria: "배달의민족·쿠팡이츠 및 POS·키오스크에 품절 처리된 플레이버나 제품이 없는가?",
+        ph: "미흡 시 채널과 품절 메뉴 (예: 쿠팡이츠 - 피스타치오, 키오스크 - 딸기 케이크)" },
       { no: 8,  cat: "C", type: "yn", title: "개인 위생",   criteria: "손 씻기, 복장 착용 등 내부 개인 위생 기준을 준수하고 있는가?" },
       { no: 9,  cat: "C", type: "yn", title: "제조도구 위생", criteria: "스쿱, 디퍼, 블렌더 등 제조도구를 세척 및 소독하고 청결하게 관리하고 있는가?" },
       { no: 10, cat: "C", type: "yn", title: "설비 청결",   criteria: "쇼케이스 및 냉장, 냉동고의 내·외부, 패킹, 선반을 오염없이 관리하고 있는가?" },
@@ -386,7 +390,17 @@ const byDateDesc = (a, b) => (b.visitDate || "").localeCompare(a.visitDate || ""
 
 /* --- 점검 문항 계산 --- */
 const kindOf = d => (d && d.kind) || "qsc";
-const CL = d => CHECKLISTS[kindOf(d)] || CHECKLISTS.qsc;
+/* 점검표: 점검을 만들 때의 버전 기준. 나중에 추가한 문항(since)은 그 버전 이후 점검에만 들어갑니다. */
+const _clByVer = {};
+const CL = d => {
+  const base = CHECKLISTS[kindOf(d)] || CHECKLISTS.qsc;
+  const v = d?.checklistVersion || "";
+  if (!base.items.some(c => c.since && !(v >= c.since))) return base;
+  const k = base.key + "|" + v;
+  return _clByVer[k] || (_clByVer[k] = { ...base, items: base.items.filter(c => !c.since || v >= c.since) });
+};
+/* 화면에 보이는 문항 번호: 점검표 안의 순서 (저장 번호 no와 다를 수 있음) */
+const noOf = (cl, c) => cl.items.indexOf(c) + 1;
 const isYN = c => c.type !== "record";
 const shortOf = c => c.short || c.title;
 const maxPhotos = c => (c && c.photo === "required") ? MAX_PHOTOS_REQUIRED : MAX_PHOTOS_OPTIONAL;
@@ -865,7 +879,7 @@ let monthCache = {};
 async function monthRows(ym, force = false) {
   const key = `${dateBasis.by}:${ym}`;
   const c = monthCache[key];
-  if (!force && c && Date.now() - c.at < 60000) return c.rows;
+  if (!force && c && Date.now() - c.at < 5 * 60 * 1000) return c.rows;
   let rows;
   if (dateBasis.by === "submit") rows = await api.listSubmitMonth(ym);
   else { const { from, to } = monthRange(ym); rows = await api.listInspections(from, to); }
@@ -1486,7 +1500,7 @@ async function viewInspection(id, editReq = false) {
 
   const itemHtml = c => {
     const it = itemOf(doc, c.no);
-    const head = `<div class="item-top"><div class="item-no num">${c.no}</div><div class="item-t">${esc(c.title)}</div></div>
+    const head = `<div class="item-top"><div class="item-no num">${noOf(cl, c)}</div><div class="item-t">${esc(c.title)}</div></div>
       ${c.criteria ? `<div class="item-c">${esc(c.criteria)}</div>` : ""}`;
     if (!canEdit) {
       const roCls = isYN(c) ? (it.r === "Y" ? "y" : it.r === "N" ? "n" : "") : (itemDone(c, it) ? "done" : "");
@@ -1499,7 +1513,7 @@ async function viewInspection(id, editReq = false) {
           ${(it.photos || []).length ? `<div class="photos" data-photos="${c.no}">${photosHtml(c.no)}</div>` : ""}</div>
       </section>`;
     }
-    const ph = isYN(c) ? `비고 (${cl.nWord} 사유, 현장 조치 내용 등)` : c.note === "required" ? "내용을 입력하세요 (필수)" : "메모 (선택)";
+    const ph = c.ph || (isYN(c) ? `비고 (${cl.nWord} 사유, 현장 조치 내용 등)` : c.note === "required" ? "내용을 입력하세요 (필수)" : "메모 (선택)");
     return `<section class="item ${itemClass(c, it)}" id="item-${c.no}">${head}
       ${hasReq(c) ? `<div class="reqs" data-reqs="${c.no}">${reqTags(c, it)}</div>` : ""}
       ${isYN(c) ? `<div class="yn" role="group" aria-label="${esc(shortOf(c))} 결과">
@@ -1534,7 +1548,7 @@ async function viewInspection(id, editReq = false) {
     const its = cl.items.filter(c => c.cat === cat.key);
     return `<div class="grp" style="--n:${its.length}">${its.map(c => {
       const k = itemClass(c, doc.items[c.no] || {});
-      return `<button class="${k}" data-jump="${c.no}" aria-label="${c.no}번 ${esc(shortOf(c))}: ${k ? "완료" : "미완료"}"></button>`;
+      return `<button class="${k}" data-jump="${c.no}" aria-label="${noOf(cl, c)}번 ${esc(shortOf(c))}: ${k ? "완료" : "미완료"}"></button>`;
     }).join("")}</div>`;
   }).join("");
 
@@ -1824,7 +1838,7 @@ async function viewInspection(id, editReq = false) {
   const firstMissing = () => cl.items.map(c => ({ c, m: missingOf(c, doc.items[c.no] || {}) })).filter(x => x.m.length);
   const goMissing = (list, lead) => {
     const x = list[0];
-    toast(`${lead} ${list.length}개 있습니다. ${x.c.no}번: ${x.m.join("·")} 필요`, 4000);
+    toast(`${lead} ${list.length}개 있습니다. ${noOf(cl, x.c)}번: ${x.m.join("·")} 필요`, 4000);
     $(`#item-${x.c.no}`)?.scrollIntoView({ block: "start" });
   };
 
@@ -1944,8 +1958,8 @@ function exportExcel(rows, month) {
     if (!list.length) continue;
     const head = ["점검일", "제출일", "매장코드", "매장", "작성자", "작성 구분", "직급", "상태", cl.yWord, cl.nWord, `${cl.rateWord}(%)`];
     cl.items.forEach(c => isYN(c)
-      ? head.push(`${c.no}.${shortOf(c)} 결과`, `${c.no}.${shortOf(c)} 비고`, `${c.no}.${shortOf(c)} 사진`)
-      : head.push(`${c.no}.${shortOf(c)} 내용`, `${c.no}.${shortOf(c)} 사진`));
+      ? head.push(`${noOf(cl, c)}.${shortOf(c)} 결과`, `${noOf(cl, c)}.${shortOf(c)} 비고`, `${noOf(cl, c)}.${shortOf(c)} 사진`)
+      : head.push(`${noOf(cl, c)}.${shortOf(c)} 내용`, `${noOf(cl, c)}.${shortOf(c)} 사진`));
     if (cl.special) head.push("매장 특이사항", "특이사항 사진");
     head.push("제출 일시", "승인자", "승인 구분", "승인 일시", "점검 문항 버전");
     const data = list.map(d => {
@@ -2008,8 +2022,9 @@ async function viewAdminStats(kind = "store") {
 
   const ynItems = cl.items.filter(isYN);
   const byItem = ynItems.map(c => {
-    const n = sub.filter(d => d.items?.[c.no]?.r === "N").length;
-    return { c, n, pct: sub.length ? Math.round(n / sub.length * 100) : 0 };
+    const ap = sub.filter(d => CL(d).items.includes(c));   // 이 문항이 들어 있는 점검만 (추가 전 점검 제외)
+    const n = ap.filter(d => d.items?.[c.no]?.r === "N").length;
+    return { c, n, pct: ap.length ? Math.round(n / ap.length * 100) : 0 };
   });
   const maxN = Math.max(1, ...byItem.map(x => x.n));
 
@@ -2055,7 +2070,7 @@ async function viewAdminStats(kind = "store") {
       <div><h2>문항별 ${esc(cl.nWord)} 건수</h2>
         <div class="tbl-wrap"><table>
         <thead><tr><th>문항</th><th class="r">${esc(cl.nWord)}</th><th style="width:40%"></th></tr></thead>
-        <tbody>${byItem.map(x => `<tr><td>${x.c.no}. ${esc(shortOf(x.c))}</td><td class="r num">${x.n}건${sub.length ? ` (${x.pct}%)` : ""}</td>
+        <tbody>${byItem.map(x => `<tr><td>${noOf(cl, x.c)}. ${esc(shortOf(x.c))}</td><td class="r num">${x.n}건${sub.length ? ` (${x.pct}%)` : ""}</td>
           <td><div class="bar"><i style="width:${Math.round(x.n / maxN * 100)}%"></i></div></td></tr>`).join("")}</tbody></table></div>
         <p class="muted small" style="margin-top:8px">제출된 ${esc(cl.label)} ${sub.length}건 기준입니다 (승인 대기 ${sub.filter(d => d.status === "submitted").length}건 포함).${isSelf ? " 매장 계정이 제출한 것만 셉니다(SV·마스터가 쓴 매장용 점검은 '점검 내역'에서 확인). 기록 문항은 제출 시 모두 채워져 있어 Y/N 문항만 셉니다." : ""}</p>
       </div>
@@ -2800,10 +2815,28 @@ async function viewAdminUsers() {
   $("#homeLink").addEventListener("click", goHome);
   try {
     api = FIREBASE_CONFIG.apiKey ? await createFirebaseApi() : createDemoApi();
-    // 저장할 때마다 한 달치 목록 임시 보관을 비웁니다.
-    for (const k of ["createInspection", "updateInspection", "deleteInspection"]) {
-      const f = api[k]; api[k] = (...a) => { monthCache = {}; return f(...a); };
+    // Firestore 무료 읽기(하루 5만 회)를 아끼기 위해, 같은 목록은 잠시 보관했다가 다시 씁니다.
+    // 무엇이든 저장·수정·삭제하면 보관한 목록을 바로 비우므로, 내가 바꾼 내용은 곧바로 보입니다.
+    // 다른 사람이 바꾼 내용은 최대 3분(매장·사용자 목록은 10분) 뒤 또는 '새로고침' 때 보입니다.
+    const readCache = new Map();
+    const clearReads = () => { readCache.clear(); monthCache = {}; };
+    for (const k of Object.keys(api)) {
+      if (typeof api[k] === "function" && /^(create|update|delete|set|add|register|clear)/.test(k)) {
+        const f = api[k]; api[k] = (...a) => { clearReads(); return Promise.resolve(f(...a)).finally(clearReads); };
+      }
     }
+    for (const k of ["listStores", "listMembers", "listStoreMonth", "listMyDrafts", "listMyInspections", "listSvMonth", "listSvPending", "listPending"]) {
+      const f = api[k]; if (typeof f !== "function") continue;
+      const ttl = k === "listStores" || k === "listMembers" ? 10 * 60 * 1000 : 3 * 60 * 1000;   // 매장·사용자 목록은 10분
+      api[k] = async (...a) => {
+        const key = k + JSON.stringify(a), c = readCache.get(key);
+        if (c && Date.now() - c.at < ttl) return c.rows.slice();
+        const rows = await f(...a);
+        readCache.set(key, { at: Date.now(), rows });
+        return rows.slice();
+      };
+    }
+    api.clearReads = clearReads;
   } catch (e) {
     console.error(e);
     $("#demoBar").hidden = true;
@@ -2811,7 +2844,7 @@ async function viewAdminUsers() {
     return;
   }
   api.onAuth(async user => {
-    S.user = user; S.me = null; leaveGuard = null; monthCache = {};
+    S.user = user; S.me = null; leaveGuard = null; monthCache = {}; api.clearReads?.();
     if (!user) { history.replaceState(null, "", location.pathname + location.search); lastHash = ""; return viewLogin(); }
     try {
       const me = await api.getMember(user.uid);
