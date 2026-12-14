@@ -29,8 +29,8 @@ export const homeHref = (r) => (isOurhome(r) ? "ourhome.html" : "./");
 const placeOf = (r) => (isOurhome(r) && OH.places.find((p) => p.store === r.store)) || {};
 /** 예약 문의 연락처 — 아워홈 예약은 장소별 담당자 번호, 그 외는 매장 번호 */
 export const telFor = (r) => placeOf(r).tel || STORE_PHONES[r.store] || "";
-/** 문의 담당자 이름 (예: 안효철 책임), 없으면 "" */
-export const contactFor = (r) => placeOf(r).contact || "";
+/** 문의 담당자 이름 (예: 안효철 책임), 없으면 "" — 아워홈 장소 담당자 → 매장 담당자(STORE_CONTACTS) 순 */
+export const contactFor = (r) => placeOf(r).contact || (CFG.STORE_CONTACTS && CFG.STORE_CONTACTS[r.store]) || "";
 /** 받침에 맞는 조사 (으)로 */
 export const ro = (w) => { const c = (w || "").charCodeAt(w.length - 1) - 0xac00; const j = c >= 0 && c < 11172 ? c % 28 : 0; return j === 0 || j === 8 ? "로" : "으로"; };
 
