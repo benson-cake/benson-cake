@@ -130,7 +130,7 @@ import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, BRAND, STORE_PHONES, salePriceOf } from "./config.js";
-import { payNote, wireSaveButtons } from "./customer-tools.js";
+import { payNote, rateOfRow, wireSaveButtons } from "./customer-tools.js";
 
 const $ = (id) => document.getElementById(id);
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -141,7 +141,8 @@ const prettyDate = (ymd) => {
   return `${m}월 ${d}일(${WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`;
 };
 const won = (n) => `${n.toLocaleString("ko-KR")}원`;
-const salePrice = (cakeName) => salePriceOf(cakeName);
+// 예약 구분값의 할인율로 계산 (이전 config.js면 sale 값)
+const salePrice = (cakeName, rate) => (typeof CFG.priceAtRate === "function" ? (rate == null ? null : CFG.priceAtRate(cakeName, rate)) : salePriceOf(cakeName));
 
 const id = new URLSearchParams(location.search).get("r");
 const statusUrl = id ? new URL(`status.html?r=${encodeURIComponent(id)}`, location.href).href : "";
@@ -181,7 +182,8 @@ if (!id) {
         ["총 수량", `${r.qty}개`]
       ];
       const lines = Array.isArray(r.items) && r.items.length ? r.items : [{ name: r.cake, qty: r.qty }];
-      const sums = lines.map((i) => { const sp = salePrice(i.name); return sp == null ? null : sp * i.qty; });
+      const rate = rateOfRow(r);
+      const sums = lines.map((i) => { const sp = salePrice(i.name, rate); return sp == null ? null : sp * i.qty; });
       if (sums.every((x) => x != null)) rows.push(["사전예약가 합계", `${won(sums.reduce((a, b) => a + b, 0))} (현장 결제)`]);
       rows.push(["예약자", r.nameMasked]);
       $("summary").replaceChildren(...rows.map(([k, val]) => {
@@ -191,7 +193,7 @@ if (!id) {
         li.append(a, b); return li;
       }));
       showContact(r.store);
-      $("payNote").textContent = payNote();
+      $("payNote").textContent = payNote(rate);
       wireSaveButtons({ shareBtn: $("shareBtn"), noteEl: $("saveNote"), getRow: () => r, statusUrl, id });
       $("openStatus").href = statusUrl;
       $("copyLink").onclick = async () => {

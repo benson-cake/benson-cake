@@ -436,8 +436,8 @@ import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 // 할인 구간 (config.js의 DISCOUNT_TIERS, 없으면 아래 기본값)
 const TIERS = Array.isArray(CFG.DISCOUNT_TIERS) && CFG.DISCOUNT_TIERS.length ? CFG.DISCOUNT_TIERS : [
-  { until: "2026-12-13", rate: 30, label: "12/13까지 예약 (30% 할인)" },
-  { until: "9999-12-31", rate: 20, label: "12/14부터 예약 (20% 할인)" }
+  { until: "2026-12-13", rate: 30, label: "12/13까지 예약 (30% 할인)", campaign: "크리스마스 사전예약" },
+  { until: "9999-12-31", rate: 20, label: "12/14부터 예약 (20% 할인)", campaign: "12/14부터 예약 (20% 할인)" }
 ];
 import { firebaseConfig, STORES, MESSAGES, PICKUP_TIME, CAKES, STORE_PHONES, salePriceOf, CAMPAIGN, LEGACY_CAMPAIGN, PICKUP_DATES } from "./config.js";
 
@@ -496,12 +496,16 @@ const ddayLabel = (ymd) => {
   return '<span class="dday later">지남</span>';
 };
 /* ---------- 할인 구분 · 금액 ----------
-   온라인 신청: 신청한 날짜(한국 시간)로 구간 결정 / 매장 직접 등록: 등록할 때 고른 구분(discountRate) */
+   매장 직접 등록: 등록할 때 고른 구분(discountRate)
+   온라인 신청: 신청 페이지가 저장한 구분값(크리스마스 사전예약 = 30%, 12/14부터 예약 = 20%) — 고객이 본 금액 그대로
+   (구분값으로 못 찾으면 신청한 날짜(한국 시간)로 구간 결정) */
 const kstYmdOf = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 const tierFor = (ymd) => TIERS.find((t) => ymd <= t.until) || TIERS[TIERS.length - 1];
 const tierOfRate = (rate) => TIERS.find((t) => t.rate === rate) || { rate, label: `${rate}% 할인` };
 const rateOf = (r) => {
   if (Number.isInteger(r.discountRate)) return r.discountRate;
+  const byCampaign = TIERS.find((t) => t.campaign && t.campaign === r.campaign);
+  if (byCampaign) return byCampaign.rate;
   if ((r.campaign || LEGACY_CAMPAIGN) === LEGACY_CAMPAIGN) return null;           // 이전 행사(할인 방식 다름)
   return tierFor(r.createdAt && r.createdAt.toDate ? kstYmdOf(r.createdAt.toDate()) : kstDate(0)).rate;
 };
@@ -529,7 +533,9 @@ const fill = (tpl, r) => tpl
   .replaceAll("{storePhone}", STORE_PHONES[r.store] || "매장")
   .replaceAll("{datetime}", `${prettyLong(r.pickupDate)} ${r.pickupTime}`)
   .replaceAll("{cake}", r.cake).replaceAll("{qty}", String(r.qty))
-  .replaceAll("{code}", r.code).replaceAll("{link}", statusUrl(r.id));
+  .replaceAll("{code}", r.code).replaceAll("{link}", statusUrl(r.id))
+  .replaceAll("{discount}", rateOf(r) != null ? `${rateOf(r)}% 할인` : "사전예약 할인")
+  .replace(/사전예약가\(\d+% 할인\)/g, rateOf(r) != null ? `사전예약가(${rateOf(r)}% 할인)` : "사전예약가");   // 이전 문구 호환
 
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); }
@@ -561,16 +567,22 @@ const campaignOf = (r) => r.campaign || LEGACY_CAMPAIGN;
 const SMS_PROMISE_UNTIL = Date.parse("2026-11-25T00:00:00+09:00");
 const createdMs = (r) => (r.createdAt && r.createdAt.toDate ? r.createdAt.toDate().getTime() : NaN);
 const smsPromised = (r) => (r.status === "requested" || r.status === "reschedule") && createdMs(r) < SMS_PROMISE_UNTIL;
+/* 온라인(신청 페이지) 예약 구분값 묶음 — 30% 구간 + 20% 구간 */
+const ONLINE = "__online";
+const ONLINE_LABEL = "온라인 사전예약 전체";
+const ONLINE_CAMPAIGNS = new Set([CAMPAIGN, ...TIERS.map((t) => t.campaign).filter(Boolean)]);
+const matchCampaign = (r, c) => c === "__all" || (c === ONLINE ? ONLINE_CAMPAIGNS.has(campaignOf(r)) : campaignOf(r) === c);
+const campaignText = (c) => (c === "__all" ? "전체 구분" : c === ONLINE ? ONLINE_LABEL : c);
 function fillCampaignFilter() {
   const sel = $("campaignFilter");
-  const names = new Set([CAMPAIGN, ...rows.map(campaignOf)]);
-  const opts = [["__all", "전체 구분"], ...[...names].map((n) => [n, n])];
+  const names = new Set([...ONLINE_CAMPAIGNS, ...rows.map(campaignOf)]);
+  const opts = [["__all", "전체 구분"], [ONLINE, ONLINE_LABEL], ...[...names].map((n) => [n, n])];
   const sig = opts.map((o) => o[0]).join("|");
   if (sel.dataset.sig === sig) return;
   sel.innerHTML = "";
   opts.forEach(([v, t]) => sel.add(new Option(t, v)));
   sel.dataset.sig = sig;
-  sel.value = names.has(state.campaign) || state.campaign === "__all" ? state.campaign : "__all";
+  sel.value = names.has(state.campaign) || state.campaign === "__all" || state.campaign === ONLINE ? state.campaign : "__all";
 }
 
 /* ---------- 로그인 ---------- */
@@ -668,7 +680,7 @@ function baseFiltered(ignoreCampaign = false) {      // ignoreCampaign: ‘현�
   const today = kstDate(0), tomorrow = kstDate(1);
   const q = state.q.toLowerCase();
   return rows.filter((r) => {
-    if (!ignoreCampaign && state.campaign !== "__all" && campaignOf(r) !== state.campaign) return false;
+    if (!ignoreCampaign && !matchCampaign(r, state.campaign)) return false;
     if (me.role === "master" && state.store && r.store !== state.store) return false;
     if (state.day === "today" && r.pickupDate !== today) return false;
     if (state.day === "tomorrow" && r.pickupDate !== tomorrow) return false;
@@ -733,7 +745,7 @@ $("subFilters").addEventListener("click", (e) => {
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest(".tab"); if (!b) return;
   state.tab = b.dataset.tab;
-  if (state.tab === "dashboard" && state.campaign === "__all") { state.campaign = CAMPAIGN; $("campaignFilter").value = CAMPAIGN; }
+  if (state.tab === "dashboard" && state.campaign === "__all") { state.campaign = ONLINE; $("campaignFilter").value = ONLINE; }
   render();
 });
 
@@ -829,9 +841,9 @@ function renderDash(base) {
   };
 
   const dayText = state.day === "today" ? "오늘 픽업" : state.day === "tomorrow" ? "내일 픽업" : state.day === "date" ? `${pretty(state.dayValue)} 픽업` : "";
-  const scope = [state.campaign === "__all" ? "전체 구분" : state.campaign, dayText, state.q ? `검색 ‘${state.q}’` : ""].filter(Boolean).join(" · ");
+  const scope = [campaignText(state.campaign), dayText, state.q ? `검색 ‘${state.q}’` : ""].filter(Boolean).join(" · ");
   $("dash").innerHTML = `
-    ${state.campaign === "__all" && base.some((r) => campaignOf(r) !== CAMPAIGN) ? `<p class="dash-warn">‘전체 구분’이라 다른 행사 예약도 함께 집계 중이에요. 맨 왼쪽에서 ‘${esc(CAMPAIGN)}’를 고르세요.</p>` : ""}
+    ${state.campaign === "__all" && base.some((r) => !ONLINE_CAMPAIGNS.has(campaignOf(r))) ? `<p class="dash-warn">‘전체 구분’이라 ${esc([...new Set(base.map(campaignOf).filter((c) => !ONLINE_CAMPAIGNS.has(c)))].join("·"))} 건도 함께 집계 중이에요. 온라인 예약만 보려면 맨 왼쪽에서 ‘${ONLINE_LABEL}’를 고르세요.</p>` : ""}
     ${sum.unpriced ? `<p class="dash-warn">가격을 찾을 수 없는 확정 케이크 ${num(sum.unpriced)}개는 확정 금액에서 빠졌어요(이전 행사 상품 등).</p>` : ""}
     <div class="panel">
       <div class="panel-h"><h2>매장별 예약 현황</h2><span class="sub">${esc(scope)}</span>
@@ -1269,7 +1281,7 @@ function summarySheet(all) {
   const rows = [];
   rows.push([B("벤슨 케이크 예약 — 사전결제 요약")]);
   rows.push([`기준 시각: ${kstDate(0)} ${new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date())} · 금액은 할인가(부가세 포함) 기준 · 취소된 예약은 제외`]);
-  rows.push([`할인 구분: 온라인 신청은 신청한 날짜 기준(${TIERS.map((t) => t.label).join(" / ")}), 매장 직접 등록은 등록할 때 고른 구분`]);
+  rows.push([`할인 구분: 온라인 신청은 신청 페이지 구분값 기준(${TIERS.filter((t) => t.campaign).map((t) => `${t.campaign} = ${t.rate}%`).join(" / ")}), 매장 직접 등록은 등록할 때 고른 구분`]);
   rows.push([]);
   // 1. 할인 구분별
   rows.push([B("1. 할인 구분별")]);

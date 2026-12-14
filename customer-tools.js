@@ -13,8 +13,15 @@ export const prettyDate = (ymd) => {
 
 export const itemsOf = (r) => (Array.isArray(r.items) && r.items.length ? r.items : [{ name: r.cake, qty: r.qty }]);
 
-export const payNote = () =>
-  `매장에서 휴대폰 번호 뒷자리 4자리를 말씀해 주시면 사전예약가(${PREORDER_DISCOUNT_RATE}% 할인)로 결제해 드려요.`;
+/** 예약의 할인율(%) — 구분값(campaign)으로 찾고, 모르면 null */
+export const rateOfRow = (r) => {
+  if (typeof CFG.tierOfCampaign !== "function") return PREORDER_DISCOUNT_RATE;    // 이전 config.js
+  const t = r ? CFG.tierOfCampaign(r.campaign) : null;
+  return t ? t.rate : null;
+};
+
+export const payNote = (rate) =>
+  `매장에서 휴대폰 번호 뒷자리 4자리를 말씀해 주시면 ${rate != null ? `사전예약가(${rate}% 할인)` : "사전예약가"}로 결제해 드려요.`;
 
 /** 공유·복사용 예약 요약 문구 */
 export function reservationText(r, statusUrl) {
@@ -27,7 +34,7 @@ export function reservationText(r, statusUrl) {
     `주문 상품 (총 ${r.qty}개)`,
     ...itemsOf(r).map((i) => `- ${i.name} ${i.qty}개`),
     "",
-    `결제: ${payNote()}`,
+    `결제: ${payNote(rateOfRow(r))}`,
     tel ? `취소·변경: 매장(${tel})으로 연락해 주세요.` : "취소·변경: 예약한 매장으로 연락해 주세요.",
     `예약 확인: ${statusUrl}`
   ].join("\n");

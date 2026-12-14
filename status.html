@@ -105,7 +105,7 @@ import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasej
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, BRAND, STORE_PHONES, PREORDER_DISCOUNT_RATE } from "./config.js";
-import { wireSaveButtons } from "./customer-tools.js";
+import { payNote, rateOfRow, wireSaveButtons } from "./customer-tools.js";
 
 const $ = (id) => document.getElementById(id);
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -129,7 +129,7 @@ function showContact(store, show = true) {
 const VIEW = {
   requested:  { title: "예약을 확인하고 있어요", tone: "",      step: 1, msg: "매장에서 예약 내용을 확인하고 있어요. 확정되면 이 화면에 바로 표시돼요." },
   reschedule: { title: "픽업 시간 조정이 필요해요", tone: "alert", step: 1, msg: "요청하신 시간에 준비가 어려워요. 매장에서 연락드려 가능한 시간을 다시 안내해 드릴게요." },
-  confirmed:  { title: "예약이 확정되었어요", tone: "ok",    step: 2, msg: `아래 일시에 매장으로 오셔서 휴대폰 번호 뒷자리 4자리를 말씀해 주시면 사전예약가(${PREORDER_DISCOUNT_RATE}% 할인)로 결제해 드려요.` },
+  confirmed:  { title: "예약이 확정되었어요", tone: "ok",    step: 2, msg: (r) => `아래 일시에 매장으로 오셔서 ${payNote(rateOfRow(r)).replace(/^매장에서 /, "")}` },
   picked_up:  { title: "픽업이 완료되었어요", tone: "mute",  step: 3, msg: "벤슨 케이크와 함께 즐거운 시간 보내세요." },
   cancelled:  { title: "예약이 취소되었어요", tone: "mute",  step: 0, msg: "다시 예약하시려면 아래 ‘새로 예약하기’를 눌러 주세요." },
   no_show:    { title: "예약이 종료되었어요", tone: "mute",  step: 0, msg: "픽업 일시가 지나 예약이 종료되었어요. 다시 예약하시려면 아래 ‘새로 예약하기’를 눌러 주세요." }
@@ -156,7 +156,7 @@ else {
     $("saveRow").hidden = !["requested", "confirmed"].includes(r.status);
     const v = VIEW[r.status] || VIEW.requested;
     $("title").textContent = v.title;
-    $("message").textContent = v.msg;
+    $("message").textContent = typeof v.msg === "function" ? v.msg(r) : v.msg;
     $("message").className = "message " + v.tone;
     document.querySelectorAll("#steps li").forEach((li, i) => li.classList.toggle("on", i < v.step));
     $("steps").hidden = v.step === 0;

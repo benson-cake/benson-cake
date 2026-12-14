@@ -92,14 +92,20 @@ export const RESERVE_PERIOD = { label: "11.20 ~ 12.13" };
 // 오늘 기준 '내일'보다 이른 날짜는 자동으로 빠지고, 고를 날짜가 하나도 없으면 신청 버튼이 '마감'으로 바뀝니다.
 export const PICKUP_DATES = { first: "2026-12-21", last: "2026-12-25" };
 
-// 사전예약 할인율(%) — 화면 안내 문구용. 실제 표시 금액은 아래 각 케이크의 sale 값을 그대로 씁니다.
+// 아래 각 케이크 sale 값의 할인율(%) — 첫 할인 구간(30%)의 금액입니다.
+// 신청 페이지에 보이는 할인율·금액은 바로 아래 DISCOUNT_TIERS에서 '오늘' 구간을 찾아 정합니다.
 export const PREORDER_DISCOUNT_RATE = 30;
 
-// 할인 구간 — 예약(신청)한 날짜 기준 (한국 시간). 관리자 화면의 현장 등록·엑셀·대시보드 금액에 쓰입니다.
-//   until: 이 날짜까지 신청한 예약에 rate% 할인. 마지막 구간은 그 이후 전부.
+// 할인 구간 — 한국 시간 날짜 기준
+//   until:    이 날짜까지 rate% 할인. 마지막 구간은 그 이후 전부.
+//   campaign: 이 구간에 신청 페이지로 들어온 예약에 저장되는 구분값 (관리자 화면 '구분'에 표시)
+//   period:   신청 페이지 상단에 보이는 기간 문구
+//             (12.24 = 마지막 픽업일 12/25의 하루 전 — MIN_DAYS_AHEAD = 1이라 그날까지 신청 가능)
+// 신청 페이지는 '오늘' 구간의 할인율로 금액을 보여 주고 그 구간의 구분값으로 저장합니다.
+// 관리자 화면은 예약의 구분값으로 할인율을 정합니다 (현장 등록은 등록할 때 고른 할인율).
 export const DISCOUNT_TIERS = [
-  { until: "2026-12-13", rate: 30, label: "12/13까지 예약 (30% 할인)" },
-  { until: "9999-12-31", rate: 20, label: "12/14부터 예약 (20% 할인)" }
+  { until: "2026-12-13", rate: 30, label: "12/13까지 예약 (30% 할인)", campaign: CAMPAIGN,                   period: "11.20 ~ 12.13" },
+  { until: "9999-12-31", rate: 20, label: "12/14부터 예약 (20% 할인)", campaign: "12/14부터 예약 (20% 할인)", period: "12.14 ~ 12.24" }
 ];
 
 // 예약 가능 케이크 7종 (정가 price → 사전예약가 sale). image는 저장소에 올린 사진 파일 이름.
@@ -196,7 +202,7 @@ export const MESSAGES = {
 {items}
 예약번호: {code}
 
-방문하셔서 휴대폰 번호 뒷자리를 말씀해 주시면 사전예약가(30% 할인)로 결제해 드립니다.
+방문하셔서 휴대폰 번호 뒷자리를 말씀해 주시면 사전예약가({discount})로 결제해 드립니다.
 취소 또는 제품 변경 필요 시, 매장({storePhone})으로 직접 연락 부탁드립니다.
 예약 확인: {link}`,
 
@@ -217,3 +223,16 @@ export const salePriceOf = (name) => {
   if (Number.isFinite(c.sale)) return c.sale;
   return Math.round((c.price * (100 - PREORDER_DISCOUNT_RATE)) / 100 / 10) * 10;
 };
+// 할인율별 사전예약가: sale 값의 할인율(30%)이면 sale 그대로, 그 밖은 정가 × (100 − 할인율)% (10원 단위 반올림)
+export const priceAtRate = (name, rate) => {
+  const c = cakeByName(name);
+  if (!c || !c.price || !Number.isFinite(rate)) return null;
+  if (rate === PREORDER_DISCOUNT_RATE && Number.isFinite(c.sale)) return c.sale;
+  return Math.round((c.price * (100 - rate)) / 100 / 10) * 10;
+};
+// 한국 시간 오늘 날짜(YYYY-MM-DD)와 그날의 할인 구간
+export const kstToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+export const tierForDate = (ymd) => DISCOUNT_TIERS.find((t) => ymd <= t.until) || DISCOUNT_TIERS[DISCOUNT_TIERS.length - 1];
+export const currentTier = () => tierForDate(kstToday());
+// 예약 구분값으로 할인 구간 찾기 (신청 페이지로 들어온 예약만 해당, 없으면 null)
+export const tierOfCampaign = (campaign) => DISCOUNT_TIERS.find((t) => t.campaign && t.campaign === campaign) || null;
