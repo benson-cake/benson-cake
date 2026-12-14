@@ -277,7 +277,7 @@ const STORE_LOGIN_DOMAIN = FIREBASE_CONFIG.authDomain || "benson-inspect.firebas
 const CHECKLISTS = {
   /* SV용 점검 (기존 QSC) */
   qsc: {
-    key: "qsc", label: "QSC 점검", short: "QSC", version: "QSC-2026-12", special: true,
+    key: "qsc", label: "QSC 점검", short: "QSC", version: "QSC-2026-12b", special: true,
     yWord: "준수", nWord: "미흡", rateWord: "준수율",
     cats: [
       { key: "Q", label: "품질", badge: "Q" },
@@ -292,10 +292,19 @@ const CHECKLISTS = {
       { no: 5,  cat: "Q", type: "yn", title: "보관 온도",   criteria: "쇼케이스 및 냉장·냉동고가 내부 기준 온도로 유지되고 있는가?" },
       { no: 6,  cat: "S", type: "yn", title: "고객 응대",   criteria: "고객 입·퇴점 시 인사하고, 친절한 말투와 태도로 응대하고 있는가?" },
       { no: 7,  cat: "S", type: "yn", title: "제공 속도",   criteria: "주문을 불필요한 지연 없이 제공하고, 지연 발생 시 고객에게 안내하고 있는가?" },
-      // 2026-12 추가. 저장 번호(no)는 13이지만 화면에는 순서대로 8번으로 보입니다. 이 버전 전에 만든 점검에는 나오지 않습니다(since).
-      { no: 13, cat: "S", type: "yn", since: "QSC-2026-12", title: "품절 메뉴",
-        criteria: "배달의민족·쿠팡이츠 및 POS·키오스크에 품절 처리된 플레이버나 제품이 없는가?",
-        ph: "미흡 시 채널과 품절 메뉴 (예: 쿠팡이츠 - 피스타치오, 키오스크 - 딸기 케이크)" },
+      // 2026-12 추가 문항. 저장 번호(no)와 화면 번호는 다를 수 있습니다(화면은 순서대로 번호를 붙임).
+      // since: 이 버전부터 들어감, until: 이 버전까지만 씀. 점검은 만들 때의 버전 문항으로 계속 보입니다.
+      { no: 13, cat: "S", type: "yn", since: "QSC-2026-12", until: "QSC-2026-12", title: "품절 메뉴",   // 2026-12-14 하루만 쓴 통합 문항 → 아래 3개로 나눔
+        criteria: "배달의민족·쿠팡이츠 및 POS·키오스크에 품절 처리된 플레이버나 제품이 없는가?" },
+      { no: 14, cat: "S", type: "yn", since: "QSC-2026-12b", title: "품절·숨김 메뉴 (배민)", short: "품절·숨김(배민)",
+        criteria: "배달의민족에 품절 또는 숨김 처리된 플레이버나 제품이 없는가?",
+        ph: "미흡 시 품절·숨김 메뉴 (예: 피스타치오, 딸기 케이크)" },
+      { no: 15, cat: "S", type: "yn", since: "QSC-2026-12b", title: "품절·숨김 메뉴 (쿠팡이츠)", short: "품절·숨김(쿠팡이츠)",
+        criteria: "쿠팡이츠에 품절 또는 숨김 처리된 플레이버나 제품이 없는가?",
+        ph: "미흡 시 품절·숨김 메뉴 (예: 피스타치오, 딸기 케이크)" },
+      { no: 16, cat: "S", type: "yn", since: "QSC-2026-12b", title: "품절·숨김 메뉴 (POS·키오스크)", short: "품절·숨김(POS)",
+        criteria: "POS와 키오스크에 품절 또는 숨김 처리된 플레이버나 제품이 없는가?",
+        ph: "미흡 시 품절·숨김 메뉴 (예: 키오스크 - 딸기 케이크)" },
       { no: 8,  cat: "C", type: "yn", title: "개인 위생",   criteria: "손 씻기, 복장 착용 등 내부 개인 위생 기준을 준수하고 있는가?" },
       { no: 9,  cat: "C", type: "yn", title: "제조도구 위생", criteria: "스쿱, 디퍼, 블렌더 등 제조도구를 세척 및 소독하고 청결하게 관리하고 있는가?" },
       { no: 10, cat: "C", type: "yn", title: "설비 청결",   criteria: "쇼케이스 및 냉장, 냉동고의 내·외부, 패킹, 선반을 오염없이 관리하고 있는가?" },
@@ -392,12 +401,20 @@ const byDateDesc = (a, b) => (b.visitDate || "").localeCompare(a.visitDate || ""
 const kindOf = d => (d && d.kind) || "qsc";
 /* 점검표: 점검을 만들 때의 버전 기준. 나중에 추가한 문항(since)은 그 버전 이후 점검에만 들어갑니다. */
 const _clByVer = {};
-const CL = d => {
-  const base = CHECKLISTS[kindOf(d)] || CHECKLISTS.qsc;
-  const v = d?.checklistVersion || "";
-  if (!base.items.some(c => c.since && !(v >= c.since))) return base;
+const inVer = (c, v) => (!c.since || v >= c.since) && (!c.until || v <= c.until);
+function CLv(base, v) {
+  if (base.items.every(c => inVer(c, v))) return base;
   const k = base.key + "|" + v;
-  return _clByVer[k] || (_clByVer[k] = { ...base, items: base.items.filter(c => !c.since || v >= c.since) });
+  return _clByVer[k] || (_clByVer[k] = { ...base, items: base.items.filter(c => inVer(c, v)) });
+}
+const CL = d => { const base = CHECKLISTS[kindOf(d)] || CHECKLISTS.qsc; return CLv(base, d?.checklistVersion || ""); };
+/* 지금 새로 만드는 점검의 문항 */
+const curCL = kind => CLv(CHECKLISTS[kind], CHECKLISTS[kind].version);
+/* 현황·엑셀용: 지금 문항 + 목록의 예전 점검에만 있는 문항 (기록이 있을 때만) */
+const usedCL = (kind, docs) => {
+  const base = CHECKLISTS[kind], cur = curCL(kind);
+  const items = base.items.filter(c => cur.items.includes(c) || docs.some(d => CL(d).items.includes(c)));
+  return items.length === base.items.length ? base : { ...base, items };
 };
 /* 화면에 보이는 문항 번호: 점검표 안의 순서 (저장 번호 no와 다를 수 있음) */
 const noOf = (cl, c) => cl.items.indexOf(c) + 1;
@@ -753,7 +770,7 @@ function createDemoApi() {
   const now = new Date();
   const base = (code, d, author, kind, status) => {
     const st = db.stores[code];
-    const cl = CHECKLISTS[kind];
+    const cl = curCL(kind);
     return {
       kind, storeId: code, storeCode: code, storeName: st.name, storeSvUid: st.svUid, svUid: author, svName: db.members[author].name,
       authorRole: db.members[author].role, authorPosition: db.members[author].position || "", visitDate: ymd(d), visitMonth: ymd(d).slice(0, 7), status, returned: false,
@@ -769,7 +786,7 @@ function createDemoApi() {
   const mkQ = (code, dayOffset, pattern, status = "submitted") => {
     const d = new Date(now); d.setDate(now.getDate() - dayOffset);
     const doc = base(code, d, db.stores[code].svUid, "qsc", status);
-    const cl = CHECKLISTS.qsc; const items = emptyItems(cl);
+    const cl = curCL("qsc"); const items = emptyItems(cl);
     cl.items.forEach((c, i) => { items[c.no].r = pattern[i] === "n" ? "N" : "Y"; });
     const n1 = cl.items.find((c, i) => pattern[i] === "n");
     if (n1) { items[n1.no].note = "기준 미달 확인, 점장에게 즉시 개선 요청함."; items[n1.no].photos = [ph("예시 사진")]; }
@@ -782,7 +799,7 @@ function createDemoApi() {
   const mkS = (code, author, dayOffset, status = "submitted", nNo = 0, partial = false) => {
     const d = new Date(now); d.setDate(now.getDate() - dayOffset);
     const doc = base(code, d, author, "store", status);
-    const cl = CHECKLISTS.store; const items = emptyItems(cl);
+    const cl = curCL("store"); const items = emptyItems(cl);
     cl.items.forEach(c => {
       if (partial && c.no > 6) return;
       const it = items[c.no];
@@ -1229,8 +1246,8 @@ async function viewNew() {
     ${active.length ? `<div class="panel">
       <div class="f" style="margin-top:0">점검표</div>
       <div class="picks" role="radiogroup" aria-label="점검표 선택">
-        ${pick("qsc", "SV용 점검 (QSC)", `품질·서비스·청결 ${CHECKLISTS.qsc.items.length}문항 · 준수/미흡`)}
-        ${pick("store", "매장용 점검", `점장·매니저 점검표 ${CHECKLISTS.store.items.length}문항 · 사진 필수 문항 포함`)}
+        ${pick("qsc", "SV용 점검 (QSC)", `품질·서비스·청결 ${curCL("qsc").items.length}문항 · 준수/미흡`)}
+        ${pick("store", "매장용 점검", `점장·매니저 점검표 ${curCL("store").items.length}문항 · 사진 필수 문항 포함`)}
       </div>
       <label class="f" for="st">매장</label>
       <select class="in" id="st"><option value="">매장을 고르세요</option>
@@ -1262,7 +1279,7 @@ async function viewNew() {
 }
 
 function createInspectionFor(st, vd, kind) {
-  const cl = CHECKLISTS[kind];
+  const cl = curCL(kind);
   return api.createInspection({
     kind, storeId: st.id, storeCode: st.code || st.id, storeName: st.name, storeSvUid: st.svUid || "",
     svUid: S.me.uid, svName: S.me.name || S.user.email || "", authorRole: myRole(), authorPosition: S.me.position || "",
@@ -1302,7 +1319,7 @@ async function viewStoreHome() {
 
   const todayCard = `<div class="today-t">오늘 ${fmtDate(today())}${todays.length ? ` · ${todays.length}건` : ""}</div>
     ${todays.length ? `<div class="list" style="margin:10px 0 12px">${todays.map(d => inspRow(d, { showStore: false, showAuthor: true, timeTitle: true })).join("")}</div>`
-      : `<p class="muted small">문항 ${CHECKLISTS.store.items.length}개 · 사진 필수 문항은 여러 장 올릴 수 있습니다. 필요할 때마다 몇 번이든 점검할 수 있습니다.</p>`}
+      : `<p class="muted small">문항 ${curCL("store").items.length}개 · 사진 필수 문항은 여러 장 올릴 수 있습니다. 필요할 때마다 몇 번이든 점검할 수 있습니다.</p>`}
     <button class="btn primary block big" id="startToday">새 점검 시작</button>`;
   shell(`
     ${mySts.length > 1 ? `<div class="seg" role="group" aria-label="매장 선택">${mySts.map(x => `<button type="button" data-cs="${esc(x.id)}" class="${x.id === st.id ? "on" : ""}" aria-pressed="${x.id === st.id}">${esc(x.name)}</button>`).join("")}</div>` : ""}
@@ -1953,9 +1970,10 @@ async function viewAdminList() {
 /* 엑셀: 점검 종류별로 시트를 나눠 문항·비고·사진 링크를 모두 담습니다. */
 function exportExcel(rows, month) {
   const sheets = [];
-  for (const cl of Object.values(CHECKLISTS)) {
-    const list = rows.filter(d => kindOf(d) === cl.key);
+  for (const key of Object.keys(CHECKLISTS)) {
+    const list = rows.filter(d => kindOf(d) === key);
     if (!list.length) continue;
+    const cl = usedCL(key, list);
     const head = ["점검일", "제출일", "매장코드", "매장", "작성자", "작성 구분", "직급", "상태", cl.yWord, cl.nWord, `${cl.rateWord}(%)`];
     cl.items.forEach(c => isYN(c)
       ? head.push(`${noOf(cl, c)}.${shortOf(c)} 결과`, `${noOf(cl, c)}.${shortOf(c)} 비고`, `${noOf(cl, c)}.${shortOf(c)} 사진`)
@@ -2020,7 +2038,8 @@ async function viewAdminStats(kind = "store") {
     : ((a.list.length === 0) - (b.list.length === 0) || (a.avg ?? 101) - (b.avg ?? 101)));
   const none = byStore.filter(x => !x.list.length);
 
-  const ynItems = cl.items.filter(isYN);
+  const ucl = usedCL(kind, sub);
+  const ynItems = ucl.items.filter(isYN);
   const byItem = ynItems.map(c => {
     const ap = sub.filter(d => CL(d).items.includes(c));   // 이 문항이 들어 있는 점검만 (추가 전 점검 제외)
     const n = ap.filter(d => d.items?.[c.no]?.r === "N").length;
@@ -2070,7 +2089,7 @@ async function viewAdminStats(kind = "store") {
       <div><h2>문항별 ${esc(cl.nWord)} 건수</h2>
         <div class="tbl-wrap"><table>
         <thead><tr><th>문항</th><th class="r">${esc(cl.nWord)}</th><th style="width:40%"></th></tr></thead>
-        <tbody>${byItem.map(x => `<tr><td>${noOf(cl, x.c)}. ${esc(shortOf(x.c))}</td><td class="r num">${x.n}건${sub.length ? ` (${x.pct}%)` : ""}</td>
+        <tbody>${byItem.map(x => `<tr><td>${noOf(ucl, x.c)}. ${esc(shortOf(x.c))}</td><td class="r num">${x.n}건${sub.length ? ` (${x.pct}%)` : ""}</td>
           <td><div class="bar"><i style="width:${Math.round(x.n / maxN * 100)}%"></i></div></td></tr>`).join("")}</tbody></table></div>
         <p class="muted small" style="margin-top:8px">제출된 ${esc(cl.label)} ${sub.length}건 기준입니다 (승인 대기 ${sub.filter(d => d.status === "submitted").length}건 포함).${isSelf ? " 매장 계정이 제출한 것만 셉니다(SV·마스터가 쓴 매장용 점검은 '점검 내역'에서 확인). 기록 문항은 제출 시 모두 채워져 있어 Y/N 문항만 셉니다." : ""}</p>
       </div>
