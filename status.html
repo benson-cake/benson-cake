@@ -105,7 +105,7 @@ import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasej
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, BRAND, STORE_PHONES, PREORDER_DISCOUNT_RATE } from "./config.js";
-import { payNote, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, homeHref, contactOf, ro } from "./customer-tools.js";
+import { payNote, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, homeHref, telFor, contactFor, ro } from "./customer-tools.js";
 const OH = CFG.OURHOME || null;
 
 const $ = (id) => document.getElementById(id);
@@ -117,21 +117,21 @@ const prettyDate = (ymd) => {
   return `${m}월 ${d}일(${WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]})`;
 };
 
-function showContact(store, show = true) {
-  const tel = STORE_PHONES[store];
+function showContact(r, show = true) {
+  const store = r.store, tel = telFor(r), who = contactFor(r);
   if (!tel || !show) { $("contact").hidden = true; return; }
   $("callBtn").href = `tel:${tel.replace(/[^0-9]/g, "")}`;
   $("callBtn").setAttribute("aria-label", `${storeLabel(store)}에 전화하기 ${tel}`);
   $("callStore").textContent = `${storeLabel(store)} 전화하기`;
-  $("callNumber").textContent = contactOf(store) ? `${tel} (${contactOf(store)})` : tel;
+  $("callNumber").textContent = who ? `${tel} (${who})` : tel;
   $("contact").hidden = false;
 }
 
 const VIEW = {
-  requested:  { title: "예약을 확인하고 있어요", tone: "",      step: 1, msg: (r) => isOurhome(r) ? `예약 내용을 확인하고 있어요. 확정되면 이 화면에 바로 표시돼요. ${OH.payNote}` : "매장에서 예약 내용을 확인하고 있어요. 확정되면 이 화면에 바로 표시돼요." },
+  requested:  { title: "예약을 확인하고 있어요", tone: "",      step: 1, msg: (r) => isOurhome(r) ? `예약 내용을 확인하고 있어요. 확정되면 이 화면에 바로 표시돼요.${OH.payNote ? ` ${OH.payNote}` : ""}` : "매장에서 예약 내용을 확인하고 있어요. 확정되면 이 화면에 바로 표시돼요." },
   reschedule: { title: "픽업 시간 조정이 필요해요", tone: "alert", step: 1, msg: "요청하신 시간에 준비가 어려워요. 매장에서 연락드려 가능한 시간을 다시 안내해 드릴게요." },
   confirmed:  { title: "예약이 확정되었어요", tone: "ok",    step: 2, msg: (r) => isOurhome(r)
-      ? `아래 일시에 ${storeLabel(r.store)}${ro(storeLabel(r.store))} 오셔서 휴대폰 번호 뒷자리 4자리를 말씀해 주세요. (전액 사전결제 예약)`
+      ? `아래 일시에 ${storeLabel(r.store)}${ro(storeLabel(r.store))} 오셔서 휴대폰 번호 뒷자리 4자리를 말씀해 주세요.`
       : `아래 일시에 매장으로 오셔서 ${payNote(rateOfRow(r)).replace(/^매장에서 /, "")}` },
   picked_up:  { title: "픽업이 완료되었어요", tone: "mute",  step: 3, msg: "벤슨 케이크와 함께 즐거운 시간 보내세요." },
   cancelled:  { title: "예약이 취소되었어요", tone: "mute",  step: 0, msg: "다시 예약하시려면 아래 ‘새로 예약하기’를 눌러 주세요." },
@@ -177,7 +177,7 @@ else {
       const b = document.createElement("span"); b.textContent = val;
       li.append(a, b); return li;
     }));
-    showContact(r.store, ["requested", "reschedule", "confirmed"].includes(r.status));
+    showContact(r, ["requested", "reschedule", "confirmed"].includes(r.status));
     document.querySelector(".foot a").href = homeHref(r);
     if (isOurhome(r)) $("contactTitle").textContent = "취소 시, 픽업 장소로 연락해 주세요";
     $("loading").hidden = true;

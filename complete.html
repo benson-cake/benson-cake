@@ -133,7 +133,7 @@ import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, BRAND, STORE_PHONES, salePriceOf } from "./config.js";
-import { payNoteFor, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, homeHref, contactOf } from "./customer-tools.js";
+import { payNoteFor, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, homeHref, telFor, contactFor } from "./customer-tools.js";
 
 const $ = (id) => document.getElementById(id);
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -150,13 +150,13 @@ const salePrice = (cakeName, rate) => (typeof CFG.priceAtRate === "function" ? (
 const id = new URLSearchParams(location.search).get("r");
 const statusUrl = id ? new URL(`status.html?r=${encodeURIComponent(id)}`, location.href).href : "";
 
-function showContact(store, show = true) {
-  const tel = STORE_PHONES[store];
+function showContact(r, show = true) {
+  const store = r.store, tel = telFor(r), who = contactFor(r);
   if (!tel || !show) { $("contact").hidden = true; return; }
   $("callBtn").href = `tel:${tel.replace(/[^0-9]/g, "")}`;
   $("callBtn").setAttribute("aria-label", `${storeLabel(store)}에 전화하기 ${tel}`);
   $("callStore").textContent = `${storeLabel(store)} 전화하기`;
-  $("callNumber").textContent = contactOf(store) ? `${tel} (${contactOf(store)})` : tel;
+  $("callNumber").textContent = who ? `${tel} (${who})` : tel;
   $("contact").hidden = false;
 }
 
@@ -187,7 +187,7 @@ if (!id) {
       const lines = Array.isArray(r.items) && r.items.length ? r.items : [{ name: r.cake, qty: r.qty }];
       const rate = rateOfRow(r);
       const sums = lines.map((i) => { const sp = salePrice(i.name, rate); return sp == null ? null : sp * i.qty; });
-      if (sums.every((x) => x != null)) rows.push(["사전예약가 합계", `${won(sums.reduce((a, b) => a + b, 0))} (${isOurhome(r) ? "전액 사전결제" : "현장 결제"})`]);
+      if (sums.every((x) => x != null)) rows.push(["사전예약가 합계", `${won(sums.reduce((a, b) => a + b, 0))}${isOurhome(r) ? "" : " (현장 결제)"}`]);
       rows.push(["예약자", r.nameMasked]);
       $("summary").replaceChildren(...rows.map(([k, val]) => {
         const li = document.createElement("li");
@@ -195,10 +195,11 @@ if (!id) {
         const b = document.createElement("span"); b.textContent = val;
         li.append(a, b); return li;
       }));
-      showContact(r.store);
+      showContact(r);
       $("payNote").textContent = payNoteFor(r);
-      if (isOurhome(r)) {   // 아워홈 임직원 사전예약: 전액 사전결제 · 픽업 장소 안내
-        $("payBox").querySelector("b").textContent = "결제 안내 · 전액 사전결제";
+      if (isOurhome(r)) {   // 아워홈 임직원 사전예약: 결제 안내는 OURHOME.payNote가 있을 때만 · 픽업 장소 안내
+        $("payBox").querySelector("b").textContent = "결제 안내";
+        $("payBox").hidden = !payNoteFor(r);
         $("contactTitle").textContent = "취소 시, 픽업 장소로 연락해 주세요";
         $("contact").querySelector("p").textContent = "취소 또는 제품 변경 필요 시, 아래 연락처로 연락 부탁드립니다.";
       }

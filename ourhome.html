@@ -351,9 +351,8 @@
       <div class="notice">
         <p class="notice-title">유의사항</p>
         <ul>
-          <li><b>아워홈 임직원 전용 예약 페이지예요.</b> 소속 팀·직책을 함께 적어 주세요.</li>
+          <li><b>아워홈 임직원 전용 예약 페이지예요.</b> 소속 사업부·팀을 함께 적어 주세요.</li>
           <li><b id="pickupRangeNote">픽업은 12월 22일(화) ~ 24일(목), 마곡식품센터 또는 벤슨 역삼역점에서 해요.</b></li>
-          <li><b class="oh" id="payNoteLi">케이크 금액은 전액 사전결제예요. 12월 17일(목) ~ 18일(금) 마곡 현장 부스에서 결제해 주세요.</b></li>
           <li>신청 후 받는 <b>예약 확인 링크</b>에서 확정 여부를 볼 수 있어요. (확정 문자는 따로 보내지 않아요)</li>
           <li id="contactLi"><b>취소·변경은 픽업 장소로 연락 부탁드립니다.</b></li>
         </ul>
@@ -391,8 +390,7 @@
             <select id="time" name="time" required><option value="">시간 선택</option></select>
           </div>
         </div>
-        <p class="hint" id="dateHint">픽업은 12월 22일(화) ~ 24일(목) 중에서 고를 수 있어요. 시간은 12:00, 17:30, 그 외 중에서 골라 주세요.</p>
-        <p class="hint" id="otherTimeHint" hidden>‘그 외’를 고르셨다면 원하시는 시간을 아래 기타 요청사항에 적어 주세요.</p>
+        <p class="hint" id="dateHint">픽업은 12월 22일(화) ~ 24일(목) 중에서 고를 수 있어요. 시간은 점심 12:00·12:30·13:00, 저녁 17:00·17:30·18:00 중에서 골라 주세요.</p>
         <p class="err" data-for="date"></p>
         <p class="err" data-for="time"></p>
       </fieldset>
@@ -401,14 +399,14 @@
         <legend>예약하시는 분 (아워홈 임직원)</legend>
         <div class="row">
           <div class="field">
-            <label for="team">소속 팀</label>
-            <input type="text" id="team" name="team" autocomplete="organization-title" maxlength="30" placeholder="예: 벤슨사업부 영업팀" required>
-            <p class="err" data-for="team"></p>
+            <label for="division">소속 사업부</label>
+            <input type="text" id="division" name="division" autocomplete="organization" maxlength="30" placeholder="예: 벤슨사업부" required>
+            <p class="err" data-for="division"></p>
           </div>
           <div class="field">
-            <label for="position">직책</label>
-            <input type="text" id="position" name="position" maxlength="20" placeholder="예: 책임" required>
-            <p class="err" data-for="position"></p>
+            <label for="team">소속 팀</label>
+            <input type="text" id="team" name="team" autocomplete="off" maxlength="30" placeholder="예: 영업팀" required>
+            <p class="err" data-for="team"></p>
           </div>
         </div>
         <div class="field">
@@ -435,7 +433,7 @@
         </div>
         <div class="field">
           <label for="memo">기타 요청사항</label>
-          <textarea id="memo" name="memo" maxlength="120" placeholder="예: 그 외 시간 선택 시 원하시는 픽업 시간"></textarea>
+          <textarea id="memo" name="memo" maxlength="120" placeholder="그 밖에 요청하실 내용을 적어 주세요"></textarea>
         </div>
       </fieldset>
 
@@ -577,7 +575,9 @@ if (PICKUP_DATES.first && PICKUP_DATES.last) {
     : `${prettyDate(PICKUP_DATES.first)} ~ ${prettyDate(PICKUP_DATES.last)}`;
   const places = STORES.map((x) => storeLabel(x)).join(" 또는 ");
   $("pickupRangeNote").textContent = `픽업은 ${range}, ${places}에서 해요.`;
-  $("dateHint").textContent = `픽업은 ${range} 중에서 고를 수 있어요. 시간은 ${OH.pickupTimes.join(", ")} 중에서 골라 주세요.`;
+  const lunch = OH.pickupTimes.filter((t) => t < "15:00"), dinner = OH.pickupTimes.filter((t) => t >= "15:00");
+  const timesText = lunch.length && dinner.length ? `점심 ${lunch.join("·")}, 저녁 ${dinner.join("·")}` : OH.pickupTimes.join("·");
+  $("dateHint").textContent = `픽업은 ${range} 중에서 고를 수 있어요. 시간은 ${timesText} 중에서 골라 주세요.`;
 }
 
 /* ---------- 사전예약 기간 ---------- */
@@ -587,7 +587,6 @@ if (OH) {
   $("heroTitle").querySelector(".sub").textContent = t.sub || "";
   $("heroTitle").querySelector(".main").textContent = t.main || "";
   $("heroTitle").querySelector(".tail").textContent = t.tail || "";
-  $("payNoteLi").textContent = OH.payNote;
 }
 // 신청 접수: OURHOME.reserveUntil(한국 시간)까지, 고를 수 있는 픽업 날짜가 남아 있는 동안
 const reserveOpen = Boolean(OH) && pickupDays.length > 0 && today <= OH.reserveUntil;
@@ -603,15 +602,16 @@ lockForPeriod();
 const storeSel = $("store");
 STORES.forEach((s) => storeSel.add(new Option(storeLabel(s), s)));   // config 순서 그대로 (마곡식품센터 먼저)
 const placeOf = (s) => (OH ? OH.places.find((p) => p.store === s) : null) || {};
+const placeTel = (s) => placeOf(s).tel || STORE_PHONES[s] || "";       // 아워홈 예약 문의 연락처 (없으면 매장 번호)
 const telHtml = (tel) => `<a href="tel:${tel.replace(/[^0-9]/g, "")}" style="color:var(--navy);font-weight:700">${tel}</a>`;
 storeSel.addEventListener("change", () => {
-  const tel = STORE_PHONES[storeSel.value];
+  const tel = placeTel(storeSel.value);
   $("storeTel").hidden = !tel;
   if (tel) $("storeTel").innerHTML = `${storeLabel(storeSel.value)} 연락처 ${telHtml(tel)}${placeOf(storeSel.value).contact ? ` (${placeOf(storeSel.value).contact})` : ""} · 취소·변경 시 연락해 주세요`;
 });
 // 유의사항: 장소별 문의 연락처
 {
-  const parts = STORES.filter((s) => STORE_PHONES[s]).map((s) => `${storeLabel(s)} ${telHtml(STORE_PHONES[s])}${placeOf(s).contact ? ` (${placeOf(s).contact})` : ""}`);
+  const parts = STORES.filter((s) => placeTel(s)).map((s) => `${storeLabel(s)} ${telHtml(placeTel(s))}${placeOf(s).contact ? ` (${placeOf(s).contact})` : ""}`);
   if (parts.length) $("contactLi").innerHTML = `<b>취소·변경 문의</b> ${parts.join(" / ")}`;
 }
 
@@ -688,9 +688,8 @@ function updateSum() {
 
 const toMin = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
 const pad = (n) => String(n).padStart(2, "0");
-// 픽업 시간: 12:00 / 17:30 / 그 외 (config.js OURHOME.pickupTimes)
+// 픽업 시간 (config.js OURHOME.pickupTimes)
 (OH ? OH.pickupTimes : []).forEach((v) => $("time").add(new Option(v, v)));
-$("time").addEventListener("change", () => { $("otherTimeHint").hidden = $("time").value !== "그 외"; });
 // 픽업 후 이동 시간: 30분 단위, 최대 2시간
 (OH ? OH.travelTimes : []).forEach((v) => $("travel").add(new Option(v, v)));
 
@@ -758,8 +757,8 @@ const composeMemo = (candle, travel, memo) =>
   [candle ? `초: ${candle}` : "", travel ? `이동 시간: ${travel}` : "", memo].filter(Boolean).join(" / ").slice(0, 200);
 function validate() {
   const v = {
+    division: $("division").value.trim(),
     team: $("team").value.trim(),
-    position: $("position").value.trim(),
     store: storeSel.value,
     items: getItems(),
     date: $("date").value,
@@ -778,16 +777,16 @@ function validate() {
   else if (!pickupDays.includes(v.date)) errs.date = "픽업 가능한 날짜 중에서 다시 골라 주세요.";
   if (!v.time) errs.time = "픽업 시간을 선택해 주세요.";
   else if (!OH || !OH.pickupTimes.includes(v.time)) errs.time = "픽업 시간을 다시 골라 주세요.";
+  if (!v.division) errs.division = "소속 사업부를 적어 주세요.";
   if (!v.team) errs.team = "소속 팀을 적어 주세요.";
-  if (!v.position) errs.position = "직책을 적어 주세요.";
   if (!v.name) errs.name = "이름을 적어 주세요.";
   if (!/^01[016789]\d{7,8}$/.test(v.phone)) errs.phone = "휴대폰 번호를 정확히 적어 주세요.";
   if (!v.consent || !v.consent3p) errs.consent = "[필수] 항목 2개에 모두 동의해야 신청할 수 있어요.";
-  const order = ["store", "cake", "date", "time", "team", "position", "name", "phone", "consent"];
+  const order = ["store", "cake", "date", "time", "division", "team", "name", "phone", "consent"];
   order.forEach((k) => setErr(k, errs[k]));
   return { v, ok: Object.keys(errs).length === 0, first: order.find((k) => errs[k]) };
 }
-["store", "date", "time", "team", "position", "name", "phone", "consent"].forEach((k) =>
+["store", "date", "time", "division", "team", "name", "phone", "consent"].forEach((k) =>
   $(k).addEventListener("change", () => setErr(k, "")));
 $("consent3p").addEventListener("change", () => setErr("consent", ""));
 
@@ -831,7 +830,7 @@ $("form").addEventListener("submit", async (e) => {
     const cake = items.map((i) => `${i.name} ${i.qty}개`).join(", ");
     const batch = writeBatch(db);
     batch.set(ref, {
-      code, name: v.name, team: v.team, position: v.position, phone: v.phone, phoneLast4: v.phone.slice(-4),
+      code, name: v.name, division: v.division, team: v.team, phone: v.phone, phoneLast4: v.phone.slice(-4),
       store: v.store, cake, qty, items, campaign: PAGE_CAMPAIGN,
       pickupDate: v.date, pickupTime: v.time,
       memo: v.memo, consent: true, consentThirdParty: true,
@@ -849,12 +848,17 @@ $("form").addEventListener("submit", async (e) => {
     await batch.commit();
 
 
-    // 신청 완료 메시지 → 완료 페이지로 이동 (이벤트가 전송될 시간을 위해 잠깐 대기)
+    // 저장 완료 → 결제 연동 지점(startPayment)으로 (결제 연동 전에는 바로 신청 완료 화면)
     try { localStorage.setItem("benson_last_reservation", ref.id); } catch (_) {}
     btn.textContent = "신청이 완료되었습니다";
-    setTimeout(() => {
-      location.replace(new URL(`complete.html?r=${encodeURIComponent(ref.id)}&src=oh`, location.href).href);
-    }, 700);
+    const amount = items.reduce((a, i) => a + (priceNow(i.name) || 0) * i.qty, 0);
+    const order = {
+      reservationId: ref.id, code, amount,                       // amount: 화면 표시용 — 결제 금액은 서버가 다시 계산
+      goodName: items.length > 1 ? `${items[0].name} 외 ${items.length - 1}건` : items[0].name,
+      buyerName: v.name, buyerTel: v.phone,
+      store: v.store, pickupDate: v.date, pickupTime: v.time, items
+    };
+    setTimeout(() => startPayment(order), 700);
   } catch (err) {
     console.error(err);
     $("formError").textContent = "신청이 접수되지 않았어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
@@ -863,6 +867,23 @@ $("form").addEventListener("submit", async (e) => {
   }
 });
 
+
+/* ==========================================================================
+   결제 연동 지점 (NHN KCP) — 예약 저장 직후 호출
+   - 지금(OURHOME.payment.enabled = false): 바로 신청 완료 화면으로 이동
+   - KCP 연동 시 이 함수 안에서
+     ① 결제 서버에 주문 등록 (예약 ID 전달 → 서버가 Firestore 예약의 items로 금액을 다시 계산)
+     ② KCP 결제창 호출 (주문번호 = 예약 ID 권장)
+     ③ Ret_URL(결제 서버)에서 승인 요청 → Firestore 예약에 결제 결과 기록 → complete.html?r={예약ID}&src=oh 로 이동
+     ④ 결제 실패·취소 시 예약은 '결제 전' 상태로 남음 (처리 방식은 협의)
+   - order.amount는 화면 계산값이라 위변조될 수 있으므로 결제 금액으로 그대로 쓰지 마세요.
+   ========================================================================== */
+async function startPayment(order) {
+  const doneUrl = new URL(`complete.html?r=${encodeURIComponent(order.reservationId)}&src=oh`, location.href).href;
+  if (!(OH && OH.payment && OH.payment.enabled)) { location.replace(doneUrl); return; }
+  // TODO(KCP): 결제 서버 주문 등록 → 결제창 호출
+  location.replace(doneUrl);
+}
 </script>
 </body>
 </html>

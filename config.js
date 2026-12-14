@@ -67,9 +67,7 @@ export const STORE_PHONES = {
   "벤슨 선릉역": "070-4172-6092",
   "벤슨 방배점": "070-4104-2236",
   "벤슨 역삼역점": "070-4160-4835",
-  "벤슨 순화빌딩점": "070-4240-4938",
-  // 아워홈 임직원 사전예약 픽업 장소 (매장 목록에는 안 나옴 — 아래 OURHOME 참고)
-  "마곡식품센터": "010-6407-8093"
+  "벤슨 순화빌딩점": "070-4240-4938"
 };
 
 // 화면에 보여줄 매장 이름 (선택)
@@ -260,24 +258,27 @@ export const OURHOME = {
     "시크릿산타 스트로베리 쁘띠 케이크",
     "디어마이 초코무스 쁘띠 케이크"
   ],
-  places: [                                    // 픽업 장소 (store 값으로 저장, 연락처는 STORE_PHONES)
-    { store: "마곡식품센터", contact: "안효철 책임" },
-    { store: "벤슨 역삼역점" }
+  places: [                                    // 픽업 장소 (store 값으로 저장) · 아워홈 예약 문의 연락처
+    { store: "마곡식품센터", tel: "010-6407-8093", contact: "안효철 책임" },
+    { store: "벤슨 역삼역점", tel: "010-9752-9282", contact: "진정우 책임" }
   ],
   pickupDates: { first: "2026-12-22", last: "2026-12-24" },
-  pickupTimes: ["12:00", "17:30", "그 외"],     // '그 외'는 시간 없이 그대로 저장
+  pickupTimes: ["12:00", "12:30", "13:00", "17:00", "17:30", "18:00"],
   travelTimes: ["30분", "1시간", "1시간 30분", "2시간"],   // 픽업 후 이동 시간 (30분 단위, 최대 2시간)
-  payTitle: "전액 사전결제",
-  payNote: "케이크 금액은 전액 사전결제예요. 12월 17일(목) ~ 18일(금) 마곡 현장 부스에서 결제해 주세요."
+  payNote: "",                                 // 결제 안내 문구 (비우면 표시 안 함) — KCP 결제 연동 후 정함
+  // 결제 연동 (NHN KCP, 연동 개발 중) — enabled: true가 되면 ourhome.html의 startPayment()가 결제창으로 연결
+  payment: { provider: "NHN KCP", enabled: false }
 };
+// 아워홈 픽업 장소 정보 (없으면 null)
+export const ourhomePlace = (store) => OURHOME.places.find((p) => p.store === store) || null;
 
-// 아워홈 페이지 동의서 — 수집 항목에 소속 팀·직책이 더해져 버전을 따로 둡니다 (문구를 바꾸면 version도 바꿔 주세요)
+// 아워홈 페이지 동의서 — 수집 항목에 소속 사업부·팀이 더해져 버전을 따로 둡니다 (문구를 바꾸면 version도 바꿔 주세요)
 export const OURHOME_PRIVACY = {
   ...PRIVACY,
-  version: "2026-12-14.ourhome",
+  version: "2026-12-14.ourhome2",
   collect: {
     ...PRIVACY.collect,
-    items: "소속 팀, 직책, 이름, 휴대폰번호, 픽업 장소, 픽업 희망 일시, 주문 상품·수량, 요청사항(초·이동 시간 포함)"
+    items: "소속 사업부, 소속 팀, 이름, 휴대폰번호, 픽업 장소, 픽업 희망 일시, 주문 상품·수량, 요청사항(초·이동 시간 포함)"
   },
-  thirdParty: PRIVACY.thirdParty.map((tp) => ({ ...tp, items: "소속 팀, 직책, 이름, 휴대폰번호, 픽업 장소, 픽업 희망 일시, 주문 상품·수량" }))
+  thirdParty: PRIVACY.thirdParty.map((tp) => ({ ...tp, items: "소속 사업부, 소속 팀, 이름, 휴대폰번호, 픽업 장소, 픽업 희망 일시, 주문 상품·수량" }))
 };

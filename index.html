@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="ko">
+<!-- 사전예약 종료(2026-12-14): class="is-closed"를 지우면 신청서가 다시 보입니다 (보안 규칙의 신청 허용 구분값도 함께 바꿔야 저장됨) -->
+<html lang="ko" class="is-closed">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>벤슨 크리스마스 케이크 사전예약</title>
-<meta name="description" content="파티시에가 손수 만든 벤슨 크리스마스 아이스크림 케이크, 사전예약 20% 할인 (12.14 ~ 12.24). 원하는 날 매장에서 픽업하세요.">
-<meta property="og:title" content="벤슨 크리스마스 아이스크림 케이크 사전예약 20% 할인">
-<meta property="og:description" content="파티시에가 손수 만든 크리스마스 아이스크림 케이크. 12.14 ~ 12.24 사전예약 시 20% 할인.">
+<title>벤슨 크리스마스 케이크 사전예약 종료</title>
+<meta name="description" content="벤슨 크리스마스 아이스크림 케이크 30% 사전예약 할인이 종료되었습니다. 그동안 감사합니다.">
+<meta property="og:title" content="벤슨 크리스마스 케이크 30% 사전예약 할인 종료">
+<meta property="og:description" content="30% 사전예약 할인이 종료되었습니다. 그동안 감사합니다.">
 <meta name="theme-color" content="#2B1912">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -306,6 +307,14 @@
   .form-error:empty { display: none; }
 
   .recent { display: none; margin: 0 0 22px; font-size: 14px; text-align: center; }
+  /* ---------- 사전예약 종료 ---------- */
+  .closed-box { display: none; text-align: center; padding: 8px 4px 4px; }
+  .closed-box .closed-title { margin: 0 0 12px; font-size: 20px; font-weight: 900; color: var(--xmas); line-height: 1.4; word-break: keep-all; }
+  .closed-box p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; word-break: keep-all; }
+  .is-closed .closed-box { display: block; }
+  .is-closed #form, .is-closed .cta-bar, .is-closed .scroll-cue, .is-closed .menu-posters { display: none !important; }
+  .is-closed .recent.show { margin: 18px 0 4px; }
+  .is-closed .sheet { min-height: 0; padding-bottom: 32px; }
   .recent.show { display: block; }
   .recent a { color: var(--navy); font-weight: 700; }
   .setup-warning { margin: 0 0 20px; padding: 12px 14px; border-radius: 12px; background: #FFF1E6; color: #8A3B12; font-size: 14px; font-weight: 600; }
@@ -336,10 +345,10 @@ src="https://www.facebook.com/tr?id=1686148093182564&ev=PageView&noscript=1"
     <div class="snow" aria-hidden="true"></div>
     <div class="hero-copy">
       <div class="logo" id="logo"><img src="logo-benson-white.svg" alt="Benson" width="111" height="30"></div>
-      <p class="pill">픽업 사전예약 혜택</p>
-      <p class="hand">파티시에가 손수 만든</p>
-      <h1><span class="sub">크리스마스 아이스크림 케이크</span><span class="main" id="heroDiscount">사전예약 20% 할인</span></h1>
-      <p class="period" id="periodLabel">12.14 ~ 12.24</p>
+      <p class="pill">크리스마스 케이크 사전예약</p>
+      <p class="hand">그동안 감사했습니다</p>
+      <h1><span class="sub">사전예약 30% 할인</span><span class="main" id="heroDiscount">종료되었습니다</span></h1>
+      <p class="period" id="periodLabel">사전예약 신청을 받지 않아요</p>
     </div>
     <img class="hero-photo" id="heroImg" src="xmas-hero.jpg" width="774" height="1022" alt="벤슨 크리스마스 아이스크림 케이크 연출 사진" fetchpriority="high">
   </header>
@@ -353,6 +362,11 @@ src="https://www.facebook.com/tr?id=1686148093182564&ev=PageView&noscript=1"
 
   <main class="sheet">
     <div id="setupWarning" class="setup-warning" hidden></div>
+    <section class="closed-box" id="closedBox" aria-live="polite">
+      <p class="closed-title">벤슨 크리스마스 케이크<br>30% 사전예약 할인이 종료되었습니다</p>
+      <p>그동안 사전예약에 참여해 주셔서 감사합니다.</p>
+      <p>이미 예약하신 분은 신청 후 받으신 <b>예약 확인 링크</b>에서 예약 내용을 확인하실 수 있어요.<br>취소·변경은 예약하신 매장으로 연락해 주세요.</p>
+    </section>
     <p class="recent" id="recent">이전에 신청하신 예약이 있어요. <a id="recentLink" href="#">예약 상태 보기</a></p>
 
     <form id="form" novalidate>
@@ -557,9 +571,13 @@ if (PICKUP_DATES.first && PICKUP_DATES.last) {
 }
 
 /* ---------- 사전예약 기간 ---------- */
-$("periodLabel").textContent = (TIER && TIER.period) || RESERVE_PERIOD.label;
-$("heroDiscount").textContent = `사전예약 ${RATE}% 할인`;
-const reserveOpen = pickupDays.length > 0;    // 신청 기간 제한 없음 — 고를 수 있는 픽업 날짜가 남아 있는 동안 계속 접수
+// 사전예약 종료 상태(html class="is-closed")면 상단 문구·신청을 그대로 막아 둠
+const CLOSED = document.documentElement.classList.contains("is-closed");
+if (!CLOSED) {
+  $("periodLabel").textContent = (TIER && TIER.period) || RESERVE_PERIOD.label;
+  $("heroDiscount").textContent = `사전예약 ${RATE}% 할인`;
+}
+const reserveOpen = !CLOSED && pickupDays.length > 0;    // 신청 기간 제한 없음 — 고를 수 있는 픽업 날짜가 남아 있는 동안 계속 접수
 function lockForPeriod() {
   if (reserveOpen) return;
   const btn = $("submitBtn");
