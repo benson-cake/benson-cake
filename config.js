@@ -262,15 +262,18 @@ export const OURHOME = {
     "초콜릿무스 원더랜드"
   ],
   places: [                                    // 픽업 장소 (store 값으로 저장) · 아워홈 예약 문의 연락처
-    { store: "마곡식품센터", spot: "1층 아워플레저 앞", tel: "010-6407-8093", contact: "안효철 책임" },   // spot: 화면에 강조되는 정확한 픽업 위치
-    { store: "벤슨 역삼역점", tel: "010-9752-9282", contact: "진정우 책임" }
+    { store: "마곡식품센터", spot: "1층 아워플레저 앞", tel: "010-6407-8093", contact: "안효철 책임",   // spot: 화면에 강조되는 정확한 픽업 위치
+      payUrl: "https://bensonicecream.kr/q/dab8b3d5b4714479bde496d6e5dfe2ba" },                        // payUrl: 이 장소를 고른 예약의 결제 페이지
+    { store: "벤슨 역삼역점", tel: "010-9752-9282", contact: "진정우 책임",
+      payUrl: "https://bensonicecream.kr/q/5a5e763811764499967540089213b194" }
   ],
   pickupDates: { first: "2026-12-22", last: "2026-12-24" },
   pickupTimes: ["12:00", "12:30", "13:00", "17:00", "17:30", "18:00"],
   travelTimes: ["30분", "1시간", "1시간 30분", "2시간"],   // 픽업 후 이동 시간 (30분 단위, 최대 2시간 — 페이지에서 강조 안내)
   payNote: "",                                 // 결제 안내 문구 (비우면 표시 안 함) — KCP 결제 연동 후 정함
-  // 결제 연동 (NHN KCP, 연동 개발 중) — enabled: true가 되면 ourhome.html의 startPayment()가 결제창으로 연결
-  payment: { provider: "NHN KCP", enabled: false }
+  // 결제 (12/16~): 예약 저장 → 신청 완료 화면 → 픽업 장소별 결제 페이지(places[].payUrl)로 바로 이동
+  //   enabled: false로 바꾸면 결제 페이지로 넘기지 않고 신청 완료 화면에서 끝남
+  payment: { provider: "벤슨 결제 페이지 (bensonicecream.kr)", enabled: true }
 };
 // 아워홈 픽업 장소 정보 (없으면 null)
 export const ourhomePlace = (store) => OURHOME.places.find((p) => p.store === store) || null;

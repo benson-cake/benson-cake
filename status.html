@@ -31,6 +31,8 @@
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 24px; padding: 0; list-style: none; }
   .steps li { padding-top: 10px; border-top: 4px solid var(--line); font-size: 13px; font-weight: 600; color: #95A3B3; }
   .steps li.on { border-color: var(--navy); color: var(--navy); }
+  .pay-btn { display: block; margin: -12px 0 24px; padding: 14px 16px; border-radius: 12px; background: #A91F2C; color: #fff; text-align: center; font-size: 16px; font-weight: 800; text-decoration: none; }
+  .pay-btn[hidden] { display: none; }
   .message { margin: 0 0 24px; padding: 16px; border-radius: 14px; font-size: 15px; line-height: 1.65; background: #EEF4FB; color: var(--navy); }
   .message.ok { background: #E8F4EE; color: #1F5A41; }
   .message.alert { background: #FCEDEB; color: #8E2B20; }
@@ -80,6 +82,7 @@
         <li data-step="picked_up">픽업 완료</li>
       </ol>
       <p class="message" id="message"></p>
+      <a class="pay-btn" id="payLink" href="#" hidden>아직 결제 전이라면 결제하기</a>
       <div class="code-box"><small>예약번호</small><strong id="code"></strong></div>
       <ul class="summary" id="summary"></ul>
       <div class="save-row" id="saveRow" hidden>
@@ -105,7 +108,7 @@ import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasej
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, BRAND, STORE_PHONES, PREORDER_DISCOUNT_RATE } from "./config.js";
-import { payNote, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, placeText, homeHref, telFor, contactFor, ro } from "./customer-tools.js";
+import { payNote, payUrlFor, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, placeText, homeHref, telFor, contactFor, ro } from "./customer-tools.js";
 const OH = CFG.OURHOME || null;
 
 const $ = (id) => document.getElementById(id);
@@ -160,6 +163,10 @@ else {
     const v = VIEW[r.status] || VIEW.requested;
     $("title").textContent = v.title;
     $("message").textContent = typeof v.msg === "function" ? v.msg(r) : v.msg;
+    // 아워홈 예약: 접수 상태일 때 결제 페이지 버튼 (결제를 안 하고 나간 경우 다시 결제)
+    const payUrl = r.status === "requested" ? payUrlFor(r) : "";
+    $("payLink").hidden = !payUrl;
+    if (payUrl) $("payLink").href = payUrl;
     $("message").className = "message " + v.tone;
     document.querySelectorAll("#steps li").forEach((li, i) => li.classList.toggle("on", i < v.step));
     $("steps").hidden = v.step === 0;

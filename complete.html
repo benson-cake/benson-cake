@@ -37,6 +37,8 @@
   .summary li span:last-child { font-weight: 600; text-align: right; white-space: pre-line; }
   .pay-box { margin: 0 0 16px; padding: 14px 16px; border-radius: 14px; background: #FBE9EA; color: #7A1A24; font-size: 14px; line-height: 1.6; }
   .pay-box b { display: block; margin-bottom: 2px; font-size: 15px; font-weight: 800; color: #A91F2C; }
+  .pay-btn { display: block; margin-top: 12px; padding: 15px 16px; border-radius: 12px; background: #A91F2C; color: #fff; text-align: center; font-size: 17px; font-weight: 800; text-decoration: none; }
+  .pay-btn[hidden] { display: none; }
   .save-box { padding: 18px 16px; border-radius: 16px; background: #F6F2EA; color: var(--navy); }
   .save-box h2 { margin: 0 0 6px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
   .save-box p { margin: 0; font-size: 14px; line-height: 1.6; color: #4A5562; }
@@ -103,6 +105,7 @@ src="https://www.facebook.com/tr?id=1686148093182564&ev=PageView&noscript=1"
       <div class="pay-box" id="payBox">
         <b>픽업할 때 결제해 주세요</b>
         <span id="payNote"></span>
+        <a class="pay-btn" id="payLink" href="#" hidden>결제하기</a>
       </div>
       <section class="save-box" aria-labelledby="saveTitle">
         <h2 id="saveTitle">예약 내용을 저장해 두세요</h2>
@@ -133,7 +136,7 @@ import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10
 import * as CFG from "./config.js";
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;   // 화면 표시용 매장 이름
 import { firebaseConfig, BRAND, STORE_PHONES, salePriceOf } from "./config.js";
-import { payNoteFor, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, placeText, homeHref, telFor, contactFor } from "./customer-tools.js";
+import { payNoteFor, payUrlFor, rateOfRow, wireSaveButtons, isOurhome, timeText, placeTitle, placeText, homeHref, telFor, contactFor } from "./customer-tools.js";
 
 const $ = (id) => document.getElementById(id);
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -200,6 +203,24 @@ if (!id) {
       if (isOurhome(r)) {   // 아워홈 임직원 사전예약: 결제 안내는 OURHOME.payNote가 있을 때만 · 픽업 장소 안내
         $("payBox").querySelector("b").textContent = "결제 안내";
         $("payBox").hidden = !payNoteFor(r);
+        // 결제 페이지 연결 (픽업 장소별 payUrl)
+        const payUrl = payUrlFor(r);
+        if (payUrl) {
+          const idleNote = "예약 접수가 끝났어요. 아래 [결제하기]를 눌러 결제를 진행해 주세요.";
+          $("payBox").hidden = false;
+          $("payBox").querySelector("b").textContent = "결제하기";
+          $("payNote").textContent = idleNote;
+          $("payLink").href = payUrl;
+          $("payLink").textContent = `결제하기 (${placeText(r)} 픽업)`;
+          $("payLink").hidden = false;
+          // 신청 직후(&pay=1)에만 한 번 자동 이동 — 주소에서 pay=1을 지워 두어 뒤로 와도 다시 넘어가지 않음
+          if (/[?&]pay=1(&|$)/.test(location.search)) {
+            history.replaceState(null, "", location.pathname + location.search.replace(/&pay=1(?=&|$)/, "").replace(/\?pay=1&?/, "?"));
+            $("payNote").textContent = "결제 페이지로 이동하고 있어요. 자동으로 넘어가지 않으면 아래 [결제하기]를 눌러 주세요.";
+            setTimeout(() => { location.href = payUrl; }, 800);
+          }
+          window.addEventListener("pageshow", (e) => { if (e.persisted) $("payNote").textContent = idleNote; });
+        }
         $("contactTitle").textContent = "취소 시, 픽업 장소로 연락해 주세요";
         $("contact").querySelector("p").textContent = "취소 또는 제품 변경 필요 시, 아래 연락처로 연락 부탁드립니다.";
       }

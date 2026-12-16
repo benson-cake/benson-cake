@@ -369,6 +369,7 @@
         <ul>
           <li><b>아워홈 임직원 전용 예약 페이지예요.</b> 소속 사업부·팀을 함께 적어 주세요.</li>
           <li><b id="pickupRangeNote">픽업은 12월 22일(화) ~ 24일(목), 마곡식품연구센터 1층 아워플레저 앞 또는 벤슨 역삼역점에서 해요.</b></li>
+          <li id="payFlowLi" hidden><b>예약 신청이 끝나면 선택하신 픽업 장소의 결제 페이지로 바로 이동해요.</b> 결제까지 진행해 주세요.</li>
           <li>신청 후 받는 <b>예약 확인 링크</b>에서 확정 여부를 볼 수 있어요. (확정 문자는 따로 보내지 않아요)</li>
           <li id="contactLi"><b>취소·변경은 픽업 장소로 연락 부탁드립니다.</b></li>
         </ul>
@@ -607,6 +608,11 @@ if (OH) {
   $("heroTitle").querySelector(".main").textContent = t.main || "";
   $("heroTitle").querySelector(".tail").textContent = t.tail || "";
 }
+// 결제 페이지 연결이 켜져 있으면: 신청 버튼 문구·유의사항 안내
+const PAY_ON = Boolean(OH && OH.payment && OH.payment.enabled && OH.places.some((p) => p.payUrl));
+const SUBMIT_LABEL = PAY_ON ? "예약하고 결제하기" : "사전예약 신청하기";
+$("submitBtn").textContent = SUBMIT_LABEL;
+$("payFlowLi").hidden = !PAY_ON;
 // 신청 접수: OURHOME.reserveUntil(한국 시간)까지, 고를 수 있는 픽업 날짜가 남아 있는 동안
 const reserveOpen = Boolean(OH) && pickupDays.length > 0 && today <= OH.reserveUntil;
 function lockForPeriod() {
@@ -873,7 +879,7 @@ $("form").addEventListener("submit", async (e) => {
 
     // 저장 완료 → 결제 연동 지점(startPayment)으로 (결제 연동 전에는 바로 신청 완료 화면)
     try { localStorage.setItem("benson_last_reservation", ref.id); } catch (_) {}
-    btn.textContent = "신청이 완료되었습니다";
+    btn.textContent = PAY_ON ? "신청 완료 · 결제 페이지로 이동해요" : "신청이 완료되었습니다";
     const amount = items.reduce((a, i) => a + (priceNow(i.name) || 0) * i.qty, 0);
     const order = {
       reservationId: ref.id, code, amount,                       // amount: 화면 표시용 — 결제 금액은 서버가 다시 계산
@@ -885,26 +891,24 @@ $("form").addEventListener("submit", async (e) => {
   } catch (err) {
     console.error(err);
     $("formError").textContent = "신청이 접수되지 않았어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
-    btn.disabled = false; btn.textContent = "사전예약 신청하기";
+    btn.disabled = false; btn.textContent = SUBMIT_LABEL;
     lockForPeriod();
   }
 });
 
 
 /* ==========================================================================
-   결제 연동 지점 (NHN KCP) — 예약 저장 직후 호출
-   - 지금(OURHOME.payment.enabled = false): 바로 신청 완료 화면으로 이동
-   - KCP 연동 시 이 함수 안에서
-     ① 결제 서버에 주문 등록 (예약 ID 전달 → 서버가 Firestore 예약의 items로 금액을 다시 계산)
-     ② KCP 결제창 호출 (주문번호 = 예약 ID 권장)
-     ③ Ret_URL(결제 서버)에서 승인 요청 → Firestore 예약에 결제 결과 기록 → complete.html?r={예약ID}&src=oh 로 이동
-     ④ 결제 실패·취소 시 예약은 '결제 전' 상태로 남음 (처리 방식은 협의)
-   - order.amount는 화면 계산값이라 위변조될 수 있으므로 결제 금액으로 그대로 쓰지 마세요.
+   결제 연결 지점 — 예약 저장 직후 호출
+   - OURHOME.payment.enabled = true (12/16~):
+       신청 완료 화면(complete.html?...&pay=1)으로 이동 → 그 화면이 예약번호를 보여 주고
+       고객이 고른 픽업 장소의 결제 페이지(OURHOME.places[].payUrl)로 바로 넘김.
+       결제 페이지에서 뒤로 오면 신청 완료 화면과 [결제하기] 버튼이 남아 있음.
+   - enabled = false: 신청 완료 화면에서 끝남
+   - 결제 페이지와 예약 DB는 자동으로 연결되지 않음: 결제 확인 후 관리자 화면에서 [사전결제 완료 표시]
    ========================================================================== */
 async function startPayment(order) {
-  const doneUrl = new URL(`complete.html?r=${encodeURIComponent(order.reservationId)}&src=oh`, location.href).href;
-  if (!(OH && OH.payment && OH.payment.enabled)) { location.replace(doneUrl); return; }
-  // TODO(KCP): 결제 서버 주문 등록 → 결제창 호출
+  const pay = PAY_ON && (placeOf(order.store).payUrl || "");
+  const doneUrl = new URL(`complete.html?r=${encodeURIComponent(order.reservationId)}&src=oh${pay ? "&pay=1" : ""}`, location.href).href;
   location.replace(doneUrl);
 }
 </script>
