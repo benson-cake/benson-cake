@@ -967,8 +967,10 @@ function renderDash(base) {
       <p class="notice">시간 = 고객이 고른 픽업 시간${T.includes("그 외") ? " (‘그 외’ = 목록에 없는 시간, 일시 변경으로 바뀐 예약 포함)" : ""} · 금액 = 30% 할인가 · 결제 연동 전까지는 결제 확인 후 카드의 [사전결제 완료 표시]를 눌러 주세요.</p>
     </div>`;
   } else if (OH) {
-    const n = rows.filter((r) => isOH(r) && !OFF_ST.includes(r.status)).length;
-    ohTip = `<p class="dash-tip"><span>아워홈 임직원 사전예약${n ? ` ${num(n)}건` : ""}은 따로 집계돼요.</span><button class="mini" type="button" data-oh-view>아워홈 사전예약 보기</button></p>`;
+    // 위에서 고른 매장 기준 (아워홈 픽업 장소는 마곡식품센터·역삼역점뿐이라 다른 매장을 고르면 0건 → 안내 숨김)
+    const n = rows.filter((r) => isOH(r) && !OFF_ST.includes(r.status) && (!state.store || r.store === state.store)).length;
+    if (state.store && !n) ohTip = "";
+    else ohTip = `<p class="dash-tip"><span>아워홈 임직원 사전예약${n ? ` ${num(n)}건` : ""}은 따로 집계돼요.</span><button class="mini" type="button" data-oh-view>아워홈 사전예약 보기</button></p>`;
   }
 
   const dayText = state.day === "today" ? "오늘 픽업" : state.day === "tomorrow" ? "내일 픽업" : state.day === "date" ? `${pretty(state.dayValue)} 픽업` : "";
