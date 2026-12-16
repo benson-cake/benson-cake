@@ -219,6 +219,22 @@
   table.st tr.sum td:first-child { text-align: center; letter-spacing: .3em; }
   table.st tbody tr:not(.sum):hover td { background: #F5F8FC; }
   .notice { margin: 8px 0 0; font-size: 12px; color: var(--mute); line-height: 1.55; }
+  /* 매장별 입고 필요 수량 */
+  .panel.inbound { border: 2px solid var(--navy); }
+  .in-days { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+  .ichip { min-height: 36px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 700; color: var(--mute); cursor: pointer; }
+  .ichip b { margin-left: 4px; color: var(--ink); }
+  .ichip.on { border-color: var(--navy); background: var(--navy); color: #fff; }
+  .ichip.on b { color: #fff; }
+  .ichip.past { opacity: .6; }
+  table.st th.need { background: var(--alert); }
+  table.st td.need { font-weight: 900; color: var(--alert); background: #FFF6F5; }
+  table.st tr.sum td.need { background: #F9DEDA; }
+  table.st td.ref { color: var(--mute); }
+  table.st.inb th { white-space: normal; min-width: 72px; max-width: 110px; line-height: 1.3; word-break: keep-all; }
+  table.st.inb th:first-child, table.st.inb td:first-child { position: sticky; left: 0; z-index: 1; min-width: 140px; }
+  table.st.inb td:first-child { background: var(--paper); }
+  table.st.inb tr.sum td:first-child { background: #DCE6F2; }
   details.more-dash { background: var(--paper); border-radius: 14px; padding: 12px 16px; }
   details.more-dash > summary { cursor: pointer; font-weight: 800; font-size: 15px; }
   details.more-dash table.st { margin-top: 10px; }
@@ -572,7 +588,7 @@ let me = null;
 let rows = [];
 let unsub = null;
 let firstLoad = true;
-const state = { tab: "requested", day: "all", dayValue: "", q: "", store: "", period: "all", campaign: "__all", call: "all", paid: "all" };   // 기본: 전체 기간 · 전체 구분
+const state = { tab: "requested", day: "all", dayValue: "", q: "", store: "", period: "all", campaign: "__all", call: "all", paid: "all", inDay: "all" };   // 기본: 전체 기간 · 전체 구분
 const campaignOf = (r) => r.campaign || LEGACY_CAMPAIGN;
 /* 확정 문자 없이 버튼으로 확정하도록 바꾼 시점.
    이 시각 이전에 신청한 고객은 ‘문자로 확정을 알려 드린다’는 안내를 받았으므로,
@@ -769,6 +785,18 @@ $("tabs").addEventListener("click", (e) => {
    확정 = 확정 + 픽업 완료 / 미확정 = 확인 필요 + 시간 조정 중 / 취소 및 노쇼 = 취소 + 노쇼
    확정 금액 = 확정 수량 × 케이크별 할인가 (예약별 할인 구간 30%/20% 적용, 부가세 포함 판매가) */
 const num = (n) => Math.round(n || 0).toLocaleString("ko-KR");
+// 입고 집계 픽업일: 크리스마스 픽업 기간(PICKUP_DATES)과 아워홈 픽업 기간을 합친 날짜 목록
+function inboundDays() {
+  const firsts = [PICKUP_DATES && PICKUP_DATES.first, OH && OH.pickupDates && OH.pickupDates.first].filter(Boolean).sort();
+  const lasts = [PICKUP_DATES && PICKUP_DATES.last, OH && OH.pickupDates && OH.pickupDates.last].filter(Boolean).sort();
+  const out = [];
+  if (!firsts.length) return out;
+  for (let d = firsts[0], end = lasts[lasts.length - 1]; d <= end && out.length < 31; ) {
+    out.push(d);
+    const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + 1); d = t.toISOString().slice(0, 10);
+  }
+  return out;
+}
 const CONF_ST = ["confirmed", "picked_up"], OPEN_ST = ["requested", "reschedule"], OFF_ST = ["cancelled", "no_show"];
 function storeAgg(list) {
   const a = { total: 0, conf: 0, open: 0, off: 0, amt: 0, unpriced: 0, cakes: {} };
@@ -855,6 +883,55 @@ function renderDash(base) {
       ...mxRows.map((x) => [x.store, ...mxCakes.map((n) => x.cakes[n] || 0), x.conf + x.open])]
   };
 
+  // ===== 매장별 입고 필요 수량 =====
+  // 아직 픽업하지 않은 케이크(확인 필요 + 시간 조정 중 + 확정) — 상단 '구분'·검색·날짜 선택과 관계없이 모든 예약(온라인·현장·아워홈),
+  // 본사의 매장 선택만 반영. 픽업일 = 크리스마스 픽업 기간(PICKUP_DATES ∪ 아워홈 pickupDates)
+  const inDays = inboundDays();
+  if (state.inDay !== "all" && !inDays.includes(state.inDay)) state.inDay = "all";
+  const inSrc = rows.filter((r) => inDays.includes(r.pickupDate) && (!master || !state.store || r.store === state.store));
+  const NEED_ST = ["requested", "reschedule", "confirmed"];
+  const qtyOf = (r) => itemsOf(r).reduce((t, i) => t + (Number(i.qty) || 0), 0);
+  const needByDay = Object.fromEntries(inDays.map((d) => [d, inSrc.filter((r) => r.pickupDate === d && NEED_ST.includes(r.status)).reduce((t, r) => t + qtyOf(r), 0)]));
+  const inSel = state.inDay === "all" ? inSrc : inSrc.filter((r) => r.pickupDate === state.inDay);
+  const inMap = new Map();
+  inSel.forEach((r) => {
+    const need = NEED_ST.includes(r.status), picked = r.status === "picked_up";
+    if (!need && !picked) return;                                     // 취소·노쇼 제외
+    if (!inMap.has(r.store)) inMap.set(r.store, { need: {}, needTot: 0, picked: 0 });
+    const a = inMap.get(r.store);
+    itemsOf(r).forEach((i) => {
+      const q = Number(i.qty) || 0;
+      if (need) { a.need[i.name] = (a.need[i.name] || 0) + q; a.needTot += q; } else a.picked += q;
+    });
+  });
+  const inStores = [...inMap.keys()].sort((x, y) => storeLabel(x).localeCompare(storeLabel(y), "ko"));
+  const inAll = [...CAKE_NAMES, ...[...new Set(inStores.flatMap((st) => Object.keys(inMap.get(st).need)))].filter((n) => !CAKE_NAMES.includes(n))];
+  const inCakeTot = Object.fromEntries(inAll.map((n) => [n, inStores.reduce((t, st) => t + (inMap.get(st).need[n] || 0), 0)]));
+  const inCakes = inAll.filter((n) => inCakeTot[n]);
+  const inNeedTot = inStores.reduce((t, st) => t + inMap.get(st).needTot, 0);
+  const inPickedTot = inStores.reduce((t, st) => t + inMap.get(st).picked, 0);
+  const todayYmd = kstYmdOf(new Date());
+  const overdue = inSrc.filter((r) => NEED_ST.includes(r.status) && r.pickupDate < todayYmd).reduce((t, r) => t + qtyOf(r), 0);
+  const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}(${["일", "월", "화", "수", "목", "금", "토"][new Date(d + "T00:00:00+09:00").getDay()]})`;
+  const inLabel = state.inDay === "all" ? `픽업일 전체 (${md(inDays[0])} ~ ${md(inDays[inDays.length - 1])})` : `${md(state.inDay)} 픽업`;
+  const inHead = ["매장", ...inCakes, "입고 필요 합계", "픽업 완료(참고)"];
+  const inTable = inStores.length ? `<table class="st inb"><thead><tr><th>매장</th>${inCakes.map((n) => `<th>${esc(n)}</th>`).join("")}<th class="need">입고 필요 합계</th><th>픽업 완료(참고)</th></tr></thead>
+    <tbody>${inStores.length > 1 ? `<tr class="sum"><td>합계</td>${inCakes.map((n) => `<td>${num(inCakeTot[n])}</td>`).join("")}<td class="need">${num(inNeedTot)}</td><td>${num(inPickedTot)}</td></tr>` : ""}
+    ${inStores.map((st) => { const a = inMap.get(st); return `<tr><td>${esc(storeLabel(st))}</td>${inCakes.map((n) => td(a.need[n] || 0)).join("")}<td class="need">${num(a.needTot)}</td><td class="ref">${num(a.picked)}</td></tr>`; }).join("")}</tbody></table>` : "";
+  dashTables.inbound = [[inLabel], inHead, ["합계", ...inCakes.map((n) => inCakeTot[n]), inNeedTot, inPickedTot],
+    ...inStores.map((st) => { const a = inMap.get(st); return [storeLabel(st), ...inCakes.map((n) => a.need[n] || 0), a.needTot, a.picked]; })];
+  const inChips = [`<button type="button" class="ichip${state.inDay === "all" ? " on" : ""}" data-inday="all">전체<b>${num(inDays.reduce((t, d) => t + needByDay[d], 0))}</b></button>`,
+    ...inDays.map((d) => `<button type="button" class="ichip${state.inDay === d ? " on" : ""}${d < todayYmd ? " past" : ""}" data-inday="${d}">${md(d)}<b>${num(needByDay[d])}</b></button>`)].join("");
+  const inboundPanel = `<div class="panel inbound">
+      <div class="panel-h"><h2>매장별 입고 필요 수량</h2><span class="sub">아직 픽업하지 않은 케이크 · ${esc(inLabel)}</span>
+        <span class="tools"><span class="unit">[단위: 개]</span><button class="mini" type="button" data-copy="inbound">표 복사</button></span></div>
+      <div class="in-days" role="group" aria-label="픽업일 선택">${inChips}</div>
+      ${overdue ? `<p class="dash-warn">픽업일이 지났는데 픽업 처리가 안 된 케이크 ${num(overdue)}개가 입고 필요 수량에 포함돼 있어요. 해당 예약을 ‘픽업 완료’ 또는 ‘노쇼’로 처리해 주세요.</p>` : ""}
+      <div class="tbl-wrap">${inTable || '<p class="notice">선택한 픽업일에 입고가 필요한 예약이 없어요.</p>'}</div>
+      <p class="notice">입고 필요 = 픽업 전 예약(확인 필요 + 시간 조정 중 + 확정)의 케이크 수량 · 취소·노쇼 제외 · 픽업 완료는 참고용 ·
+        온라인(30%·20%)·현장 예약·아워홈 예약 모두 포함 — 위의 ‘구분’·검색·날짜 선택과 관계없이 집계돼요${master ? "(매장 선택만 반영)" : ""}. 날짜 버튼의 숫자 = 그날 입고 필요 수량.</p>
+    </div>`;
+
   // 아워홈 픽업 일정 — 픽업일 × 장소 × 픽업 시간(OURHOME.pickupTimes, 목록 밖 시간은 '그 외'), 취소·노쇼 제외
   let ohPanel = "", ohTip = "";
   if (OH && ohView) {
@@ -896,6 +973,7 @@ function renderDash(base) {
   const dayText = state.day === "today" ? "오늘 픽업" : state.day === "tomorrow" ? "내일 픽업" : state.day === "date" ? `${pretty(state.dayValue)} 픽업` : "";
   const scope = [campaignText(state.campaign), dayText, state.q ? `검색 ‘${state.q}’` : ""].filter(Boolean).join(" · ");
   $("dash").innerHTML = `
+    ${inboundPanel}
     ${ohTip}${ohPanel}
     ${state.campaign === "__all" && base.some((r) => !ONLINE_CAMPAIGNS.has(campaignOf(r))) ? `<p class="dash-warn">‘전체 구분’이라 ${esc([...new Set(base.map(campaignOf).filter((c) => !ONLINE_CAMPAIGNS.has(c)))].join("·"))} 건도 함께 집계 중이에요. 온라인 예약만 보려면 맨 왼쪽에서 ‘${ONLINE_LABEL}’를 고르세요.</p>` : ""}
     ${sum.unpriced ? `<p class="dash-warn">가격을 찾을 수 없는 확정 케이크 ${num(sum.unpriced)}개는 확정 금액에서 빠졌어요(이전 행사 상품 등).</p>` : ""}
@@ -914,7 +992,7 @@ function renderDash(base) {
       <p class="notice">수량 기준 · 날짜 = 고객이 신청한 날(매장 직접 등록은 등록한 날) · 총 예약수량 = 확정 + 미확정 + 취소 및 노쇼 ·
         총 금액 = (확정 + 미확정) 수량 × 할인가(예약별 30%/20%, 부가세 포함), 취소·노쇼는 금액에서 빠져요.${dsum.unpriced ? ` 가격을 찾을 수 없는 케이크 ${num(dsum.unpriced)}개는 금액에서 빠졌어요.` : ""}</p>
     </div>` : ""}
-    ${mxTable ? `<details class="more-dash"><summary>매장별 케이크 수량 보기 <span class="unit">(취소·노쇼 제외, 확정 + 미확정)</span></summary>
+    ${mxTable ? `<details class="more-dash"><summary>매장별 케이크 총 예약 수량 보기 <span class="unit">(픽업 완료 포함 · 취소·노쇼 제외 · 위 ‘구분’ 기준)</span></summary>
       <div class="panel-h" style="margin-top:8px"><span class="tools"><button class="mini" type="button" data-copy="matrix">표 복사</button></span></div>
       <div class="tbl-wrap">${mxTable}</div></details>` : ""}`;
 }
@@ -923,6 +1001,8 @@ $("dash").addEventListener("click", async (e) => {
     state.campaign = OH.campaign; state.store = ""; $("campaignFilter").value = OH.campaign; $("storeFilter").value = "";
     render(); return;
   }
+  const dayBtn = e.target.closest("[data-inday]");
+  if (dayBtn) { state.inDay = dayBtn.dataset.inday; render(); return; }
   const b = e.target.closest("[data-copy]"); if (!b) return;
   const t = dashTables[b.dataset.copy]; if (!t) return;
   await copyText(t.map((row) => row.map((v) => String(v ?? "").replace(/[\t\n]/g, " ")).join("\t")).join("\n"));
