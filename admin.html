@@ -269,6 +269,7 @@
       </div>
       <div class="top-actions">
         <a class="tbtn" href="app.html" id="homeBtn">전체 메뉴</a>
+        <a class="tbtn" href="ourhome-staff.html">아워홈 결제 확인</a>
         <button class="tbtn on" type="button" data-app-install hidden>앱 설치</button>
         <button class="tbtn" type="button" data-app-reload hidden>새로고침</button>
         <button class="tbtn add" id="addBtn" type="button" hidden>+ 현장 예약 등록</button>
@@ -368,7 +369,7 @@
   <form id="acctForm">
     <div class="row2">
       <label class="f">권한
-        <select id="acctRole"><option value="store">매장</option><option value="master">본사(마스터)</option></select>
+        <select id="acctRole"><option value="store">매장</option><option value="field">아워홈 현장 확인</option><option value="master">본사(마스터)</option></select>
       </label>
       <label class="f">매장<select id="acctStore"></select></label>
     </div>
@@ -619,6 +620,7 @@ onAuthStateChanged(auth, async (user) => {
   try {
     const snap = await getDoc(doc(db, "staff", user.uid));
     const data = snap.exists() ? snap.data() : null;
+    if (data && data.role === "field") { location.replace("ourhome-staff.html"); return; }   // 아워홈 현장 근무자 → 현장 결제 확인 화면
     if (!data || !(data.role === "master" || (data.role === "store" && data.store))) {
       $("deniedText").textContent = `이 계정(${user.email})은 예약 관리 권한이 연결되지 않았어요. 본사 담당자에게 요청해 주세요.`;
       showView("deniedView"); return;
@@ -1433,7 +1435,7 @@ $("acctRole").onchange = () => { $("acctStore").disabled = $("acctRole").value !
 async function loadStaff() {
   const snap = await getDocs(collection(db, "staff"));
   const list = snap.docs.map((d) => d.data()).sort((a, b) => (a.role + (a.store || "")).localeCompare(b.role + (b.store || ""), "ko"));
-  $("staffBody").innerHTML = list.map((s) => `<tr><td>${esc(s.email)}</td><td>${s.role === "master" ? "본사" : "매장"}</td><td>${esc(s.store || "-")}</td><td class="pw-cell"><button type="button" class="pwbtn" data-pw="${esc(s.email || "")}">변경</button></td></tr>`).join("")
+  $("staffBody").innerHTML = list.map((s) => `<tr><td>${esc(s.email)}</td><td>${s.role === "master" ? "본사" : s.role === "field" ? "아워홈 현장" : "매장"}</td><td>${esc(s.store || "-")}</td><td class="pw-cell"><button type="button" class="pwbtn" data-pw="${esc(s.email || "")}">변경</button></td></tr>`).join("")
     || '<tr><td colspan="4">등록된 계정이 없어요.</td></tr>';
 }
 $("acctBtn").onclick = async () => {

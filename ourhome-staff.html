@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아워홈 현장 결제 확인 | 벤슨</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#22364A">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --navy: #22364A; --ink: #1E2B38; --mute: #5E6E7F; --line: #D6E0EC; --bg: #EEF3F9; --paper: #FFFFFF;
+    --red: #A91F2C; --red-bg: #FBE9EA; --ok: #2E7D5B; --ok-bg: #E6F3EC; --sky: #7EA9DB;
+    --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); font-size: 15px; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+  button, input, select { font: inherit; }
+
+  .top { position: sticky; top: 0; z-index: 5; background: var(--navy); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+  .top h1 { margin: 0; font-size: 17px; font-weight: 800; flex: 1; }
+  .top .who { font-size: 12px; opacity: .8; }
+  .top button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+
+  .login { max-width: 380px; margin: 48px auto; background: var(--paper); border-radius: 16px; padding: 24px; }
+  .login h2 { margin: 0 0 6px; font-size: 20px; }
+  .login p { margin: 0 0 18px; color: var(--mute); font-size: 14px; line-height: 1.5; }
+  .login label { display: block; margin: 0 0 12px; font-size: 13px; font-weight: 700; color: var(--mute); }
+  .login input { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; }
+  .btn { display: block; width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--navy); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .err { color: var(--red); font-size: 13px; min-height: 18px; margin: 4px 0 10px; }
+
+  .search { position: sticky; top: 52px; z-index: 4; background: var(--bg); padding: 4px 0 10px; }
+  .search input { width: 100%; padding: 14px 14px; border: 2px solid var(--navy); border-radius: 12px; font-size: 17px; background: #fff; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .chip b { margin-left: 4px; }
+  .chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .filters select { margin-left: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 14px; }
+  .sum { margin: 4px 0 12px; font-size: 13px; color: var(--mute); }
+
+  .card { background: var(--paper); border-radius: 14px; padding: 16px; margin: 0 0 12px; border: 2px solid transparent; }
+  .card.paid { border-color: #BFE0CF; }
+  .row1 { display: flex; align-items: center; gap: 10px; }
+  .name { font-size: 21px; font-weight: 900; }
+  .badge { margin-left: auto; padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .badge.unpaid { background: var(--red-bg); color: var(--red); }
+  .badge.paid { background: var(--ok-bg); color: var(--ok); }
+  .org { margin: 4px 0 10px; font-size: 16px; font-weight: 700; color: var(--navy); }
+  .meta { margin: 0; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 10px; font-size: 14px; line-height: 1.5; }
+  .meta dt { color: var(--mute); }
+  .meta dd { margin: 0; }
+  .amt { font-weight: 800; }
+  .act { margin-top: 14px; }
+  .pay { width: 100%; padding: 15px; border: 0; border-radius: 12px; background: var(--ok); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
+  .done { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--ok); font-weight: 700; }
+  .undo { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px; color: var(--mute); cursor: pointer; }
+  .empty { padding: 40px 16px; text-align: center; color: var(--mute); background: var(--paper); border-radius: 14px; }
+
+  dialog { border: 0; border-radius: 16px; padding: 22px; width: min(92vw, 400px); }
+  dialog::backdrop { background: rgba(20, 30, 40, .55); }
+  dialog h2 { margin: 0 0 12px; font-size: 18px; }
+  .dlg-who { margin: 0 0 4px; font-size: 20px; font-weight: 900; }
+  .dlg-org { margin: 0 0 12px; font-size: 15px; color: var(--navy); font-weight: 700; }
+  .dlg-amt { margin: 0 0 16px; padding: 12px; border-radius: 10px; background: var(--ok-bg); font-size: 15px; }
+  .dlg-amt b { font-size: 20px; }
+  .dlg-btns { display: flex; gap: 8px; }
+  .dlg-btns button { flex: 1; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .dlg-btns .no { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+  .dlg-btns .yes { background: var(--ok); border: 0; color: #fff; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>아워홈 현장 결제 확인</h1>
+  <span class="who" id="who"></span>
+  <button type="button" id="logoutBtn" hidden>로그아웃</button>
+</header>
+
+<section class="login" id="loginView" hidden>
+  <h2>현장 근무자 로그인</h2>
+  <p>본사에서 받은 계정으로 로그인해 주세요.</p>
+  <form id="loginForm">
+    <label>이메일(아이디)<input type="email" id="email" autocomplete="username" required></label>
+    <label>비밀번호<input type="password" id="pw" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn" id="loginBtn">로그인</button>
+  </form>
+</section>
+
+<section class="login" id="deniedView" hidden>
+  <h2>권한이 없어요</h2>
+  <p id="deniedText"></p>
+  <button class="btn" type="button" id="deniedLogout">다른 계정으로 로그인</button>
+</section>
+
+<main class="wrap" id="appView" hidden>
+  <div class="search">
+    <input type="search" id="q" placeholder="이름 · 소속(사업부/팀) · 휴대폰 뒷자리" autocomplete="off" aria-label="예약 검색">
+    <div class="filters" id="filters">
+      <button type="button" class="chip" data-f="unpaid">결제 전<b id="cUnpaid">0</b></button>
+      <button type="button" class="chip" data-f="paid">결제 완료<b id="cPaid">0</b></button>
+      <button type="button" class="chip on" data-f="all">전체<b id="cAll">0</b></button>
+      <select id="place" aria-label="픽업 장소"><option value="">픽업 장소 전체</option></select>
+    </div>
+  </div>
+  <p class="sum" id="sum"></p>
+  <div id="list"></div>
+</main>
+
+<dialog id="payDlg">
+  <h2>결제 완료로 처리할까요?</h2>
+  <p class="dlg-who" id="dlgWho"></p>
+  <p class="dlg-org" id="dlgOrg"></p>
+  <p class="dlg-amt">결제 금액 <b id="dlgAmt"></b><br><span id="dlgItems"></span></p>
+  <p style="margin:0 0 16px;font-size:14px;color:var(--mute)">고객의 결제 완료 화면(금액·케이크)을 확인하셨나요?</p>
+  <div class="dlg-btns">
+    <button type="button" class="no" id="dlgNo">취소</button>
+    <button type="button" class="yes" id="dlgYes">결제 완료 처리</button>
+  </div>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import * as CFG from "./config.js";
+
+/* 아워홈 현장 결제 확인 — 고객이 결제 완료 화면을 보여 주면 근무자가 [결제 완료 처리]
+   로그인 가능: 본사(master) · 아워홈 현장(field) · 매장(store, 자기 매장 픽업 건만)
+   기록: reservations/{id}.prepaid = true, prepaidAt, updatedAt, updatedBy (관리자 화면 '사전결제 완료'와 같은 값) */
+const $ = (id) => document.getElementById(id);
+const OH = CFG.OURHOME;
+const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;
+const placeOf = (s) => (OH.places.find((p) => p.store === s) || {});
+const placeName = (s) => `${storeLabel(s)}${placeOf(s).spot ? ` ${placeOf(s).spot}` : ""}`;
+const price = (name) => (typeof CFG.priceAtRate === "function" ? CFG.priceAtRate(name, OH.rate) : CFG.salePriceOf(name));
+const won = (n) => `${Number(n || 0).toLocaleString("ko-KR")}원`;
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+const prettyDate = (ymd) => { const [y, m, d] = (ymd || "").split("-").map(Number); if (!y) return ymd || ""; return `${m}/${d}(${WEEK[new Date(y, m - 1, d).getDay()]})`; };
+const stamp = (ts) => { const d = ts && ts.toDate ? ts.toDate() : null; return d ? `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : ""; };
+const itemsOf = (r) => (Array.isArray(r.items) && r.items.length ? r.items : [{ name: r.cake, qty: r.qty }]);
+const amountOf = (r) => itemsOf(r).reduce((s, i) => s + (price(i.name) || 0) * (Number(i.qty) || 0), 0);
+const orgOf = (r) => [r.division, r.team].filter(Boolean).join(" · ") || "(소속 미입력)";
+const OFF = ["cancelled", "no_show"];
+
+const app = initializeApp(CFG.firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let me = null, rows = [], unsub = null;
+const state = { q: "", f: "all", place: "" };
+
+function show(view) { ["loginView", "deniedView", "appView"].forEach((v) => { $(v).hidden = v !== view; }); $("logoutBtn").hidden = view === "loginView"; }
+
+/* ---------- 로그인 ---------- */
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("loginErr").textContent = ""; $("loginBtn").disabled = true;
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pw").value); }
+  catch (err) { $("loginErr").textContent = "이메일 또는 비밀번호를 확인해 주세요."; }
+  finally { $("loginBtn").disabled = false; }
+});
+$("logoutBtn").onclick = () => signOut(auth);
+$("deniedLogout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  if (unsub) { unsub(); unsub = null; }
+  rows = []; me = null;
+  if (!user) { $("who").textContent = ""; show("loginView"); return; }
+  try {
+    const snap = await getDoc(doc(db, "staff", user.uid));
+    const d = snap.exists() ? snap.data() : null;
+    if (!d || !(d.role === "master" || d.role === "field" || (d.role === "store" && d.store))) {
+      $("deniedText").textContent = `이 계정(${user.email})에는 아워홈 결제 확인 권한이 없어요. 본사 담당자에게 요청해 주세요.`;
+      show("deniedView"); return;
+    }
+    me = { uid: user.uid, email: user.email, ...d };
+  } catch (err) {
+    console.error(err);
+    $("deniedText").textContent = "권한 정보를 불러오지 못했어요. 보안 규칙이 게시되었는지 확인해 주세요.";
+    show("deniedView"); return;
+  }
+  $("who").textContent = me.role === "store" ? storeLabel(me.store) : me.email;
+  OH.places.forEach((p) => { if (![...$("place").options].some((o) => o.value === p.store)) $("place").add(new Option(placeName(p.store), p.store)); });
+  $("place").hidden = me.role === "store";
+  show("appView");
+  const cons = [where("campaign", "==", OH.campaign)];
+  if (me.role === "store") cons.push(where("store", "==", me.store));
+  unsub = onSnapshot(query(collection(db, "reservations"), ...cons), (snap) => {
+    rows = snap.docs.map((x) => ({ id: x.id, ...x.data() }));
+    render();
+  }, (err) => {
+    console.error(err);
+    $("list").innerHTML = `<p class="empty">예약을 불러오지 못했어요. 보안 규칙이 게시되었는지 확인해 주세요.</p>`;
+  });
+});
+
+/* ---------- 목록 ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function matches(r) {
+  if (state.place && r.store !== state.place) return false;
+  const q = state.q.trim().toLowerCase().replace(/\s+/g, "");
+  if (!q) return true;
+  const hay = [r.name, r.division, r.team, r.phoneLast4, r.code].map((v) => String(v || "").toLowerCase().replace(/\s+/g, "")).join("|");
+  return hay.includes(q);
+}
+function render() {
+  const live = rows.filter((r) => !OFF.includes(r.status));
+  const base = live.filter(matches);
+  const paid = base.filter((r) => r.prepaid), unpaid = base.filter((r) => !r.prepaid);
+  $("cAll").textContent = base.length; $("cPaid").textContent = paid.length; $("cUnpaid").textContent = unpaid.length;
+  const list = (state.f === "paid" ? paid : state.f === "unpaid" ? unpaid : base)
+    .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+  $("sum").textContent = `결제 완료 ${paid.length}건 · ${won(paid.reduce((s, r) => s + amountOf(r), 0))}  /  결제 전 ${unpaid.length}건` + (rows.length - live.length ? `  (취소 ${rows.length - live.length}건 제외)` : "");
+  if (!list.length) {
+    $("list").innerHTML = `<p class="empty">${state.q ? "검색한 이름·소속의 예약이 없어요." : "예약이 없어요."}</p>`;
+    return;
+  }
+  $("list").innerHTML = list.map((r) => {
+    const items = itemsOf(r).map((i) => `${esc(i.name)} ${esc(i.qty)}개`).join("<br>");
+    return `<article class="card${r.prepaid ? " paid" : ""}">
+      <div class="row1"><span class="name">${esc(r.name)}</span>
+        <span class="badge ${r.prepaid ? "paid" : "unpaid"}">${r.prepaid ? "결제 완료" : "결제 전"}</span></div>
+      <p class="org">${esc(orgOf(r))}</p>
+      <dl class="meta">
+        <dt>케이크</dt><dd>${items}</dd>
+        <dt>금액</dt><dd class="amt">${won(amountOf(r))}</dd>
+        <dt>픽업</dt><dd>${esc(placeName(r.store))}<br>${esc(prettyDate(r.pickupDate))} ${esc(r.pickupTime)}</dd>
+        <dt>휴대폰</dt><dd>뒷자리 ${esc(r.phoneLast4)}</dd>
+        ${r.memo ? `<dt>요청</dt><dd>${esc(r.memo)}</dd>` : ""}
+      </dl>
+      <div class="act">${r.prepaid
+        ? `<div class="done"><span>결제 완료 처리 ${esc(stamp(r.prepaidAt))}${r.updatedBy ? ` · ${esc(r.updatedBy)}` : ""}</span><button type="button" class="undo" data-undo="${esc(r.id)}">되돌리기</button></div>`
+        : `<button type="button" class="pay" data-pay="${esc(r.id)}">결제 완료 처리</button>`}</div>
+    </article>`;
+  }).join("");
+}
+
+$("q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
+$("place").addEventListener("change", (e) => { state.place = e.target.value; render(); });
+$("filters").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  state.f = b.dataset.f;
+  document.querySelectorAll("#filters .chip").forEach((c) => c.classList.toggle("on", c === b));
+  render();
+});
+
+/* ---------- 결제 완료 처리 ---------- */
+let target = null;
+$("list").addEventListener("click", async (e) => {
+  const pay = e.target.closest("[data-pay]"), undo = e.target.closest("[data-undo]");
+  if (pay) {
+    target = rows.find((r) => r.id === pay.dataset.pay); if (!target) return;
+    $("dlgWho").textContent = target.name;
+    $("dlgOrg").textContent = orgOf(target);
+    $("dlgAmt").textContent = won(amountOf(target));
+    $("dlgItems").textContent = itemsOf(target).map((i) => `${i.name} ${i.qty}개`).join(", ");
+    $("payDlg").showModal();
+  } else if (undo) {
+    const r = rows.find((x) => x.id === undo.dataset.undo); if (!r) return;
+    if (!confirm(`${r.name}(${orgOf(r)}) 결제 완료 표시를 되돌릴까요?`)) return;
+    await save(r.id, false, undo);
+  }
+});
+$("dlgNo").onclick = () => { $("payDlg").close(); target = null; };
+$("dlgYes").onclick = async () => {
+  if (!target) return;
+  $("dlgYes").disabled = true;
+  const ok = await save(target.id, true);
+  $("dlgYes").disabled = false;
+  if (ok) { $("payDlg").close(); target = null; }
+};
+async function save(id, paid, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    await updateDoc(doc(db, "reservations", id), {
+      prepaid: paid, prepaidAt: paid ? serverTimestamp() : null, updatedAt: serverTimestamp(), updatedBy: me.email
+    });
+    return true;
+  } catch (err) {
+    console.error(err);
+    alert("저장하지 못했어요. 인터넷 연결과 계정 권한을 확인해 주세요.");
+    return false;
+  } finally { if (btn) btn.disabled = false; }
+}
+</script>
+</body>
+</html>
