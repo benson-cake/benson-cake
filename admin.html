@@ -231,6 +231,13 @@
   table.st td.need { font-weight: 900; color: var(--alert); background: #FFF6F5; }
   table.st tr.sum td.need { background: #F9DEDA; }
   table.st td.ref { color: var(--mute); }
+  table.st td.need .wk { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--mute); white-space: nowrap; }
+  table.st th.done { background: var(--navy); }
+  table.st td.done { font-weight: 800; }
+  table.st th.grp { background: #EEF2F7; color: var(--ink); font-weight: 700; }
+  table.st.inb thead tr:nth-child(2) th { background: #F4F6FA; color: var(--ink); font-weight: 700; }
+  table.st.inb td.bk { color: var(--ink); background: #FBFCFE; }
+  table.st.inb tr.sum td.bk { background: #DCE6F2; font-weight: 800; }
   table.st.inb th { white-space: normal; min-width: 72px; max-width: 110px; line-height: 1.3; word-break: keep-all; }
   table.st.inb th:first-child, table.st.inb td:first-child { position: sticky; left: 0; z-index: 1; min-width: 140px; }
   table.st.inb td:first-child { background: var(--paper); }
@@ -898,11 +905,11 @@ function renderDash(base) {
   inSel.forEach((r) => {
     const need = NEED_ST.includes(r.status), picked = r.status === "picked_up";
     if (!need && !picked) return;                                     // 취소·노쇼 제외
-    if (!inMap.has(r.store)) inMap.set(r.store, { need: {}, needTot: 0, picked: 0 });
+    if (!inMap.has(r.store)) inMap.set(r.store, { need: {}, needTot: 0, walk: 0, picked: 0 });
     const a = inMap.get(r.store);
     itemsOf(r).forEach((i) => {
       const q = Number(i.qty) || 0;
-      if (need) { a.need[i.name] = (a.need[i.name] || 0) + q; a.needTot += q; } else a.picked += q;
+      if (need) { a.need[i.name] = (a.need[i.name] || 0) + q; a.needTot += q; if (isWalkin(r)) a.walk += q; } else a.picked += q;
     });
   });
   const inStores = [...inMap.keys()].sort((x, y) => storeLabel(x).localeCompare(storeLabel(y), "ko"));
@@ -911,26 +918,36 @@ function renderDash(base) {
   const inCakes = inAll.filter((n) => inCakeTot[n]);
   const inNeedTot = inStores.reduce((t, st) => t + inMap.get(st).needTot, 0);
   const inPickedTot = inStores.reduce((t, st) => t + inMap.get(st).picked, 0);
+  const inWalkTot = inStores.reduce((t, st) => t + inMap.get(st).walk, 0);
+  // 픽업일이 입고 집계 기간 밖(또는 비어 있음)이라 이 표에서 빠진, 아직 픽업 전인 예약 — 매장이 놓치지 않도록 안내
+  const outWin = rows.filter((r) => !isOH(r) && NEED_ST.includes(r.status) && !inDays.includes(r.pickupDate) && (!master || !state.store || r.store === state.store));
+  const outQty = outWin.reduce((t, r) => t + qtyOf(r), 0);
   const todayYmd = kstYmdOf(new Date());
   const overdue = inSrc.filter((r) => NEED_ST.includes(r.status) && r.pickupDate < todayYmd).reduce((t, r) => t + qtyOf(r), 0);
   const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}(${["일", "월", "화", "수", "목", "금", "토"][new Date(d + "T00:00:00+09:00").getDay()]})`;
   const inLabel = state.inDay === "all" ? `픽업일 전체 (${md(inDays[0])} ~ ${md(inDays[inDays.length - 1])})` : `${md(state.inDay)} 픽업`;
-  const inHead = ["매장", ...inCakes, "입고 필요 합계", "픽업 완료(참고)"];
-  const inTable = inStores.length ? `<table class="st inb"><thead><tr><th>매장</th>${inCakes.map((n) => `<th>${esc(n)}</th>`).join("")}<th class="need">입고 필요 합계</th><th>픽업 완료(참고)</th></tr></thead>
-    <tbody>${inStores.length > 1 ? `<tr class="sum"><td>합계</td>${inCakes.map((n) => `<td>${num(inCakeTot[n])}</td>`).join("")}<td class="need">${num(inNeedTot)}</td><td>${num(inPickedTot)}</td></tr>` : ""}
-    ${inStores.map((st) => { const a = inMap.get(st); return `<tr><td>${esc(storeLabel(st))}</td>${inCakes.map((n) => td(a.need[n] || 0)).join("")}<td class="need">${num(a.needTot)}</td><td class="ref">${num(a.picked)}</td></tr>`; }).join("")}</tbody></table>` : "";
-  dashTables.inbound = [[inLabel], inHead, ["합계", ...inCakes.map((n) => inCakeTot[n]), inNeedTot, inPickedTot],
-    ...inStores.map((st) => { const a = inMap.get(st); return [storeLabel(st), ...inCakes.map((n) => a.need[n] || 0), a.needTot, a.picked]; })];
+  const inHead = ["매장", "입고 필요", "그중 현장 예약", "픽업 완료", "합계(입고 필요 + 픽업 완료)", ...inCakes.map((n) => `입고 필요 · ${n}`)];
+  const needCell = (n, w) => `<td class="need">${num(n)}${w ? `<span class="wk">현장 ${num(w)} 포함</span>` : ""}</td>`;
+  const inRow = (label, a, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}><td>${esc(label)}</td>${needCell(a.needTot, a.walk)}<td class="done">${num(a.picked)}</td><td>${num(a.needTot + a.picked)}</td>${inCakes.map((n) => `<td class="bk${(a.need[n] || 0) ? "" : " z"}">${num(a.need[n] || 0)}</td>`).join("")}</tr>`;
+  const inSum = { needTot: inNeedTot, walk: inWalkTot, picked: inPickedTot, need: inCakeTot };
+  const inTable = inStores.length ? `<table class="st inb"><thead>
+      <tr><th rowspan="2">매장</th><th rowspan="2" class="need">입고 필요<br>(아직 픽업 전)</th><th rowspan="2" class="done">픽업 완료<br>(이미 가져감)</th><th rowspan="2">합계<br>(입고+픽업)</th>${inCakes.length ? `<th class="grp" colspan="${inCakes.length}">입고 필요 — 케이크별</th>` : ""}</tr>
+      <tr>${inCakes.map((n) => `<th>${esc(n)}</th>`).join("")}</tr></thead>
+    <tbody>${inStores.length > 1 ? inRow("합계", inSum, "sum") : ""}${inStores.map((st) => inRow(storeLabel(st), inMap.get(st))).join("")}</tbody></table>` : "";
+  dashTables.inbound = [[inLabel], inHead, ["합계", inNeedTot, inWalkTot, inPickedTot, inNeedTot + inPickedTot, ...inCakes.map((n) => inCakeTot[n])],
+    ...inStores.map((st) => { const a = inMap.get(st); return [storeLabel(st), a.needTot, a.walk, a.picked, a.needTot + a.picked, ...inCakes.map((n) => a.need[n] || 0)]; })];
   const inChips = [`<button type="button" class="ichip${state.inDay === "all" ? " on" : ""}" data-inday="all">전체<b>${num(inDays.reduce((t, d) => t + needByDay[d], 0))}</b></button>`,
     ...inDays.map((d) => `<button type="button" class="ichip${state.inDay === d ? " on" : ""}${d < todayYmd ? " past" : ""}" data-inday="${d}">${md(d)}<b>${num(needByDay[d])}</b></button>`)].join("");
   const inboundPanel = `<div class="panel inbound">
-      <div class="panel-h"><h2>매장별 입고 필요 수량</h2><span class="sub">아직 픽업하지 않은 케이크 · 아워홈 사전예약 제외 · ${esc(inLabel)}</span>
+      <div class="panel-h"><h2>매장별 입고 필요 수량</h2><span class="sub">입고 필요 / 픽업 완료 · 온라인·현장 예약 · 아워홈 제외 · ${esc(inLabel)}</span>
         <span class="tools"><span class="unit">[단위: 개]</span><button class="mini" type="button" data-copy="inbound">표 복사</button></span></div>
       <div class="in-days" role="group" aria-label="픽업일 선택">${inChips}</div>
+      ${outQty ? `<p class="dash-warn">픽업일이 ${md(inDays[0])} ~ ${md(inDays[inDays.length - 1])} 밖이거나 비어 있는 픽업 전 예약 ${num(outWin.length)}건(케이크 ${num(outQty)}개)은 이 표에 들어가지 않았어요. 예약 목록에서 픽업일을 확인해 주세요.</p>` : ""}
       ${overdue ? `<p class="dash-warn">픽업일이 지났는데 픽업 처리가 안 된 케이크 ${num(overdue)}개가 입고 필요 수량에 포함돼 있어요. 해당 예약을 ‘픽업 완료’ 또는 ‘노쇼’로 처리해 주세요.</p>` : ""}
       <div class="tbl-wrap">${inTable || '<p class="notice">선택한 픽업일에 입고가 필요한 예약이 없어요.</p>'}</div>
-      <p class="notice">입고 필요 = 픽업 전 예약(확인 필요 + 시간 조정 중 + 확정)의 케이크 수량 · 취소·노쇼 제외 · 픽업 완료는 참고용 ·
-        온라인(30%·20%)·현장 예약 포함, <b>아워홈 사전예약은 따로 배송해 제외</b> — 위의 ‘구분’·검색·날짜 선택과 관계없이 집계돼요${master ? "(매장 선택만 반영)" : ""}. 날짜 버튼의 숫자 = 그날 입고 필요 수량.</p>
+      <p class="notice"><b>입고 필요</b> = 아직 픽업하지 않은 케이크(확인 필요 + 시간 조정 중 + 확정) · <b>픽업 완료</b> = 이미 가져간 케이크 · 취소·노쇼 제외 ·
+        온라인(30%·20%)과 <b>현장 예약 포함</b>(숫자 아래 ‘현장 n 포함’), <b>아워홈 사전예약은 따로 배송해 제외</b> — 위의 ‘구분’·검색·날짜 선택과 관계없이 집계돼요${master ? "(매장 선택만 반영)" : ""}. 날짜 버튼의 숫자 = 그날 입고 필요 수량.<br>
+        아래 ‘매장별 예약 현황’의 확정 수량은 위 ‘구분’(기본: 온라인)만 세고 픽업 완료까지 더한 숫자라 이 표와 다를 수 있어요. <b>입고는 이 표의 ‘입고 필요’ 기준</b>으로 봐 주세요.</p>
     </div>`;
 
   // 아워홈 픽업 일정 — 픽업일 × 장소 × 픽업 시간(OURHOME.pickupTimes, 목록 밖 시간은 '그 외'), 취소·노쇼 제외
