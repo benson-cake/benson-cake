@@ -18,7 +18,7 @@
   [hidden] { display: none !important; }
   body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--bg); font-size: 15px; word-break: keep-all; -webkit-font-smoothing: antialiased; }
   :focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
-  button, input, select { font: inherit; }
+  button, input, select, textarea { font: inherit; }
 
   .top { position: sticky; top: 0; z-index: 5; background: var(--navy); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
   .top h1 { margin: 0; font-size: 17px; font-weight: 800; flex: 1; }
@@ -72,6 +72,39 @@
   .dlg-btns button { flex: 1; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; }
   .dlg-btns .no { background: #fff; border: 1px solid var(--line); color: var(--ink); }
   .dlg-btns .yes { background: var(--ok); border: 0; color: #fff; }
+  .dlg-btns .yes:disabled { opacity: .6; cursor: default; }
+
+  /* 수정·삭제 (본사·아워홈 현장 계정) */
+  .sub-act { display: flex; gap: 8px; margin-top: 8px; }
+  .sub-act button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .sub-act .del { color: var(--red); border-color: #F0C7CB; }
+  .edited { margin: 8px 0 0; font-size: 12px; color: var(--mute); }
+  dialog.wide { width: min(94vw, 480px); max-height: 92vh; overflow: auto; padding-bottom: 0; }
+  dialog.wide .dlg-btns { position: sticky; bottom: 0; background: #fff; padding: 12px 0 18px; box-shadow: 0 -10px 12px -10px rgba(20, 30, 40, .18); }
+  .ef { display: block; margin: 0 0 12px; font-size: 13px; font-weight: 700; color: var(--mute); }
+  .ef input, .ef select, .ef textarea { display: block; width: 100%; margin-top: 5px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; color: var(--ink); background: #fff; }
+  .ef textarea { resize: vertical; min-height: 64px; }
+  .ef.invalid input, .ef.invalid select { border-color: var(--red); }
+  .ef-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .ecakes { margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .ecake { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 14px; }
+  .ecake:first-child { border-top: 0; }
+  .ecake .nm { flex: 1; }
+  .ecake .nm small { display: block; color: var(--mute); font-weight: 500; font-size: 12px; }
+  .ecake .old { color: var(--red); font-weight: 700; font-size: 11px; margin-left: 4px; }
+  .step { display: flex; align-items: center; gap: 6px; }
+  .step button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 18px; font-weight: 800; color: var(--navy); cursor: pointer; }
+  .step button:disabled { opacity: .35; cursor: default; }
+  .step b { min-width: 22px; text-align: center; font-size: 16px; }
+  .eamt { margin: -4px 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: 14px; }
+  .eamt b { font-size: 17px; }
+  .eamt .warn { display: block; margin-top: 6px; color: var(--red); font-weight: 700; font-size: 13px; }
+  .dlg-btns .yes.save { background: var(--navy); }
+  .dlg-btns .yes.del { background: var(--red); }
+  .dlg-info { margin: 0 0 12px; padding: 12px; border-radius: 10px; background: var(--bg); font-size: 14px; line-height: 1.6; }
+  .dlg-warn { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--red-bg); color: var(--red); font-size: 13px; font-weight: 700; line-height: 1.5; }
+  .dlg-note { margin: 0 0 16px; font-size: 13px; color: var(--mute); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 20; }
 </style>
 </head>
 <body>
@@ -124,15 +157,57 @@
   </div>
 </dialog>
 
+<dialog id="editDlg" class="wide" aria-labelledby="editTitle">
+  <h2 id="editTitle">예약 정보 수정</h2>
+  <form id="editForm" novalidate>
+    <div class="ef-row2">
+      <label class="ef" id="efName">이름<input type="text" id="eName" maxlength="20" autocomplete="off"></label>
+      <label class="ef" id="efPhone">휴대폰<input type="tel" id="ePhone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="off"></label>
+    </div>
+    <div class="ef-row2">
+      <label class="ef" id="efDiv">소속 사업부<input type="text" id="eDiv" maxlength="30" autocomplete="off"></label>
+      <label class="ef" id="efTeam">소속 팀<input type="text" id="eTeam" maxlength="30" autocomplete="off"></label>
+    </div>
+    <label class="ef">픽업 장소<select id="ePlace"></select></label>
+    <div class="ef-row2">
+      <label class="ef">픽업 날짜<select id="eDate"></select></label>
+      <label class="ef">픽업 시간<select id="eTime"></select></label>
+    </div>
+    <div class="ef" id="efCake">케이크 (수량)<div class="ecakes" id="eCakes"></div></div>
+    <p class="eamt" id="eAmt"></p>
+    <label class="ef">요청사항<textarea id="eMemo" maxlength="200" rows="2"></textarea></label>
+    <p class="err" id="eErr" role="alert"></p>
+    <div class="dlg-btns">
+      <button type="button" class="no" id="eCancel">닫기</button>
+      <button type="submit" class="yes save" id="eSave">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="delDlg" aria-labelledby="delTitle">
+  <h2 id="delTitle">이 예약을 삭제할까요?</h2>
+  <p class="dlg-who" id="dWho"></p>
+  <p class="dlg-org" id="dOrg"></p>
+  <p class="dlg-info" id="dInfo"></p>
+  <p class="dlg-warn" id="dWarn" hidden>결제 완료된 예약이에요. 예약을 삭제해도 결제는 취소되지 않아요. 환불은 결제 페이지에서 따로 처리해 주세요.</p>
+  <p class="dlg-note">삭제하면 되돌릴 수 없고, 관리자 화면과 엑셀에서도 사라져요.</p>
+  <div class="dlg-btns">
+    <button type="button" class="no" id="dNo">취소</button>
+    <button type="button" class="yes del" id="dYes">삭제</button>
+  </div>
+</dialog>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, collection, query, where, onSnapshot, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import * as CFG from "./config.js";
 
 /* 아워홈 현장 결제 확인 — 고객이 결제 완료 화면을 보여 주면 근무자가 [결제 완료 처리]
    로그인 가능: 본사(master) · 아워홈 현장(field) · 매장(store, 자기 매장 픽업 건만)
-   기록: reservations/{id}.prepaid = true, prepaidAt, updatedAt, updatedBy (관리자 화면 '사전결제 완료'와 같은 값) */
+   기록: reservations/{id}.prepaid = true, prepaidAt, updatedAt, updatedBy (관리자 화면 '사전결제 완료'와 같은 값)
+   12/16: 본사·아워홈 현장 계정은 [수정](이름·소속·휴대폰·픽업 장소·날짜·시간·케이크·요청사항)과 [삭제] 가능
+          — reservations와 고객용 publicStatus를 한 번에 바꾸거나 지움 (매장 계정은 결제 처리만) */
 const $ = (id) => document.getElementById(id);
 const OH = CFG.OURHOME;
 const storeLabel = (s) => (CFG.STORE_LABELS && CFG.STORE_LABELS[s]) || s;
@@ -147,6 +222,15 @@ const itemsOf = (r) => (Array.isArray(r.items) && r.items.length ? r.items : [{ 
 const amountOf = (r) => itemsOf(r).reduce((s, i) => s + (price(i.name) || 0) * (Number(i.qty) || 0), 0);
 const orgOf = (r) => [r.division, r.team].filter(Boolean).join(" · ") || "(소속 미입력)";
 const OFF = ["cancelled", "no_show"];
+/* 수정·삭제 권한: 본사(master)·아워홈 현장(field) — 보안 규칙(firestore.rules)도 같은 기준 */
+const canEdit = () => Boolean(me && (me.role === "master" || me.role === "field"));
+const maskName = (n) => n.length <= 1 ? n : n.length === 2 ? n[0] + "*" : n[0] + "*".repeat(n.length - 2) + n.slice(-1);
+const digits = (v) => String(v || "").replace(/\D/g, "");
+const fmtPhone = (v) => { const d = digits(v); return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : d; };
+function toast(msg) {
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
 
 const app = initializeApp(CFG.firebaseConfig);
 const auth = getAuth(app);
@@ -234,7 +318,9 @@ function render() {
       </dl>
       <div class="act">${r.prepaid
         ? `<div class="done"><span>결제 완료 처리 ${esc(stamp(r.prepaidAt))}${r.updatedBy ? ` · ${esc(r.updatedBy)}` : ""}</span><button type="button" class="undo" data-undo="${esc(r.id)}">되돌리기</button></div>`
-        : `<button type="button" class="pay" data-pay="${esc(r.id)}">결제 완료 처리</button>`}</div>
+        : `<button type="button" class="pay" data-pay="${esc(r.id)}">결제 완료 처리</button>`}
+        ${canEdit() ? `<div class="sub-act"><button type="button" data-edit="${esc(r.id)}">수정</button><button type="button" class="del" data-del="${esc(r.id)}">삭제</button></div>` : ""}</div>
+      ${r.editedAt ? `<p class="edited">정보 수정 ${esc(stamp(r.editedAt))}${r.editedBy ? ` · ${esc(r.editedBy)}` : ""}</p>` : ""}
     </article>`;
   }).join("");
 }
@@ -252,6 +338,9 @@ $("filters").addEventListener("click", (e) => {
 let target = null;
 $("list").addEventListener("click", async (e) => {
   const pay = e.target.closest("[data-pay]"), undo = e.target.closest("[data-undo]");
+  const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  if (ed) { openEdit(ed.dataset.edit); return; }
+  if (del) { openDelete(del.dataset.del); return; }
   if (pay) {
     target = rows.find((r) => r.id === pay.dataset.pay); if (!target) return;
     $("dlgWho").textContent = target.name;
@@ -286,6 +375,144 @@ async function save(id, paid, btn) {
     return false;
   } finally { if (btn) btn.disabled = false; }
 }
+
+/* ---------- 예약 정보 수정 (본사·아워홈 현장) ---------- */
+const MAX_EACH = 20;
+let editing = null, eCounts = new Map(), eNames = [];
+function dateRange() {
+  const out = [], f = OH.pickupDates && OH.pickupDates.first, l = OH.pickupDates && OH.pickupDates.last;
+  if (!f || !l) return out;
+  for (let d = f; d <= l && out.length < 31; ) {
+    out.push(d);
+    const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + 1); d = t.toISOString().slice(0, 10);
+  }
+  return out;
+}
+function fillSelect(sel, values, current, label = (v) => v) {
+  const vals = [...values];
+  if (current && !vals.includes(current)) vals.push(current);          // 목록 밖의 기존 값도 그대로 고를 수 있게
+  sel.innerHTML = "";
+  vals.forEach((v) => sel.add(new Option(label(v) + (values.includes(v) ? "" : " (기존)"), v)));
+  sel.value = current || vals[0] || "";
+}
+const eItems = () => eNames.filter((n) => (eCounts.get(n) || 0) > 0).map((n) => ({ name: n, qty: eCounts.get(n) }));
+function renderCakes() {
+  $("eCakes").innerHTML = eNames.map((n) => {
+    const q = eCounts.get(n) || 0, sale = !OH.cakes.includes(n);
+    return `<div class="ecake"><span class="nm">${esc(n)}${sale ? '<span class="old">(현재 판매 안 함)</span>' : ""}<small>${won(price(n))}</small></span>
+      <span class="step"><button type="button" data-dec="${esc(n)}" aria-label="${esc(n)} 빼기"${q ? "" : " disabled"}>−</button><b>${q}</b>
+      <button type="button" data-inc="${esc(n)}" aria-label="${esc(n)} 더하기"${q >= MAX_EACH ? " disabled" : ""}>+</button></span></div>`;
+  }).join("");
+  const before = amountOf(editing), after = eItems().reduce((s, i) => s + (price(i.name) || 0) * i.qty, 0);
+  $("eAmt").innerHTML = `금액 <b>${won(after)}</b>${after !== before ? ` <span style="color:var(--mute)">(수정 전 ${won(before)})</span>` : ""}`
+    + (editing.prepaid && after !== before ? `<span class="warn">결제 완료된 예약이에요. 금액이 ${won(before)}에서 ${won(after)}으로 바뀌니 차액은 결제 페이지에서 따로 처리해 주세요.</span>` : "");
+}
+$("eCakes").addEventListener("click", (e) => {
+  const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
+  if (!inc && !dec) return;
+  const n = (inc || dec).dataset[inc ? "inc" : "dec"], q = eCounts.get(n) || 0;
+  eCounts.set(n, Math.max(0, Math.min(MAX_EACH, q + (inc ? 1 : -1))));
+  $("efCake").classList.remove("invalid"); $("eErr").textContent = "";
+  renderCakes();
+});
+function openEdit(id) {
+  const r = rows.find((x) => x.id === id); if (!r || !canEdit()) return;
+  editing = r;
+  $("eName").value = r.name || ""; $("ePhone").value = fmtPhone(r.phone);
+  $("eDiv").value = r.division || ""; $("eTeam").value = r.team || "";
+  fillSelect($("ePlace"), OH.places.map((p) => p.store), r.store, placeName);
+  fillSelect($("eDate"), dateRange(), r.pickupDate, prettyDate);
+  fillSelect($("eTime"), OH.pickupTimes, r.pickupTime);
+  const items = itemsOf(r);
+  eNames = [...OH.cakes, ...items.map((i) => i.name).filter((n) => n && !OH.cakes.includes(n))];
+  eCounts = new Map(items.map((i) => [i.name, Number(i.qty) || 0]));
+  $("eMemo").value = r.memo || "";
+  $("eErr").textContent = "";
+  document.querySelectorAll("#editForm .ef").forEach((x) => x.classList.remove("invalid"));
+  renderCakes();
+  $("editDlg").showModal();
+}
+$("ePhone").addEventListener("input", (e) => { e.target.value = fmtPhone(e.target.value); });
+$("eCancel").onclick = () => { $("editDlg").close(); editing = null; };
+$("editForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!editing) return;
+  const v = {
+    name: $("eName").value.trim(), phone: digits($("ePhone").value),
+    division: $("eDiv").value.trim(), team: $("eTeam").value.trim(),
+    store: $("ePlace").value, date: $("eDate").value, time: $("eTime").value,
+    items: eItems(), memo: $("eMemo").value.trim().slice(0, 200)
+  };
+  const bad = [];
+  if (!v.name) bad.push(["efName", "이름을 적어 주세요."]);
+  if (!/^01[016789]\d{7,8}$/.test(v.phone)) bad.push(["efPhone", "휴대폰 번호를 정확히 적어 주세요."]);
+  if (!v.division) bad.push(["efDiv", "소속 사업부를 적어 주세요."]);
+  if (!v.team) bad.push(["efTeam", "소속 팀을 적어 주세요."]);
+  if (!v.items.length) bad.push(["efCake", "케이크를 1개 이상 골라 주세요."]);
+  else if (v.items.reduce((t, i) => t + i.qty, 0) > 50) bad.push(["efCake", "케이크는 한 예약에 50개까지 담을 수 있어요."]);
+  document.querySelectorAll("#editForm .ef").forEach((x) => x.classList.remove("invalid"));
+  bad.forEach(([id]) => $(id).classList.add("invalid"));
+  if (bad.length) { $("eErr").textContent = bad[0][1]; return; }
+
+  const qty = v.items.reduce((s, i) => s + i.qty, 0);
+  const cake = v.items.map((i) => `${i.name} ${i.qty}개`).join(", ");
+  const sig = (list) => JSON.stringify(list.map((i) => [i.name, Number(i.qty) || 0]).filter((x) => x[1] > 0).sort());
+  const r0 = editing, sameItems = sig(itemsOf(r0)) === sig(v.items);
+  if (sameItems && v.name === (r0.name || "") && v.phone === (r0.phone || "") && v.division === (r0.division || "") && v.team === (r0.team || "")
+      && v.store === r0.store && v.date === r0.pickupDate && v.time === r0.pickupTime && v.memo === (r0.memo || "")) {
+    $("editDlg").close(); editing = null; toast("바뀐 내용이 없어요"); return;     // 바뀐 게 없으면 저장하지 않음
+  }
+  const now = serverTimestamp();
+  $("eSave").disabled = true; $("eErr").textContent = "";
+  try {
+    const b = writeBatch(db);
+    b.update(doc(db, "reservations", editing.id), {
+      name: v.name, phone: v.phone, phoneLast4: v.phone.slice(-4), division: v.division, team: v.team,
+      store: v.store, pickupDate: v.date, pickupTime: v.time, items: v.items, cake, qty, memo: v.memo,
+      updatedAt: now, updatedBy: me.email, editedAt: now, editedBy: me.email
+    });
+    // 고객용 상태 문서가 있을 때만 같이 수정 (외부 시스템이 직접 넣은 예약은 없을 수 있음)
+    const ps = await getDoc(doc(db, "publicStatus", editing.id)).catch(() => null);
+    if (ps && ps.exists()) b.update(doc(db, "publicStatus", editing.id), {
+      nameMasked: maskName(v.name), store: v.store, pickupDate: v.date, pickupTime: v.time, items: v.items, cake, qty, updatedAt: now
+    });
+    await b.commit();
+    $("editDlg").close(); editing = null;
+    toast("예약 정보를 수정했어요");
+  } catch (err) {
+    console.error(err);
+    $("eErr").textContent = "저장하지 못했어요. 인터넷 연결과 계정 권한(보안 규칙 게시 여부)을 확인해 주세요.";
+  } finally { $("eSave").disabled = false; }
+});
+
+/* ---------- 예약 삭제 (본사·아워홈 현장) ---------- */
+let deleting = null;
+function openDelete(id) {
+  const r = rows.find((x) => x.id === id); if (!r || !canEdit()) return;
+  deleting = r;
+  $("dWho").textContent = r.name;
+  $("dOrg").textContent = orgOf(r);
+  $("dInfo").innerHTML = `${itemsOf(r).map((i) => `${esc(i.name)} ${esc(i.qty)}개`).join("<br>")}<br>${esc(won(amountOf(r)))} · ${esc(placeName(r.store))} ${esc(prettyDate(r.pickupDate))} ${esc(r.pickupTime)}`;
+  $("dWarn").hidden = !r.prepaid;
+  $("delDlg").showModal();
+}
+$("dNo").onclick = () => { $("delDlg").close(); deleting = null; };
+$("dYes").onclick = async () => {
+  if (!deleting) return;
+  $("dYes").disabled = true;
+  try {
+    const b = writeBatch(db);
+    b.delete(doc(db, "reservations", deleting.id));
+    b.delete(doc(db, "publicStatus", deleting.id));
+    await b.commit();
+    $("delDlg").close();
+    toast(`${deleting.name} 님 예약을 삭제했어요`);
+    deleting = null;
+  } catch (err) {
+    console.error(err);
+    alert("삭제하지 못했어요. 인터넷 연결과 계정 권한(보안 규칙 게시 여부)을 확인해 주세요.");
+  } finally { $("dYes").disabled = false; }
+};
 </script>
 </body>
 </html>
