@@ -55,6 +55,7 @@
   .meta dt { color: var(--mute); }
   .meta dd { margin: 0; }
   .amt { font-weight: 800; }
+  .meta a.tel { color: var(--navy); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
   .act { margin-top: 14px; }
   .pay { width: 100%; padding: 15px; border: 0; border-radius: 12px; background: var(--ok); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
   .done { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--ok); font-weight: 700; }
@@ -133,7 +134,7 @@
 
 <main class="wrap" id="appView" hidden>
   <div class="search">
-    <input type="search" id="q" placeholder="이름 · 소속(사업부/팀) · 휴대폰 뒷자리" autocomplete="off" aria-label="예약 검색">
+    <input type="search" id="q" placeholder="이름 · 소속(사업부/팀) · 휴대폰 번호" autocomplete="off" aria-label="예약 검색">
     <div class="filters" id="filters">
       <button type="button" class="chip" data-f="unpaid">결제 전<b id="cUnpaid">0</b></button>
       <button type="button" class="chip" data-f="paid">결제 완료<b id="cPaid">0</b></button>
@@ -206,6 +207,7 @@ import * as CFG from "./config.js";
 /* 아워홈 현장 결제 확인 — 고객이 결제 완료 화면을 보여 주면 근무자가 [결제 완료 처리]
    로그인 가능: 본사(master) · 아워홈 현장(field) · 매장(store, 자기 매장 픽업 건만)
    기록: reservations/{id}.prepaid = true, prepaidAt, updatedAt, updatedBy (관리자 화면 '사전결제 완료'와 같은 값)
+   12/17: 카드에 예약자 휴대폰 번호 전체 표시(누르면 전화), 휴대폰 번호 전체로도 검색
    12/16: 본사·아워홈 현장 계정은 [수정](이름·소속·휴대폰·픽업 장소·날짜·시간·케이크·요청사항)과 [삭제] 가능
           — reservations와 고객용 publicStatus를 한 번에 바꾸거나 지움 (매장 계정은 결제 처리만) */
 const $ = (id) => document.getElementById(id);
@@ -288,7 +290,7 @@ function matches(r) {
   if (state.place && r.store !== state.place) return false;
   const q = state.q.trim().toLowerCase().replace(/\s+/g, "");
   if (!q) return true;
-  const hay = [r.name, r.division, r.team, r.phoneLast4, r.code].map((v) => String(v || "").toLowerCase().replace(/\s+/g, "")).join("|");
+  const hay = [r.name, r.division, r.team, r.phone, fmtPhone(r.phone), r.phoneLast4, r.code].map((v) => String(v || "").toLowerCase().replace(/\s+/g, "")).join("|");
   return hay.includes(q);
 }
 function render() {
@@ -313,7 +315,7 @@ function render() {
         <dt>케이크</dt><dd>${items}</dd>
         <dt>금액</dt><dd class="amt">${won(amountOf(r))}</dd>
         <dt>픽업</dt><dd>${esc(placeName(r.store))}<br>${esc(prettyDate(r.pickupDate))} ${esc(r.pickupTime)}</dd>
-        <dt>휴대폰</dt><dd>뒷자리 ${esc(r.phoneLast4)}</dd>
+        <dt>휴대폰</dt><dd>${digits(r.phone).length >= 10 ? `<a class="tel" href="tel:${esc(digits(r.phone))}">${esc(fmtPhone(r.phone))}</a>` : `뒷자리 ${esc(r.phoneLast4)}`}</dd>
         ${r.memo ? `<dt>요청</dt><dd>${esc(r.memo)}</dd>` : ""}
       </dl>
       <div class="act">${r.prepaid
