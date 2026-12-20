@@ -631,6 +631,12 @@ function lockForPeriod() {
   const btn = $("submitBtn");
   btn.disabled = true; btn.classList.add("closed");
   btn.textContent = "아워홈 임직원 사전예약이 마감되었어요";
+  // 화면 아래 안내도 마감 문구로 (픽업 장소·시간 안내는 아래에 그대로 있음)
+  const cue = $("scrollCue");
+  if (cue) {
+    cue.querySelector(".tx").innerHTML = "<small>아워홈 임직원 사전예약은 마감되었어요</small><b>픽업 장소·시간은 아래에서 확인하세요</b>";
+    cue.setAttribute("aria-label", "한 화면 아래로 내리기. 아워홈 임직원 사전예약은 마감되었어요. 픽업 장소와 시간은 아래에서 확인하세요");
+  }
 }
 lockForPeriod();
 
