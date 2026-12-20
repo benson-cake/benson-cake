@@ -382,7 +382,7 @@
           <li><b id="pickupRangeNote">픽업은 12월 22일(화) ~ 24일(목), 마곡식품연구센터 1층 아워플레저 앞 또는 벤슨 역삼역점에서 해요.</b></li>
           <li id="payFlowLi" hidden><b>예약 신청이 끝나면 선택하신 픽업 장소의 결제 페이지로 바로 이동해요.</b> 결제를 마친 뒤 결제 완료 화면을 현장 근무자에게 보여 주세요.</li>
           <li><b>픽업할 때 소속과 이름을 말씀해 주세요.</b> 소속·이름으로 케이크를 전달해 드려요.</li>
-          <li id="contactLi"><b>취소·변경은 픽업 장소로 연락 부탁드립니다.</b></li>
+          <li id="contactLi"><b>케이크 예약 관련 문의</b>는 안효철 책임에게 <b>팀즈(Teams)</b>로 문의해 주세요.</li>
         </ul>
       </div>
 
@@ -634,8 +634,8 @@ function lockForPeriod() {
   // 화면 아래 안내도 마감 문구로 (픽업 장소·시간 안내는 아래에 그대로 있음)
   const cue = $("scrollCue");
   if (cue) {
-    cue.querySelector(".tx").innerHTML = "<small>아워홈 임직원 사전예약은 마감되었어요</small><b>픽업 장소·시간은 아래에서 확인하세요</b>";
-    cue.setAttribute("aria-label", "한 화면 아래로 내리기. 아워홈 임직원 사전예약은 마감되었어요. 픽업 장소와 시간은 아래에서 확인하세요");
+    cue.querySelector(".tx").innerHTML = "<small>아워홈 임직원 사전예약은 마감되었어요</small><b>예약 문의는 안효철 책임에게 팀즈로</b>";
+    cue.setAttribute("aria-label", "한 화면 아래로 내리기. 아워홈 임직원 사전예약은 마감되었어요. 케이크 예약 관련 문의는 안효철 책임에게 팀즈로 문의해 주세요");
   }
 }
 lockForPeriod();
@@ -643,23 +643,22 @@ lockForPeriod();
 /* ---------- 선택지 채우기 ---------- */
 const storeSel = $("store");
 STORES.forEach((s) => storeSel.add(new Option(placeName(s), s)));   // config 순서 그대로 (마곡 먼저)
-const placeTel = (s) => placeOf(s).tel || STORE_PHONES[s] || "";       // 아워홈 예약 문의 연락처 (없으면 매장 번호)
+const placeTel = (s) => placeOf(s).tel || STORE_PHONES[s] || "";       // 아워홈 예약 문의 연락처 (없으면 매장 번호) — 12/21부터 화면에는 안 씀
+const INQUIRY_HTML = `<b>케이크 예약 관련 문의</b>는 안효철 책임에게 <b>팀즈(Teams)</b>로 문의해 주세요.`;
 const telHtml = (tel) => `<a href="tel:${tel.replace(/[^0-9]/g, "")}" style="color:var(--navy);font-weight:700;white-space:nowrap">${tel}</a>`;
 storeSel.addEventListener("change", () => {
   const tel = placeTel(storeSel.value);
   const spot = placeOf(storeSel.value).spot;
   $("placeSpot").hidden = !spot;
   $("placeSpot").textContent = spot ? `픽업 위치: ${placeName(storeSel.value)}` : "";
-  $("storeTel").hidden = !tel;
-  if (tel) $("storeTel").innerHTML = `${storeLabel(storeSel.value)} 연락처 ${telHtml(tel)}${placeOf(storeSel.value).contact ? ` (${placeOf(storeSel.value).contact})` : ""} · 취소·변경 시 연락해 주세요`;
+  // 12/21: 문의는 전화 대신 안효철 책임 팀즈로 일원화
+  $("storeTel").hidden = !storeSel.value;
+  $("storeTel").innerHTML = INQUIRY_HTML;
 });
 // 유의사항 맨 위 '픽업 위치' 상자 (config.js OURHOME.places 기준)
 if (STORES.length) $("placeBox").querySelector("ol").innerHTML = STORES.map((s) => `<li>${placeName(s)}</li>`).join("");
-// 유의사항: 장소별 문의 연락처
-{
-  const parts = STORES.filter((s) => placeTel(s)).map((s) => `${storeLabel(s)} ${telHtml(placeTel(s))}${placeOf(s).contact ? ` (${placeOf(s).contact})` : ""}`);
-  if (parts.length) $("contactLi").innerHTML = `<b>취소·변경 문의</b> ${parts.join(" / ")}`;
-}
+// 유의사항: 문의 안내 (12/21부터 전화번호 대신 안효철 책임 팀즈로 일원화)
+$("contactLi").innerHTML = INQUIRY_HTML;
 
 const cakeName = (c) => (typeof c === "string" ? c : c.name);
 const cakePrice = (c) => (typeof c === "string" ? null : c.price);
