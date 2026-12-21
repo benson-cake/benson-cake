@@ -178,6 +178,21 @@
   .tier-opt { display: flex; align-items: center; gap: 6px; padding: 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
   .tier-opt:has(input:checked) { border-color: var(--navy); background: #F3F6FA; color: var(--navy); }
   .add-store-fixed { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--navy); }
+  /* 픽업 안내 문자 명단 (본사) */
+  dialog.sms { width: min(640px, calc(100vw - 24px)); max-height: 92vh; overflow: auto; }
+  .sms-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .sms-filters label.f { margin-bottom: 10px; }
+  .sms-filters label.f select { min-height: 40px; padding: 6px 10px; font-size: 14px; }
+  dialog.sms textarea#smsTpl { min-height: 300px; font-size: 13.5px; }
+  .sms-vars { margin: 6px 0 0; font-size: 12px; color: var(--mute); line-height: 1.7; }
+  .sms-vars code { padding: 1px 5px; border-radius: 5px; background: #EEF2F7; color: var(--navy); font-size: 12px; font-weight: 700; }
+  .sms-sum { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #F3F6FA; font-size: 14px; line-height: 1.6; }
+  .sms-sum b { color: var(--navy); }
+  .sms-warn { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: #FFF4F2; color: var(--alert); font-size: 13px; line-height: 1.5; }
+  .sms-prev { margin-top: 10px; display: grid; gap: 8px; }
+  .sms-prev pre { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; white-space: pre-wrap; word-break: break-all; font-family: inherit; font-size: 13px; line-height: 1.55; }
+  .sms-prev .to { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: var(--mute); }
+  .sms-steps { margin: 12px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.7; color: var(--ink); }
   .cf-sum { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 14px; line-height: 1.6; }
   .cf-sum ul { margin: 2px 0 0; padding-left: 18px; font-weight: 700; }
   .cf-note { margin: 0 0 12px; font-size: 13px; line-height: 1.55; color: var(--mute); }
@@ -298,6 +313,7 @@
         <button class="tbtn add" id="addBtn" type="button" hidden>+ 현장 예약 등록</button>
         <button class="tbtn" id="alertBtn">새 예약 알림 켜기</button>
         <button class="tbtn" id="csvBtn" hidden>엑셀 받기</button>
+        <button class="tbtn" id="smsBtn" type="button" hidden>픽업 안내 문자</button>
         <button class="tbtn" id="acctBtn" hidden>계정 관리</button>
         <button class="tbtn" id="pwBtn" type="button">비밀번호 변경</button>
         <button class="tbtn" id="logoutBtn">로그아웃</button>
@@ -436,6 +452,45 @@
 </dialog>
 
 <!-- 비밀번호 변경 (내 계정 / 본사: 다른 계정) -->
+<!-- 픽업 안내 문자 명단 (본사) -->
+<dialog id="smsDlg" class="sms" aria-labelledby="smsTitle">
+  <h2 id="smsTitle">픽업 안내 문자 명단 만들기</h2>
+  <p class="to">고객마다 매장·일시·케이크·금액·예약 확인 링크가 다른 문자를 만들어, 대량 문자 사이트에 올릴 엑셀로 내려받아요. 여기서 문자가 바로 보내지지는 않아요.</p>
+  <div class="sms-filters">
+    <label class="f">대상 구분<select id="smsScope">
+      <option value="xmas">온라인 + 현장 예약 (아워홈 제외)</option>
+      <option value="online">온라인 예약만</option>
+      <option value="walkin">현장 예약만</option>
+    </select></label>
+    <label class="f">예약 상태<select id="smsStatus">
+      <option value="confirmed">확정만</option>
+      <option value="open">확정 + 확인 필요 + 시간 조정 중</option>
+    </select></label>
+    <label class="f">픽업일<select id="smsDay"></select></label>
+    <label class="f">매장<select id="smsStore"></select></label>
+  </div>
+  <label class="f" style="margin-bottom:0">문자 문구 (대량 문자 사이트에 이 문구를 그대로 붙여넣어요)
+    <textarea id="smsTpl" spellcheck="false"></textarea>
+  </label>
+  <p class="sms-vars">바뀌는 칸: <code>#{이름}</code> <code>#{매장}</code> <code>#{픽업일시}</code> <code>#{케이크}</code> <code>#{금액}</code> <code>#{매장전화}</code> <code>#{예약확인링크}</code>
+    — 엑셀 첫 줄 제목과 같아서, 문자 사이트가 고객마다 자동으로 바꿔 넣어요. <button type="button" class="linkbtn" id="smsReset">기본 문구로 되돌리기</button></p>
+  <div class="sms-sum" id="smsSum"></div>
+  <div id="smsWarn"></div>
+  <div class="sms-prev" id="smsPrev"></div>
+  <div class="dlg-actions">
+    <button class="dlg-btn main" id="smsXlsx" type="button">엑셀 내려받기</button>
+    <button class="dlg-btn" id="smsCopyTpl" type="button">문구 복사</button>
+    <button class="dlg-btn wide" id="smsCopyTable" type="button">명단 표 복사 (엑셀에 붙여넣기용)</button>
+    <button class="dlg-btn plain wide" type="button" data-close>닫기</button>
+  </div>
+  <ol class="sms-steps">
+    <li>대량 문자 사이트에 <b>내 휴대폰 번호를 발신번호로 등록</b>(본인인증)해 두세요.</li>
+    <li>사이트의 <b>엑셀 업로드</b>로 내려받은 파일을 올리고, 수신번호 칸은 <b>수신번호</b> 열로 지정해요.</li>
+    <li><b>문구 복사</b>로 위 문구를 붙여넣으면 <code>#{…}</code> 칸이 엑셀 열과 자동으로 연결돼요.</li>
+    <li>먼저 <b>내 번호로 테스트 발송</b>해 링크·금액이 맞는지 확인한 뒤 전체 발송(또는 예약 발송)해 주세요.</li>
+  </ol>
+</dialog>
+
 <dialog id="pwDlg">
   <h2 id="pwTitle">비밀번호 변경</h2>
   <p class="to" id="pwTo"></p>
@@ -670,6 +725,7 @@ function setupApp() {
   $("who").textContent = master ? `본사 마스터 · ${me.email}` : `${me.store} · ${me.email}`;
   $("storeFilter").hidden = !master;
   $("csvBtn").hidden = !master;
+  $("smsBtn").hidden = !master;
   $("acctBtn").hidden = !master;
   $("addBtn").hidden = false;              // 현장 예약 등록: 본사·매장 모두
   if (master && $("storeFilter").options.length === 1) {
@@ -924,7 +980,9 @@ function renderDash(base) {
   const inPickedTot = inStores.reduce((t, st) => t + inMap.get(st).picked, 0);
   const inWalkTot = inStores.reduce((t, st) => t + inMap.get(st).walk, 0);
   // 픽업일이 입고 집계 기간 밖(또는 비어 있음)이라 이 표에서 빠진, 아직 픽업 전인 예약 — 매장이 놓치지 않도록 안내
-  const outWin = rows.filter((r) => !isOH(r) && NEED_ST.includes(r.status) && !inDays.includes(r.pickupDate) && (!master || !state.store || r.store === state.store));
+  const outWin = rows.filter((r) => inXmas(r) && NEED_ST.includes(r.status) && !inDays.includes(r.pickupDate) && (!master || !state.store || r.store === state.store));
+  // 구분값 없는 이전 사전예약 중 픽업일이 입고 기간 안인 케이크 — 입고에는 넣고, 아래 표(기본 구분)와 차이 나는 이유로 안내
+  const legacyIn = inSel.filter((r) => !inXmas(r) && (NEED_ST.includes(r.status) || r.status === "picked_up")).reduce((t, r) => t + qtyOf(r), 0);
   const outQty = outWin.reduce((t, r) => t + qtyOf(r), 0);
   const todayYmd = kstYmdOf(new Date());
   const overdue = inSrc.filter((r) => NEED_ST.includes(r.status) && r.pickupDate < todayYmd).reduce((t, r) => t + qtyOf(r), 0);
@@ -947,6 +1005,7 @@ function renderDash(base) {
         <span class="tools"><span class="unit">[단위: 개]</span><button class="mini" type="button" data-copy="inbound">표 복사</button></span></div>
       <div class="in-days" role="group" aria-label="픽업일 선택">${inChips}</div>
       ${outQty ? `<p class="dash-warn">픽업일이 ${md(inDays[0])} ~ ${md(inDays[inDays.length - 1])} 밖이거나 비어 있는 픽업 전 예약 ${num(outWin.length)}건(케이크 ${num(outQty)}개)은 이 표에 들어가지 않았어요. 예약 목록에서 픽업일을 확인해 주세요.</p>` : ""}
+      ${legacyIn ? `<p class="dash-tip"><span>이 표에는 구분값 없는 ‘${esc(LEGACY_CAMPAIGN)}’ 케이크 ${num(legacyIn)}개(픽업일 ${md(inDays[0])} ~ ${md(inDays[inDays.length - 1])})도 들어 있어요. 아래 ‘매장별 예약 현황’ 기본 구분에는 빠져 있어 그만큼 숫자가 달라요.</span></p>` : ""}
       ${overdue ? `<p class="dash-warn">픽업일이 지났는데 픽업 처리가 안 된 케이크 ${num(overdue)}개가 입고 필요 수량에 포함돼 있어요. 해당 예약을 ‘픽업 완료’ 또는 ‘노쇼’로 처리해 주세요.</p>` : ""}
       <div class="tbl-wrap">${inTable || '<p class="notice">선택한 픽업일에 입고가 필요한 예약이 없어요.</p>'}</div>
       <p class="notice"><b>입고 필요</b> = 아직 픽업하지 않은 케이크(확인 필요 + 시간 조정 중 + 확정) · <b>픽업 완료</b> = 이미 가져간 케이크 · 취소·노쇼 제외 ·
@@ -1527,6 +1586,118 @@ $("csvBtn").onclick = async () => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   } catch (err) { console.error(err); toast("내려받지 못했어요."); }
+};
+
+/* ---------- 픽업 안내 문자 명단 (본사, 12/18) ----------
+   고객별로 내용이 다른 안내 문자를 대량 문자 사이트(엑셀 업로드 + #{변수} 치환)로 보내기 위한 명단.
+   대상: 크리스마스 예약(온라인 30%·20% + 현장 대면예약), 아워홈·이전 행사 제외, 픽업일 PICKUP_DATES 안,
+   기본은 '확정'만 (확인 필요는 매장 확정 전이라 '예약 확정' 문자를 보내면 안 됨). 픽업 완료·취소·노쇼 제외. */
+const SMS_DEFAULT = `[벤슨] 크리스마스 케이크 픽업 안내
+
+#{이름} 고객님, 벤슨 크리스마스 케이크를 사전예약해 주셔서 감사합니다.
+예약이 확정되어 픽업 일정을 다시 안내드립니다.
+
+■ 픽업 매장: #{매장}
+■ 픽업 일시: #{픽업일시}
+■ 케이크: #{케이크}
+■ 금액: #{금액}
+■ 예약 확인: #{예약확인링크}
+
+예약하신 일시에 매장을 방문하셔서 예약 때 등록한 휴대폰 번호를 알려 주시면 케이크를 드립니다.
+픽업 일정이 바뀌면 미리 매장(#{매장전화})으로 연락 부탁드립니다.
+
+감사합니다.`;
+const SMS_COLS = ["수신번호", "이름", "매장", "픽업일시", "케이크", "금액", "매장전화", "예약확인링크"];
+const smsBytes = (t) => [...t].reduce((n, ch) => n + (ch.charCodeAt(0) < 128 ? 1 : 2), 0);   // 문자 사이트 기준(한글 2바이트)
+function smsWindow() {
+  const out = [], f = PICKUP_DATES && PICKUP_DATES.first, l = PICKUP_DATES && PICKUP_DATES.last;
+  for (let d = f; f && l && d <= l && out.length < 31; ) {
+    out.push(d); const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + 1); d = t.toISOString().slice(0, 10);
+  }
+  return out;
+}
+function smsVars(r) {
+  const amt = amountOf(r), rate = rateOf(r);
+  return {
+    "수신번호": r.phone || "", "이름": r.name || "",
+    "매장": storeLabel(r.store), "픽업일시": `${prettyLong(r.pickupDate)} ${r.pickupTime}`,
+    "케이크": itemsOf(r).map((i) => `${i.name} ${i.qty}개`).join(", "),
+    "금액": amt == null ? "매장에 문의해 주세요"
+      : `${won(amt)} (${rate != null ? `사전예약 ${rate}% 할인가 · ` : ""}${r.prepaid ? "결제 완료" : "픽업 시 매장 결제"})`,
+    "매장전화": STORE_PHONES[r.store] || "매장",
+    "예약확인링크": statusUrl(r.id)
+  };
+}
+const smsFill = (tpl, v) => tpl.replace(/#\{([^}]+)\}/g, (m, k) => (k in v ? v[k] : m));
+function smsTargets() {
+  const scope = $("smsScope").value, st = $("smsStatus").value, day = $("smsDay").value, store = $("smsStore").value;
+  const win = smsWindow();
+  const okStatus = st === "confirmed" ? ["confirmed"] : ["confirmed", "requested", "reschedule"];
+  const inScope = (r) => scope === "online" ? ONLINE_CAMPAIGNS.has(campaignOf(r)) : scope === "walkin" ? isWalkin(r) : inXmas(r);
+  const base = rows.filter((r) => inScope(r) && (day ? r.pickupDate === day : win.includes(r.pickupDate)) && (!store || r.store === store));
+  const list = base.filter((r) => okStatus.includes(r.status))
+    .sort((a, b) => (a.pickupDate + a.pickupTime + a.store + a.name).localeCompare(b.pickupDate + b.pickupTime + b.store + b.name));
+  const left = base.filter((r) => st === "confirmed" && ["requested", "reschedule"].includes(r.status));
+  return { list, left };
+}
+function smsRender() {
+  const tpl = $("smsTpl").value;
+  const { list, left } = smsTargets();
+  const noPhone = list.filter((r) => !/^01\d{8,9}$/.test(r.phone || ""));
+  const byPhone = new Map(); list.forEach((r) => byPhone.set(r.phone, (byPhone.get(r.phone) || 0) + 1));
+  const dup = [...byPhone.entries()].filter(([p, n]) => p && n > 1);
+  const texts = list.map((r) => smsFill(tpl, smsVars(r)));
+  const maxB = texts.reduce((m, t) => Math.max(m, smsBytes(t)), 0);
+  const unknown = [...new Set((tpl.match(/#\{([^}]+)\}/g) || []).map((m) => m.slice(2, -1)).filter((k) => !SMS_COLS.includes(k)))];
+  $("smsSum").innerHTML = `대상 <b>${list.length}건</b> (받는 번호 ${byPhone.size}개 · 케이크 ${list.reduce((t, r) => t + itemsOf(r).reduce((q, i) => q + (Number(i.qty) || 0), 0), 0)}개)<br>`
+    + `가장 긴 문자 <b>${maxB.toLocaleString()}바이트</b> — ${maxB > 2000 ? "LMS 한도(2,000바이트)를 넘어요" : maxB > 90 ? "장문(LMS)으로 보내져요" : "단문(SMS)"}`;
+  const w = [];
+  if (left.length) w.push(`아직 확정 안 된 예약 ${left.length}건(확인 필요·시간 조정 중)은 빠져 있어요. ‘예약 확정’ 문구라서, 매장에서 확정한 뒤 다시 만들거나 상태를 바꿔 포함해 주세요.`);
+  if (dup.length) w.push(`같은 번호로 예약이 2건 이상인 고객이 ${dup.length}명 있어요 — 예약마다 문자가 1통씩 가요 (${dup.slice(0, 3).map(([p]) => esc(list.find((r) => r.phone === p).name)).join(", ")}${dup.length > 3 ? " 등" : ""}).`);
+  if (noPhone.length) w.push(`휴대폰 번호 형식이 맞지 않는 예약 ${noPhone.length}건이 있어요 (${noPhone.slice(0, 3).map((r) => esc(r.name)).join(", ")}). 문자 사이트에서 오류로 빠질 수 있어요.`);
+  if (unknown.length) w.push(`문구의 ${unknown.map((k) => `#{${esc(k)}}`).join(", ")}는 엑셀에 없는 칸이라 그대로 보여요. 위 ‘바뀌는 칸’ 이름으로 맞춰 주세요.`);
+  if (maxB > 2000) w.push("가장 긴 문자가 2,000바이트를 넘어요. 문구를 줄여 주세요.");
+  $("smsWarn").innerHTML = w.map((t) => `<p class="sms-warn">${t}</p>`).join("");
+  $("smsPrev").innerHTML = list.slice(0, 2).map((r, i) => `<div><p class="to">미리보기 ${i + 1} · ${esc(r.name)} · ${esc(fmtPhone(r.phone))}</p><pre>${esc(texts[i])}</pre></div>`).join("")
+    || `<p class="hint">조건에 맞는 예약이 없어요.</p>`;
+  $("smsXlsx").disabled = $("smsCopyTable").disabled = !list.length;
+  return { list, texts };
+}
+function smsOpen() {
+  const win = smsWindow();
+  $("smsDay").innerHTML = `<option value="">전체 (${win.length ? `${pretty(win[0])} ~ ${pretty(win[win.length - 1])}` : "픽업 기간"})</option>`
+    + win.map((d) => `<option value="${d}">${pretty(d)}</option>`).join("");
+  $("smsStore").innerHTML = `<option value="">전체 매장</option>` + STORES.map((s) => `<option value="${esc(s)}">${esc(storeLabel(s))}</option>`).join("");
+  $("smsStore").value = state.store || "";
+  let saved = ""; try { saved = localStorage.getItem("benson_sms_tpl") || ""; } catch (_) {}
+  if (!$("smsTpl").value) $("smsTpl").value = saved || SMS_DEFAULT;
+  smsRender();
+  $("smsDlg").showModal();
+}
+$("smsBtn").onclick = smsOpen;
+["smsScope", "smsStatus", "smsDay", "smsStore"].forEach((id) => $(id).addEventListener("change", smsRender));
+$("smsTpl").addEventListener("input", () => { try { localStorage.setItem("benson_sms_tpl", $("smsTpl").value); } catch (_) {} smsRender(); });
+$("smsReset").onclick = () => { $("smsTpl").value = SMS_DEFAULT; try { localStorage.removeItem("benson_sms_tpl"); } catch (_) {} smsRender(); };
+$("smsCopyTpl").onclick = async () => { await copyText($("smsTpl").value); toast("문구를 복사했어요. 문자 사이트 내용 칸에 붙여넣으세요."); };
+$("smsCopyTable").onclick = async () => {
+  const { list } = smsRender();
+  const clean = (v) => String(v).replace(/[\t\r\n]+/g, " ");
+  await copyText([SMS_COLS, ...list.map((r) => { const v = smsVars(r); return SMS_COLS.map((k) => clean(v[k])); })].map((row) => row.join("\t")).join("\n"));
+  toast(`${list.length}건 명단을 복사했어요. 엑셀 A1 칸에 붙여넣으세요.`);
+};
+$("smsXlsx").onclick = () => {
+  const { list, texts } = smsRender();
+  if (!list.length) return;
+  const head = [...SMS_COLS, "문자내용(완성본)", "예약번호", "구분", "상태"].map((h) => ({ v: h, s: 4 }));
+  const body = list.map((r, i) => { const v = smsVars(r); return [...SMS_COLS.map((k) => v[k]), texts[i], r.code, campaignOf(r), STATUS[r.status]?.label || r.status]; });
+  const blob = XL.build([{ name: "픽업 안내 문자", rows: [head, ...body], widths: [14, 10, 22, 20, 44, 34, 14, 52, 60, 10, 22, 10], freeze: 1, filter: 1 }]);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  const dayTag = $("smsDay").value ? "_" + $("smsDay").value.replaceAll("-", "").slice(4) : "";
+  a.download = `벤슨_픽업안내문자${dayTag}_${kstDate(0).replaceAll("-", "")}.xlsx`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast(`${list.length}건 명단을 내려받았어요.`);
 };
 
 /* ---------- 계정 관리 (마스터) ---------- */
