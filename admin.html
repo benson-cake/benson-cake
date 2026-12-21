@@ -242,6 +242,10 @@
   .ichip.on { border-color: var(--navy); background: var(--navy); color: #fff; }
   .ichip.on b { color: #fff; }
   .ichip.past { opacity: .6; }
+  .in-kind { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+  .ichip.kind { min-height: 40px; padding: 0 16px; font-size: 14px; border-width: 2px; }
+  .ichip.kind.on { border-color: var(--alert); background: var(--alert); color: #fff; }
+  .ichip.kind.on b { color: #fff; }
   table.st th.need { background: var(--alert); }
   table.st td.need { font-weight: 900; color: var(--alert); background: #FFF6F5; }
   table.st tr.sum td.need { background: #F9DEDA; }
@@ -650,7 +654,7 @@ let me = null;
 let rows = [];
 let unsub = null;
 let firstLoad = true;
-const state = { tab: "requested", day: "all", dayValue: "", q: "", store: "", period: "all", campaign: "__all", call: "all", paid: "all", inDay: "all" };   // 기본: 전체 기간 · 전체 구분
+const state = { tab: "requested", day: "all", dayValue: "", q: "", store: "", period: "all", campaign: "__all", call: "all", paid: "all", inDay: "all", inKind: "xmas" };   // 기본: 전체 기간 · 전체 구분
 const campaignOf = (r) => r.campaign || LEGACY_CAMPAIGN;
 /* 확정 문자 없이 버튼으로 확정하도록 바꾼 시점.
    이 시각 이전에 신청한 고객은 ‘문자로 확정을 알려 드린다’는 안내를 받았으므로,
@@ -852,10 +856,11 @@ $("tabs").addEventListener("click", (e) => {
    확정 = 확정 + 픽업 완료 / 미확정 = 확인 필요 + 시간 조정 중 / 취소 및 노쇼 = 취소 + 노쇼
    확정 금액 = 확정 수량 × 케이크별 할인가 (예약별 할인 구간 30%/20% 적용, 부가세 포함 판매가) */
 const num = (n) => Math.round(n || 0).toLocaleString("ko-KR");
-// 입고 집계 픽업일: 크리스마스 픽업 기간(PICKUP_DATES)의 날짜 목록 (아워홈은 따로 배송해 입고 집계 제외)
-function inboundDays() {
-  const firsts = [PICKUP_DATES && PICKUP_DATES.first].filter(Boolean).sort();
-  const lasts = [PICKUP_DATES && PICKUP_DATES.last].filter(Boolean).sort();
+// 입고 집계 픽업일: 사전예약(아워홈 제외) = 크리스마스 픽업 기간(PICKUP_DATES), 아워홈 = OURHOME.pickupDates
+function inboundDays(kind = "xmas") {
+  const pd = kind === "oh" ? (OH && OH.pickupDates) : PICKUP_DATES;
+  const firsts = [pd && pd.first].filter(Boolean).sort();
+  const lasts = [pd && pd.last].filter(Boolean).sort();
   const out = [];
   if (!firsts.length) return out;
   for (let d = firsts[0], end = lasts[lasts.length - 1]; d <= end && out.length < 31; ) {
@@ -954,11 +959,20 @@ function renderDash(base) {
   // 아직 픽업하지 않은 케이크(확인 필요 + 시간 조정 중 + 확정) — 상단 '구분'·검색·날짜 선택과 관계없이 온라인·현장 예약 전체,
   // 아워홈 사전예약은 따로 배송해 제외(12/16),
   // 본사의 매장 선택만 반영. 픽업일 = 크리스마스 픽업 기간(PICKUP_DATES)
-  const inDays = inboundDays();
+  // 12/21: [사전예약 (아워홈 제외)] / [아워홈 사전예약] 선택해서 보기
+  if (!OH) state.inKind = "xmas";
+  const inOH = state.inKind === "oh";
+  const kindOf = (r) => (isOH(r) ? "oh" : "xmas");
+  const inDays = inboundDays(state.inKind);
   if (state.inDay !== "all" && !inDays.includes(state.inDay)) state.inDay = "all";
-  const inSrc = rows.filter((r) => !isOH(r) && inDays.includes(r.pickupDate) && (!master || !state.store || r.store === state.store));
+  const inScopeStore = (r) => !master || !state.store || r.store === state.store;
+  const inSrc = rows.filter((r) => kindOf(r) === state.inKind && inDays.includes(r.pickupDate) && inScopeStore(r));
   const NEED_ST = ["requested", "reschedule", "confirmed"];
   const qtyOf = (r) => itemsOf(r).reduce((t, i) => t + (Number(i.qty) || 0), 0);
+  // 버튼에 보일 구분별 입고 필요 합계 (각 구분의 픽업 기간 기준)
+  const kindNeed = (k) => { const ds = inboundDays(k); return rows.filter((r) => kindOf(r) === k && ds.includes(r.pickupDate) && inScopeStore(r) && NEED_ST.includes(r.status)).reduce((t, r) => t + qtyOf(r), 0); };
+  // 숫자 아래 보조 표시: 사전예약 = 현장 예약분, 아워홈 = 결제 전분
+  const subOf = (r) => (inOH ? r.prepaid !== true : isWalkin(r));
   const needByDay = Object.fromEntries(inDays.map((d) => [d, inSrc.filter((r) => r.pickupDate === d && NEED_ST.includes(r.status)).reduce((t, r) => t + qtyOf(r), 0)]));
   const inSel = state.inDay === "all" ? inSrc : inSrc.filter((r) => r.pickupDate === state.inDay);
   const inMap = new Map();
@@ -969,7 +983,7 @@ function renderDash(base) {
     const a = inMap.get(r.store);
     itemsOf(r).forEach((i) => {
       const q = Number(i.qty) || 0;
-      if (need) { a.need[i.name] = (a.need[i.name] || 0) + q; a.needTot += q; if (isWalkin(r)) a.walk += q; } else a.picked += q;
+      if (need) { a.need[i.name] = (a.need[i.name] || 0) + q; a.needTot += q; if (subOf(r)) a.walk += q; } else a.picked += q;
     });
   });
   const inStores = [...inMap.keys()].sort((x, y) => storeLabel(x).localeCompare(storeLabel(y), "ko"));
@@ -980,37 +994,43 @@ function renderDash(base) {
   const inPickedTot = inStores.reduce((t, st) => t + inMap.get(st).picked, 0);
   const inWalkTot = inStores.reduce((t, st) => t + inMap.get(st).walk, 0);
   // 픽업일이 입고 집계 기간 밖(또는 비어 있음)이라 이 표에서 빠진, 아직 픽업 전인 예약 — 매장이 놓치지 않도록 안내
-  const outWin = rows.filter((r) => inXmas(r) && NEED_ST.includes(r.status) && !inDays.includes(r.pickupDate) && (!master || !state.store || r.store === state.store));
+  const outWin = rows.filter((r) => (inOH ? isOH(r) : inXmas(r)) && NEED_ST.includes(r.status) && !inDays.includes(r.pickupDate) && inScopeStore(r));
   // 구분값 없는 이전 사전예약 중 픽업일이 입고 기간 안인 케이크 — 입고에는 넣고, 아래 표(기본 구분)와 차이 나는 이유로 안내
-  const legacyIn = inSel.filter((r) => !inXmas(r) && (NEED_ST.includes(r.status) || r.status === "picked_up")).reduce((t, r) => t + qtyOf(r), 0);
+  const legacyIn = inOH ? 0 : inSel.filter((r) => !inXmas(r) && (NEED_ST.includes(r.status) || r.status === "picked_up")).reduce((t, r) => t + qtyOf(r), 0);
   const outQty = outWin.reduce((t, r) => t + qtyOf(r), 0);
   const todayYmd = kstYmdOf(new Date());
   const overdue = inSrc.filter((r) => NEED_ST.includes(r.status) && r.pickupDate < todayYmd).reduce((t, r) => t + qtyOf(r), 0);
   const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}(${["일", "월", "화", "수", "목", "금", "토"][new Date(d + "T00:00:00+09:00").getDay()]})`;
-  const inLabel = state.inDay === "all" ? `픽업일 전체 (${md(inDays[0])} ~ ${md(inDays[inDays.length - 1])})` : `${md(state.inDay)} 픽업`;
-  const inHead = ["매장", "입고 필요", "그중 현장 예약", "픽업 완료", "합계(입고 필요 + 픽업 완료)", ...inCakes.map((n) => `입고 필요 · ${n}`)];
-  const needCell = (n, w) => `<td class="need">${num(n)}${w ? `<span class="wk">현장 ${num(w)} 포함</span>` : ""}</td>`;
+  const KIND_LABEL = { xmas: "사전예약 (아워홈 제외)", oh: "아워홈 사전예약" };
+  const inLabel = `${KIND_LABEL[state.inKind]} · ` + (state.inDay === "all" ? (inDays.length ? `픽업일 전체 (${md(inDays[0])} ~ ${md(inDays[inDays.length - 1])})` : "픽업일 없음") : `${md(state.inDay)} 픽업`);
+  const SUB_WORD = inOH ? "결제 전" : "현장";
+  const inHead = [inOH ? "픽업 장소" : "매장", "입고 필요", inOH ? "그중 결제 전" : "그중 현장 예약", "픽업 완료", "합계(입고 필요 + 픽업 완료)", ...inCakes.map((n) => `입고 필요 · ${n}`)];
+  const needCell = (n, w) => `<td class="need">${num(n)}${w ? `<span class="wk">${SUB_WORD} ${num(w)} 포함</span>` : ""}</td>`;
   const inRow = (label, a, cls = "") => `<tr${cls ? ` class="${cls}"` : ""}><td>${esc(label)}</td>${needCell(a.needTot, a.walk)}<td class="done">${num(a.picked)}</td><td>${num(a.needTot + a.picked)}</td>${inCakes.map((n) => `<td class="bk${(a.need[n] || 0) ? "" : " z"}">${num(a.need[n] || 0)}</td>`).join("")}</tr>`;
   const inSum = { needTot: inNeedTot, walk: inWalkTot, picked: inPickedTot, need: inCakeTot };
   const inTable = inStores.length ? `<table class="st inb"><thead>
-      <tr><th rowspan="2">매장</th><th rowspan="2" class="need">입고 필요<br>(아직 픽업 전)</th><th rowspan="2" class="done">픽업 완료<br>(이미 가져감)</th><th rowspan="2">합계<br>(입고+픽업)</th>${inCakes.length ? `<th class="grp" colspan="${inCakes.length}">입고 필요 — 케이크별</th>` : ""}</tr>
+      <tr><th rowspan="2">${inOH ? "픽업 장소" : "매장"}</th><th rowspan="2" class="need">입고 필요<br>(아직 픽업 전)</th><th rowspan="2" class="done">픽업 완료<br>(이미 가져감)</th><th rowspan="2">합계<br>(입고+픽업)</th>${inCakes.length ? `<th class="grp" colspan="${inCakes.length}">입고 필요 — 케이크별</th>` : ""}</tr>
       <tr>${inCakes.map((n) => `<th>${esc(n)}</th>`).join("")}</tr></thead>
     <tbody>${inStores.length > 1 ? inRow("합계", inSum, "sum") : ""}${inStores.map((st) => inRow(storeLabel(st), inMap.get(st))).join("")}</tbody></table>` : "";
   dashTables.inbound = [[inLabel], inHead, ["합계", inNeedTot, inWalkTot, inPickedTot, inNeedTot + inPickedTot, ...inCakes.map((n) => inCakeTot[n])],
     ...inStores.map((st) => { const a = inMap.get(st); return [storeLabel(st), a.needTot, a.walk, a.picked, a.needTot + a.picked, ...inCakes.map((n) => a.need[n] || 0)]; })];
   const inChips = [`<button type="button" class="ichip${state.inDay === "all" ? " on" : ""}" data-inday="all">전체<b>${num(inDays.reduce((t, d) => t + needByDay[d], 0))}</b></button>`,
     ...inDays.map((d) => `<button type="button" class="ichip${state.inDay === d ? " on" : ""}${d < todayYmd ? " past" : ""}" data-inday="${d}">${md(d)}<b>${num(needByDay[d])}</b></button>`)].join("");
+  const kindChips = OH ? `<div class="in-kind" role="group" aria-label="예약 구분 선택">${["xmas", "oh"].map((k) =>
+      `<button type="button" class="ichip kind${state.inKind === k ? " on" : ""}" data-inkind="${k}" aria-pressed="${state.inKind === k}">${KIND_LABEL[k]}<b>${num(kindNeed(k))}</b></button>`).join("")}</div>` : "";
   const inboundPanel = `<div class="panel inbound">
-      <div class="panel-h"><h2>매장별 입고 필요 수량</h2><span class="sub">입고 필요 / 픽업 완료 · 온라인·현장 예약 · 아워홈 제외 · ${esc(inLabel)}</span>
+      <div class="panel-h"><h2>${inOH ? "아워홈 장소별 입고 필요 수량" : "매장별 입고 필요 수량"}</h2><span class="sub">입고 필요 / 픽업 완료 · ${inOH ? "" : "온라인·현장 예약 · "}${esc(inLabel)}</span>
         <span class="tools"><span class="unit">[단위: 개]</span><button class="mini" type="button" data-copy="inbound">표 복사</button></span></div>
+      ${kindChips}
       <div class="in-days" role="group" aria-label="픽업일 선택">${inChips}</div>
       ${outQty ? `<p class="dash-warn">픽업일이 ${md(inDays[0])} ~ ${md(inDays[inDays.length - 1])} 밖이거나 비어 있는 픽업 전 예약 ${num(outWin.length)}건(케이크 ${num(outQty)}개)은 이 표에 들어가지 않았어요. 예약 목록에서 픽업일을 확인해 주세요.</p>` : ""}
       ${legacyIn ? `<p class="dash-tip"><span>이 표에는 구분값 없는 ‘${esc(LEGACY_CAMPAIGN)}’ 케이크 ${num(legacyIn)}개(픽업일 ${md(inDays[0])} ~ ${md(inDays[inDays.length - 1])})도 들어 있어요. 아래 ‘매장별 예약 현황’ 기본 구분에는 빠져 있어 그만큼 숫자가 달라요.</span></p>` : ""}
       ${overdue ? `<p class="dash-warn">픽업일이 지났는데 픽업 처리가 안 된 케이크 ${num(overdue)}개가 입고 필요 수량에 포함돼 있어요. 해당 예약을 ‘픽업 완료’ 또는 ‘노쇼’로 처리해 주세요.</p>` : ""}
       <div class="tbl-wrap">${inTable || '<p class="notice">선택한 픽업일에 입고가 필요한 예약이 없어요.</p>'}</div>
-      <p class="notice"><b>입고 필요</b> = 아직 픽업하지 않은 케이크(확인 필요 + 시간 조정 중 + 확정) · <b>픽업 완료</b> = 이미 가져간 케이크 · 취소·노쇼 제외 ·
+      ${inOH ? `<p class="notice"><b>아워홈 사전예약</b>만 집계해요 (픽업 ${inDays.length ? `${md(inDays[0])} ~ ${md(inDays[inDays.length - 1])}` : "기간 없음"}, 마곡식품연구센터·벤슨 역삼역점). <b>입고 필요</b> = 아직 픽업하지 않은 케이크 · <b>픽업 완료</b> = 이미 가져간 케이크 · 취소·노쇼 제외 ·
+        숫자 아래 <b>‘결제 전 n 포함’</b>은 아직 결제 완료 처리가 안 된 케이크예요(결제 안 하면 취소·삭제될 수 있어요). 위의 ‘구분’·검색·날짜 선택과 관계없이 집계돼요${master ? "(매장 선택만 반영)" : ""}.</p>` : `<p class="notice"><b>입고 필요</b> = 아직 픽업하지 않은 케이크(확인 필요 + 시간 조정 중 + 확정) · <b>픽업 완료</b> = 이미 가져간 케이크 · 취소·노쇼 제외 ·
         온라인(30%·20%)과 <b>현장 예약 포함</b>(숫자 아래 ‘현장 n 포함’), <b>아워홈 사전예약은 따로 배송해 제외</b> — 위의 ‘구분’·검색·날짜 선택과 관계없이 집계돼요${master ? "(매장 선택만 반영)" : ""}. 날짜 버튼의 숫자 = 그날 입고 필요 수량.<br>
-        아래 ‘매장별 예약 현황’은 위 ‘구분’·검색·날짜 선택을 따라요. 기본 구분(‘${XMAS_LABEL}’)에서는 <b>입고 필요 + 픽업 완료 = 아래 표의 확정 수량 + 미확정</b>이에요(픽업일이 기간 밖인 예약 제외). <b>입고는 이 표의 ‘입고 필요’ 기준</b>으로 봐 주세요.</p>
+        아래 ‘매장별 예약 현황’은 위 ‘구분’·검색·날짜 선택을 따라요. 기본 구분(‘${XMAS_LABEL}’)에서는 <b>입고 필요 + 픽업 완료 = 아래 표의 확정 수량 + 미확정</b>이에요(픽업일이 기간 밖인 예약 제외). <b>입고는 이 표의 ‘입고 필요’ 기준</b>으로 봐 주세요.</p>`}
     </div>`;
 
   // 아워홈 픽업 일정 — 픽업일 × 장소 × 픽업 시간(OURHOME.pickupTimes, 목록 밖 시간은 '그 외'), 취소·노쇼 제외
@@ -1084,6 +1104,8 @@ $("dash").addEventListener("click", async (e) => {
     state.campaign = OH.campaign; state.store = ""; $("campaignFilter").value = OH.campaign; $("storeFilter").value = "";
     render(); return;
   }
+  const kindBtn = e.target.closest("[data-inkind]");
+  if (kindBtn) { state.inKind = kindBtn.dataset.inkind; state.inDay = "all"; render(); return; }
   const dayBtn = e.target.closest("[data-inday]");
   if (dayBtn) { state.inDay = dayBtn.dataset.inday; render(); return; }
   const b = e.target.closest("[data-copy]"); if (!b) return;
