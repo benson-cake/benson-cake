@@ -276,6 +276,11 @@
   table.st.heat td.rt { background: #F3F6FA; color: var(--ink); }
   table.st.heat tr.sum td { background: #DCE6F2; color: var(--ink); font-weight: 800; }
   .heat-legend { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--mute); }
+  .heat-filter { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 2px 0 10px; padding: 10px 12px; border-radius: 12px; background: #F3F6FA; }
+  .heat-store { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: var(--navy); }
+  .heat-store select { min-height: 40px; min-width: 210px; padding: 0 10px; border: 2px solid var(--navy); border-radius: 10px; background: #fff; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .heat-days { margin: 0; }
+  table.st.heat th .hd-day { border: 0; background: none; color: #fff; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; }
   .heat-legend i { width: 18px; height: 12px; border-radius: 3px; border: 1px solid #D6E0EC; }
   table.st th.need { background: var(--alert); }
   table.st td.need { font-weight: 900; color: var(--alert); background: #FFF6F5; }
@@ -693,7 +698,7 @@ let me = null;
 let rows = [];
 let unsub = null;
 let firstLoad = true;
-const state = { tab: "requested", day: "all", dayValue: "", q: "", store: "", period: "all", campaign: "__all", call: "all", paid: "all", inDay: "all", inKind: "xmas", heatUnit: "hour", heatMetric: "count" };   // 기본: 전체 기간 · 전체 구분
+const state = { tab: "requested", day: "all", dayValue: "", q: "", store: "", period: "all", campaign: "__all", call: "all", paid: "all", inDay: "all", inKind: "xmas", heatUnit: "hour", heatMetric: "count", heatDay: "all", heatStore: "", heatTop: "" };   // 기본: 전체 기간 · 전체 구분
 const campaignOf = (r) => r.campaign || LEGACY_CAMPAIGN;
 /* 확정 문자 없이 버튼으로 확정하도록 바꾼 시점.
    이 시각 이전에 신청한 고객은 ‘문자로 확정을 알려 드린다’는 안내를 받았으므로,
@@ -1113,11 +1118,18 @@ function renderDash(base) {
   }
 
   /* ---------- 일자·시간별 픽업 집중도 (12/21, 인력 지원용) ----------
-     위 입고 표와 같은 구분([사전예약 (아워홈 제외)] / [아워홈 사전예약])과 매장 선택을 따름.
+     위 입고 표와 같은 구분([사전예약 (아워홈 제외)] / [아워홈 사전예약])을 따르고, 매장·픽업일은 이 표 안에서 고름.
+     - 픽업일 '전체': 행 = 시간, 열 = 날짜 (고른 매장 기준)
+     - 픽업일 하나: 행 = 매장, 열 = 시간 → 그날 어느 매장 몇 시에 몰리는지 (인력 배치용)
      취소·노쇼 제외, 픽업 완료 포함(그 시간에 온 고객도 매장 인력이 필요했던 것). '구분'·검색·날짜 선택과는 무관. */
   const LIVE_ST = ["requested", "reschedule", "confirmed", "picked_up"];
-  const hSrc = rows.filter((r) => kindOf(r) === state.inKind && inDays.includes(r.pickupDate) && inScopeStore(r) && LIVE_ST.includes(r.status));
-  const half = state.heatUnit === "half", byCakes = state.heatMetric === "cakes";
+  if (state.heatTop !== state.store) { state.heatTop = state.store; state.heatStore = master ? (state.store || "") : ""; }  // 맨 위 매장 선택을 바꾸면 따라감
+  if (state.heatDay !== "all" && !inDays.includes(state.heatDay)) state.heatDay = "all";
+  const hBase = rows.filter((r) => kindOf(r) === state.inKind && inDays.includes(r.pickupDate) && LIVE_ST.includes(r.status));
+  const hStores = [...new Set(hBase.map((r) => r.store))].sort((a, b) => storeLabel(a).localeCompare(storeLabel(b), "ko"));
+  if (state.heatStore && !hStores.includes(state.heatStore) && !STORES.includes(state.heatStore)) state.heatStore = "";
+  const hSrc = hBase.filter((r) => (!state.heatStore || r.store === state.heatStore));
+  const half = state.heatUnit === "half", byCakes = state.heatMetric === "cakes", oneDay = state.heatDay !== "all";
   const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   const slotOf = (t) => {
     const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); if (!m) return "기타";
@@ -1129,51 +1141,78 @@ function renderDash(base) {
   else if (PICKUP_TIME) for (let m = toMin(PICKUP_TIME.start); m <= toMin(PICKUP_TIME.end); m += PICKUP_TIME.stepMin || 30) slotSet.add(slotOf(hm(m)));
   hSrc.forEach((r) => slotSet.add(slotOf(r.pickupTime)));
   const slots = [...slotSet].sort((a, b) => (a === "기타") - (b === "기타") || a.localeCompare(b));
-  const hCell = {};
-  hSrc.forEach((r) => {
-    const k = `${r.pickupDate}|${slotOf(r.pickupTime)}`, c = hCell[k] || (hCell[k] = { n: 0, cakes: 0, picked: 0 });
-    c.n += 1; c.cakes += qtyOf(r); if (r.status === "picked_up") c.picked += 1;
-  });
   const hv = (c) => (c ? (byCakes ? c.cakes : c.n) : 0);
   const UNIT = byCakes ? "개" : "건";
-  const hMax = Math.max(0, ...Object.values(hCell).map(hv));
+  const addTo = (map, k, r) => { const c = map[k] || (map[k] = { n: 0, cakes: 0, picked: 0 }); c.n += 1; c.cakes += qtyOf(r); if (r.status === "picked_up") c.picked += 1; };
   const HEAT = ["#FFFFFF", "#E6EDF6", "#C4D4E8", "#93AFD2", "#5A7FAE", "#22364A"];   // 같은 남색 계열, 연한 → 진한
-  const hStep = (v) => (!v || !hMax ? 0 : Math.min(5, 1 + Math.floor((v / hMax) * 4.999)));
-  const dayTot = (d) => slots.reduce((t, sl) => t + hv(hCell[`${d}|${sl}`]), 0);
-  const slotTot = (sl) => inDays.reduce((t, d) => t + hv(hCell[`${d}|${sl}`]), 0);
-  const peakOf = (d) => slots.reduce((best, sl) => (hv(hCell[`${d}|${sl}`]) > (best ? hv(hCell[`${d}|${best}`]) : 0) ? sl : best), null);
-  const peaks = Object.fromEntries(inDays.map((d) => [d, peakOf(d)]));
-  const storeName = master ? (state.store ? storeLabel(state.store) : "전체 매장") : storeLabel(me.store);
-  const heatLabel = `${KIND_LABEL[state.inKind]} · ${storeName} · ${half ? "30분" : "1시간"} 단위 · ${byCakes ? "케이크 수" : "예약 건수"}`;
-  const heatRows = slots.filter((sl) => sl !== "기타" || slotTot(sl));
-  const heatTable = inDays.length ? `<table class="st heat"><thead><tr><th>픽업 시간</th>${inDays.map((d) => `<th>${md(d)}</th>`).join("")}<th>합계</th></tr></thead><tbody>
-      ${heatRows.map((sl) => `<tr><td class="tl">${esc(slotLabel(sl))}</td>${inDays.map((d) => {
-        const c = hCell[`${d}|${sl}`], v = hv(c), st = hStep(v);
-        const tip = `${md(d)} ${slotLabel(sl)} · 예약 ${c ? c.n : 0}건 · 케이크 ${c ? c.cakes : 0}개${c && c.picked ? ` (픽업 완료 ${c.picked}건)` : ""}`;
-        return `<td class="${v ? "" : "z"}${v && peaks[d] === sl ? " peak" : ""}" style="background:${HEAT[st]};${st >= 4 ? "color:#fff" : ""}" title="${esc(tip)}" aria-label="${esc(tip)}">${v ? num(v) : "·"}</td>`;
-      }).join("")}<td class="rt">${num(slotTot(sl))}</td></tr>`).join("")}
-      <tr class="sum"><td class="tl" style="background:#DCE6F2">합계</td>${inDays.map((d) => `<td>${num(dayTot(d))}</td>`).join("")}<td>${num(inDays.reduce((t, d) => t + dayTot(d), 0))}</td></tr>
-    </tbody></table>` : "";
-  const heatPeaks = inDays.filter((d) => peaks[d]).map((d) => {
-    const v = hv(hCell[`${d}|${peaks[d]}`]), tot = dayTot(d);
-    return `<span>${md(d)} 최다 <b>${esc(slotLabel(peaks[d]))} ${num(v)}${UNIT}</b>${tot ? ` (그날 ${num(tot)}${UNIT} 중 ${Math.round((v / tot) * 100)}%)` : ""}</span>`;
-  }).join("");
-  dashTables.heat = [[heatLabel], ["픽업 시간", ...inDays.map(md), "합계"],
-    ...heatRows.map((sl) => [slotLabel(sl), ...inDays.map((d) => hv(hCell[`${d}|${sl}`])), slotTot(sl)]),
-    ["합계", ...inDays.map(dayTot), inDays.reduce((t, d) => t + dayTot(d), 0)]];
+  const heatCell = (v, hMax, peak, tip) => {
+    const st = !v || !hMax ? 0 : Math.min(5, 1 + Math.floor((v / hMax) * 4.999));
+    return `<td class="${v ? "" : "z"}${peak ? " peak" : ""}" style="background:${HEAT[st]};${st >= 4 ? "color:#fff" : ""}" title="${esc(tip)}" aria-label="${esc(tip)}">${v ? num(v) : "·"}</td>`;
+  };
+  const tipOf = (head, c) => `${head} · 예약 ${c ? c.n : 0}건 · 케이크 ${c ? c.cakes : 0}개${c && c.picked ? ` (픽업 완료 ${c.picked}건)` : ""}`;
+  // 날짜 버튼 숫자 = 고른 매장의 그날 합계
+  const dayVal = (d) => hSrc.filter((r) => r.pickupDate === d).reduce((t, r) => t + (byCakes ? qtyOf(r) : 1), 0);
+  const allVal = hSrc.reduce((t, r) => t + (byCakes ? qtyOf(r) : 1), 0);
+  const storeName = state.heatStore ? storeLabel(state.heatStore) : master ? "전체 매장" : storeLabel(me.store);
+  const heatLabel = `${KIND_LABEL[state.inKind]} · ${storeName} · ${oneDay ? md(state.heatDay) + " 매장×시간" : "픽업일 전체"} · ${half ? "30분" : "1시간"} 단위 · ${byCakes ? "케이크 수" : "예약 건수"}`;
+  let heatTable = "", heatPeaks = "", hMax = 0, hasData = false;
+  if (!oneDay) {
+    // 행 = 시간, 열 = 날짜
+    const cell = {}; hSrc.forEach((r) => addTo(cell, `${r.pickupDate}|${slotOf(r.pickupTime)}`, r));
+    hMax = Math.max(0, ...Object.values(cell).map(hv)); hasData = hSrc.length > 0;
+    const dayTot = (d) => slots.reduce((t, sl) => t + hv(cell[`${d}|${sl}`]), 0);
+    const slotTot = (sl) => inDays.reduce((t, d) => t + hv(cell[`${d}|${sl}`]), 0);
+    const peaks = Object.fromEntries(inDays.map((d) => [d, slots.reduce((b, sl) => (hv(cell[`${d}|${sl}`]) > (b ? hv(cell[`${d}|${b}`]) : 0) ? sl : b), null)]));
+    const rowsSl = slots.filter((sl) => sl !== "기타" || slotTot(sl));
+    heatTable = `<table class="st heat"><thead><tr><th>픽업 시간</th>${inDays.map((d) => `<th><button type="button" class="hd-day" data-heat-day="${d}" title="${esc(md(d))} 매장별로 보기">${md(d)}</button></th>`).join("")}<th>합계</th></tr></thead><tbody>
+      ${rowsSl.map((sl) => `<tr><td class="tl">${esc(slotLabel(sl))}</td>${inDays.map((d) => heatCell(hv(cell[`${d}|${sl}`]), hMax, peaks[d] === sl && hv(cell[`${d}|${sl}`]), tipOf(`${storeName} ${md(d)} ${slotLabel(sl)}`, cell[`${d}|${sl}`]))).join("")}<td class="rt">${num(slotTot(sl))}</td></tr>`).join("")}
+      <tr class="sum"><td class="tl" style="background:#DCE6F2">합계</td>${inDays.map((d) => `<td>${num(dayTot(d))}</td>`).join("")}<td>${num(inDays.reduce((t, d) => t + dayTot(d), 0))}</td></tr></tbody></table>`;
+    heatPeaks = inDays.filter((d) => peaks[d]).map((d) => {
+      const v = hv(cell[`${d}|${peaks[d]}`]), tot = dayTot(d);
+      return `<span>${md(d)} 최다 <b>${esc(slotLabel(peaks[d]))} ${num(v)}${UNIT}</b>${tot ? ` (그날 ${num(tot)}${UNIT} 중 ${Math.round((v / tot) * 100)}%)` : ""}</span>`;
+    }).join("");
+    dashTables.heat = [[heatLabel], ["픽업 시간", ...inDays.map(md), "합계"],
+      ...rowsSl.map((sl) => [slotLabel(sl), ...inDays.map((d) => hv(cell[`${d}|${sl}`])), slotTot(sl)]),
+      ["합계", ...inDays.map(dayTot), inDays.reduce((t, d) => t + dayTot(d), 0)]];
+  } else {
+    // 행 = 매장, 열 = 시간 (고른 날짜 하루)
+    const dSrc = hSrc.filter((r) => r.pickupDate === state.heatDay);
+    const cell = {}; dSrc.forEach((r) => addTo(cell, `${r.store}|${slotOf(r.pickupTime)}`, r));
+    hMax = Math.max(0, ...Object.values(cell).map(hv)); hasData = dSrc.length > 0;
+    const stTot = (st) => slots.reduce((t, sl) => t + hv(cell[`${st}|${sl}`]), 0);
+    const dStores = [...new Set(dSrc.map((r) => r.store))].sort((a, b) => stTot(b) - stTot(a) || storeLabel(a).localeCompare(storeLabel(b), "ko"));
+    const colSl = slots.filter((sl) => sl !== "기타" || dStores.some((st) => hv(cell[`${st}|${sl}`])));
+    const slTot = (sl) => dStores.reduce((t, st) => t + hv(cell[`${st}|${sl}`]), 0);
+    const peakSl = (st) => colSl.reduce((b, sl) => (hv(cell[`${st}|${sl}`]) > (b ? hv(cell[`${st}|${b}`]) : 0) ? sl : b), null);
+    heatTable = `<table class="st heat"><thead><tr><th>매장</th>${colSl.map((sl) => `<th>${esc(slotLabel(sl))}</th>`).join("")}<th>합계</th></tr></thead><tbody>
+      ${dStores.map((st) => { const pk = peakSl(st); return `<tr><td class="tl">${esc(storeLabel(st))}</td>${colSl.map((sl) => heatCell(hv(cell[`${st}|${sl}`]), hMax, pk === sl && hv(cell[`${st}|${sl}`]), tipOf(`${storeLabel(st)} ${md(state.heatDay)} ${slotLabel(sl)}`, cell[`${st}|${sl}`]))).join("")}<td class="rt">${num(stTot(st))}</td></tr>`; }).join("")}
+      ${dStores.length > 1 ? `<tr class="sum"><td class="tl" style="background:#DCE6F2">합계</td>${colSl.map((sl) => `<td>${num(slTot(sl))}</td>`).join("")}<td>${num(dStores.reduce((t, st) => t + stTot(st), 0))}</td></tr>` : ""}</tbody></table>`;
+    // 그날 가장 몰리는 매장·시간 TOP 5
+    const top = Object.entries(cell).map(([k, c]) => [k.split("|"), hv(c)]).filter(([, v]) => v).sort((a, b) => b[1] - a[1] || a[0][1].localeCompare(b[0][1])).slice(0, 5);
+    heatPeaks = top.length ? `<span><b>${md(state.heatDay)} 가장 몰리는 곳</b></span>` + top.map(([[st, sl], v], i) => `<span>${i + 1}. <b>${esc(slotLabel(sl))} ${esc(storeLabel(st))}</b> ${num(v)}${UNIT}</span>`).join("") : "";
+    dashTables.heat = [[heatLabel], ["매장", ...colSl.map(slotLabel), "합계"],
+      ...dStores.map((st) => [storeLabel(st), ...colSl.map((sl) => hv(cell[`${st}|${sl}`])), stTot(st)]),
+      ["합계", ...colSl.map(slTot), dStores.reduce((t, st) => t + stTot(st), 0)]];
+  }
   const segBtn = (attr, val, cur, label) => `<button type="button" data-${attr}="${val}" class="${cur === val ? "on" : ""}" aria-pressed="${cur === val}">${label}</button>`;
+  const heatStoreSel = master ? `<label class="heat-store">매장
+      <select data-heat-store aria-label="집중도 매장 선택"><option value="">전체 매장 (${num(hBase.length)}건)</option>${hStores.map((st) => { const n = hBase.filter((r) => r.store === st).length; return `<option value="${esc(st)}"${state.heatStore === st ? " selected" : ""}>${esc(storeLabel(st))} (${num(n)}건)</option>`; }).join("")}</select></label>` : `<span class="heat-store">매장 <b>${esc(storeLabel(me.store))}</b></span>`;
+  const heatDayChips = `<div class="in-days heat-days" role="group" aria-label="집중도 픽업일 선택">${["all", ...inDays].map((d) =>
+      `<button type="button" class="ichip${state.heatDay === d ? " on" : ""}" data-heat-day="${d}" aria-pressed="${state.heatDay === d}">${d === "all" ? "전체 날짜" : md(d)}<b>${num(d === "all" ? allVal : dayVal(d))}</b></button>`).join("")}</div>`;
   const heatPanel = `<div class="panel heat-panel">
       <div class="panel-h"><h2>일자·시간별 픽업 집중도</h2><span class="sub">${esc(heatLabel)} · 취소·노쇼 제외, 픽업 완료 포함</span>
         <span class="tools"><span class="unit">[단위: ${UNIT}]</span><button class="mini" type="button" data-copy="heat">표 복사</button></span></div>
+      <div class="heat-filter">${heatStoreSel}${heatDayChips}</div>
       <div class="heat-ctl">
         <span class="seg" role="group" aria-label="시간 단위">${segBtn("heat-unit", "hour", state.heatUnit, "1시간 단위")}${segBtn("heat-unit", "half", state.heatUnit, "30분 단위")}</span>
         <span class="seg" role="group" aria-label="세는 기준">${segBtn("heat-metric", "count", state.heatMetric, "예약 건수")}${segBtn("heat-metric", "cakes", state.heatMetric, "케이크 수")}</span>
         <span class="heat-legend" aria-hidden="true">적음 ${HEAT.slice(1).map((c) => `<i style="background:${c}"></i>`).join("")} 많음${hMax ? ` (최대 ${num(hMax)}${UNIT})` : ""}</span>
       </div>
       ${heatPeaks ? `<div class="heat-peaks">${heatPeaks}</div>` : ""}
-      ${hSrc.length ? `<div class="tbl-wrap">${heatTable}</div>` : `<p class="hint">이 조건에 픽업 예정 예약이 없어요.</p>`}
-      <p class="notice">칸 색이 진할수록 그 시간에 픽업하러 오는 고객이 많아요. 빨간 테두리 = 그날 가장 몰리는 시간. 칸에 마우스를 올리면 예약 건수·케이크 수가 보여요.
-        위 입고 표의 <b>[사전예약 (아워홈 제외)] / [아워홈 사전예약]</b> 선택과 맨 위 <b>매장 선택</b>을 따라요. 확인 필요·시간 조정 중 예약도 포함이에요.</p>
+      ${hasData ? `<div class="tbl-wrap">${heatTable}</div>` : `<p class="hint">이 조건에 픽업 예정 예약이 없어요.</p>`}
+      <p class="notice">칸 색이 진할수록 그 시간에 픽업하러 오는 고객이 많아요. 빨간 테두리 = ${oneDay ? "매장마다 가장 몰리는 시간" : "그날 가장 몰리는 시간"}.
+        ${oneDay ? "날짜를 하나 고르면 <b>매장 × 시간</b>으로 바뀌어 그날 어느 매장에 몇 시에 인력이 필요한지 보여요(많은 매장부터)." : "날짜 버튼(또는 표 위 날짜)을 누르면 그날 <b>매장 × 시간</b> 표로 바뀌어요."}
+        구분은 위 입고 표의 <b>[사전예약 (아워홈 제외)] / [아워홈 사전예약]</b> 선택을 따라요. 확인 필요·시간 조정 중 예약도 포함이에요.</p>
     </div>`;
 
   const dayText = state.day === "today" ? "오늘 픽업" : state.day === "tomorrow" ? "내일 픽업" : state.day === "date" ? `${pretty(state.dayValue)} 픽업` : "";
@@ -1203,11 +1242,17 @@ function renderDash(base) {
       <div class="panel-h" style="margin-top:8px"><span class="tools"><button class="mini" type="button" data-copy="matrix">표 복사</button></span></div>
       <div class="tbl-wrap">${mxTable}</div></details>` : ""}`;
 }
+$("dash").addEventListener("change", (e) => {
+  const sel = e.target.closest("[data-heat-store]");
+  if (sel) { state.heatStore = sel.value; render(); }
+});
 $("dash").addEventListener("click", async (e) => {
   if (OH && e.target.closest("[data-oh-view]")) {
     state.campaign = OH.campaign; state.store = ""; $("campaignFilter").value = OH.campaign; $("storeFilter").value = "";
     render(); return;
   }
+  const hd = e.target.closest("[data-heat-day]");
+  if (hd) { state.heatDay = hd.dataset.heatDay; render(); return; }
   const hu = e.target.closest("[data-heat-unit]"), hmt = e.target.closest("[data-heat-metric]");
   if (hu) { state.heatUnit = hu.dataset.heatUnit; render(); return; }
   if (hmt) { state.heatMetric = hmt.dataset.heatMetric; render(); return; }
