@@ -193,6 +193,20 @@
   .sms-prev pre { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; white-space: pre-wrap; word-break: break-all; font-family: inherit; font-size: 13px; line-height: 1.55; }
   .sms-prev .to { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: var(--mute); }
   .sms-steps { margin: 12px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.7; color: var(--ink); }
+  /* 휴대폰으로 한 건씩 보내기 (확정 안내 문자) */
+  .sms-manual { margin-top: 14px; border: 1.5px solid var(--navy); border-radius: 12px; padding: 10px 12px; }
+  .sms-manual summary { cursor: pointer; font-weight: 800; color: var(--navy); font-size: 15px; }
+  .sms-manual .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 10px 0 6px; font-size: 13px; }
+  .sms-manual .bar label { display: inline-flex; align-items: center; gap: 6px; }
+  .sms-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 60vh; overflow: auto; }
+  .sms-list li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .sms-list li.sent { background: var(--ok-bg); border-color: #BFE0CF; }
+  .sms-list .who { flex: 1; min-width: 0; font-size: 13px; line-height: 1.45; }
+  .sms-list .who b { font-size: 14px; }
+  .sms-list .who small { display: block; color: var(--mute); }
+  .sms-list .go { flex: none; min-height: 42px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--navy); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .sms-list li.sent .go { background: #fff; color: var(--ok); border: 1.5px solid var(--ok); }
+  .sms-list .undo { flex: none; border: 0; background: none; color: var(--mute); font-size: 12px; text-decoration: underline; cursor: pointer; }
   .cf-sum { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 14px; line-height: 1.6; }
   .cf-sum ul { margin: 2px 0 0; padding-left: 18px; font-weight: 700; }
   .cf-note { margin: 0 0 12px; font-size: 13px; line-height: 1.55; color: var(--mute); }
@@ -473,6 +487,14 @@
     <label class="f">픽업일<select id="smsDay"></select></label>
     <label class="f">매장<select id="smsStore"></select></label>
   </div>
+  <details class="sms-manual" style="margin:0 0 14px" id="smsManual">
+    <summary>휴대폰으로 한 건씩 보내기 (<span id="smsManualCount">0 / 0</span>)</summary>
+    <div class="bar">
+      <label><input type="checkbox" id="smsHideSent" checked> 보낸 건 숨기기</label>
+      <span class="hint" style="margin:0">위 조건(구분·상태·픽업일·매장)과 문구 그대로예요. [문자 열기]를 누르면 휴대폰 문자 앱이 열리고 ‘보냄’으로 표시돼요(이 기기에만 저장).</span>
+    </div>
+    <ul class="sms-list" id="smsList"></ul>
+  </details>
   <label class="f" style="margin-bottom:0">문자 문구 (대량 문자 사이트에 이 문구를 그대로 붙여넣어요)
     <textarea id="smsTpl" spellcheck="false"></textarea>
   </label>
@@ -1141,7 +1163,7 @@ function actionsFor(r) {
   switch (r.status) {
     case "requested":  return A("confirm", "확정", "main") + A("reschedule", "시간 조정 필요", "warn") + A("edit", "일시 변경") + A("note", "메모");
     case "reschedule": return A("confirm", "확정", "main") + A("edit", "일시 변경") + A("msgReschedule", "조정 문자(선택)") + A("note", "메모");
-    case "confirmed":  return A("pickup", "픽업 완료", "main") + A("noshow", "노쇼", "warn") + A("edit", "일시 변경") + A("msgConfirm", "확정 문자(선택)") + A("note", "메모");
+    case "confirmed":  return A("pickup", "픽업 완료", "main") + A("noshow", "노쇼", "warn") + A("edit", "일시 변경") + A("msgConfirm", "확정 문자(선택)") + (isMasterNow() && inXmas(r) ? A("msgNotice", noticeSent(r.id) ? "확정 안내 문자 ✓" : "확정 안내 문자", noticeSent(r.id) ? "ok" : "") : "") + A("note", "메모");
     default:           return A("note", "메모");
   }
 }
@@ -1168,6 +1190,7 @@ function card(r) {
       ${callMeta(r)}
       <dt>마케팅 수신</dt><dd>${r.consentMarketing ? "동의" : "미동의"}</dd>
       ${r.confirmSmsAt ? `<dt>확정 문자</dt><dd>${esc(fmtTs(r.confirmSmsAt))} 발송 확인</dd>` : ""}
+      ${isMasterNow() && noticeSent(r.id) ? `<dt>안내 문자</dt><dd>${esc(new Date(noticeSent(r.id)).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }))} 문자 앱 열림 (이 기기)</dd>` : ""}
     </dl>
     ${r.memo ? `<p class="memo">고객 요청: ${esc(r.memo)}</p>` : ""}
     ${r.storeNote ? `<p class="note">매장 메모: ${esc(r.storeNote)}</p>` : ""}
@@ -1206,6 +1229,7 @@ $("list").addEventListener("click", async (e) => {
       await saveStatus(r, "reschedule");
       toast("‘시간 조정 중’으로 옮겼어요. 매장 전화로 고객과 새 일시를 정해 주세요.");
     } else if (act === "msgConfirm") openMsg("confirmed", r);
+    else if (act === "msgNotice") openMsg("notice", r, "notice");
     else if (act === "msgReschedule") openMsg("reschedule", r);
     else if (act === "pickup") {
       await saveStatus(r, "picked_up"); toast("픽업 완료로 처리했어요");
@@ -1311,9 +1335,12 @@ function openMsg(kind, r, mode = "view") {
   $("msgHint").hidden = mode === "confirm";
   $("msgDone").disabled = true;
   $("msgDoneHint").hidden = false;
-  $("msgTitle").textContent = kind === "confirmed" ? "확정 문자 보내기" : "시간 조정 문자 보내기";
+  $("msgTitle").textContent = kind === "notice" ? "확정 안내 문자 보내기" : kind === "confirmed" ? "확정 문자 보내기" : "시간 조정 문자 보내기";
   $("msgTo").textContent = `받는 분: ${r.name} (${fmtPhone(r.phone)})`;
-  $("msgText").value = fill(MESSAGES[kind], r);
+  $("msgText").value = kind === "notice" ? noticeText(r) : fill(MESSAGES[kind], r);
+  $("msgHint").innerHTML = kind === "notice"
+    ? "‘픽업 안내 문자’ 창의 문구로 채워져요. ‘문자 앱 열기’를 누르면 <b>지금 쓰는 휴대폰 번호로</b> 보내지고, 이 예약에 ‘확정 안내 문자 ✓’가 표시돼요(이 기기에만 저장)."
+    : "문자는 선택 사항이에요. ‘문자 앱 열기’를 누르면 받는 사람과 문구가 채워진 채로 열리고, <b>지금 쓰는 휴대폰 번호로</b> 보내져요. PC에서는 ‘문구 복사’를 써 주세요.";
   $("msgSms").href = smsHref(r.phone, $("msgText").value);
   $("msgTel").href = `tel:${r.phone}`;
   $("msgDlg").showModal();
@@ -1323,6 +1350,7 @@ function openMsg(kind, r, mode = "view") {
 $("msgText").addEventListener("input", () => { if (msgRow) $("msgSms").href = smsHref(msgRow.phone, $("msgText").value); });
 const unlockDone = () => { if (msgMode === "confirm") { $("msgDone").disabled = false; $("msgDoneHint").hidden = true; } };
 $("msgSms").addEventListener("click", unlockDone);
+$("msgSms").addEventListener("click", () => { if (msgMode === "notice" && msgRow) { markNotice(msgRow.id, true); setTimeout(render, 300); } });
 $("msgCopy").onclick = async () => { await copyText($("msgText").value); toast("문구를 복사했어요"); unlockDone(); };
 $("msgDone").onclick = async () => {
   if (!msgRow || msgMode !== "confirm") return;
@@ -1340,6 +1368,7 @@ $("msgDone").onclick = async () => {
 };
 $("msgDlg").addEventListener("close", () => {
   if (msgMode === "confirm" && !confirmedNow) toast("아직 확정되지 않았어요 (문자 전송 확인 필요)");
+  if (msgMode === "notice") render();
   msgMode = "view";
 });
 
@@ -1683,6 +1712,7 @@ function smsRender() {
   $("smsPrev").innerHTML = list.slice(0, 2).map((r, i) => `<div><p class="to">미리보기 ${i + 1} · ${esc(r.name)} · ${esc(fmtPhone(r.phone))}</p><pre>${esc(texts[i])}</pre></div>`).join("")
     || `<p class="hint">조건에 맞는 예약이 없어요.</p>`;
   $("smsXlsx").disabled = $("smsCopyTable").disabled = !list.length;
+  smsListRender(list);
   return { list, texts };
 }
 function smsOpen() {
@@ -1697,6 +1727,41 @@ function smsOpen() {
   $("smsDlg").showModal();
 }
 $("smsBtn").onclick = smsOpen;
+
+/* 확정 안내 문자 — 휴대폰으로 한 건씩 (12/21). 보냄 표시는 이 기기(localStorage)에만 저장 */
+const NOTICE_KEY = "benson_notice_sent_v1";
+let noticeMap = {};
+try { noticeMap = JSON.parse(localStorage.getItem(NOTICE_KEY) || "{}") || {}; } catch (_) { noticeMap = {}; }
+function noticeSent(id) { return noticeMap[id] || 0; }
+function isMasterNow() { return Boolean(me && me.role === "master"); }
+function markNotice(id, on) {
+  if (on) noticeMap[id] = Date.now(); else delete noticeMap[id];
+  try { localStorage.setItem(NOTICE_KEY, JSON.stringify(noticeMap)); } catch (_) {}
+}
+function smsTplNow() { let t = ""; try { t = localStorage.getItem("benson_sms_tpl") || ""; } catch (_) {} return ($("smsTpl").value || t || SMS_DEFAULT); }
+function noticeText(r) { return smsFill(smsTplNow(), smsVars(r)); }
+function smsListRender(list) {
+  const hide = $("smsHideSent").checked;
+  const sent = list.filter((r) => noticeSent(r.id)).length;
+  $("smsManualCount").textContent = `보냄 ${sent} / ${list.length}`;
+  const shown = hide ? list.filter((r) => !noticeSent(r.id)) : list;
+  $("smsList").innerHTML = shown.slice(0, 600).map((r) => {
+    const on = noticeSent(r.id);
+    return `<li class="${on ? "sent" : ""}"><span class="who"><b>${esc(r.name)}</b> ${esc(fmtPhone(r.phone))}<small>${esc(pretty(r.pickupDate))} ${esc(r.pickupTime)} · ${esc(storeLabel(r.store))}</small></span>
+      <button type="button" class="go" data-notice="${esc(r.id)}">${on ? "다시 열기" : "문자 열기"}</button>${on ? `<button type="button" class="undo" data-unnotice="${esc(r.id)}">보냄 취소</button>` : ""}</li>`;
+  }).join("") || `<li><span class="who">${list.length ? "모두 보냈어요." : "조건에 맞는 예약이 없어요."}</span></li>`;
+}
+$("smsList").addEventListener("click", (e) => {
+  const go = e.target.closest("[data-notice]"), un = e.target.closest("[data-unnotice]");
+  const id = (go || un) && (go || un).dataset[go ? "notice" : "unnotice"];
+  const r = id && rows.find((x) => x.id === id);
+  if (!r) return;
+  if (un) { markNotice(id, false); smsRender(); return; }
+  markNotice(id, true);
+  window.location.href = smsHref(r.phone, noticeText(r));       // 휴대폰 문자 앱 열기
+  setTimeout(smsRender, 400);
+});
+$("smsHideSent").addEventListener("change", () => smsRender());
 ["smsScope", "smsStatus", "smsDay", "smsStore"].forEach((id) => $(id).addEventListener("change", smsRender));
 $("smsTpl").addEventListener("input", () => { try { localStorage.setItem("benson_sms_tpl", $("smsTpl").value); } catch (_) {} smsRender(); });
 $("smsReset").onclick = () => { $("smsTpl").value = SMS_DEFAULT; try { localStorage.removeItem("benson_sms_tpl"); } catch (_) {} smsRender(); };
