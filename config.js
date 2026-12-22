@@ -278,12 +278,19 @@ export const OURHOME = {
 export const ourhomePlace = (store) => OURHOME.places.find((p) => p.store === store) || null;
 
 // 아워홈 페이지 동의서 — 수집 항목에 소속 사업부·팀이 더해져 버전을 따로 둡니다 (문구를 바꾸면 version도 바꿔 주세요)
+// 12/22: 수집 주체를 ㈜아워홈으로 변경 (이전 버전 2026-12-14.ourhome2 = ㈜베러스쿱크리머리)
+//        제3자 제공에서 수집 주체와 같아지는 '회사' 항목은 빼고 ㈜넥스트픽만 남김 — 법무 검토 결과에 따라 다시 조정
+const OURHOME_COMPANY = "㈜아워홈";
 export const OURHOME_PRIVACY = {
   ...PRIVACY,
-  version: "2026-12-14.ourhome2",
+  version: "2026-12-22.ourhome3",
+  company: OURHOME_COMPANY,
+  intro: `${OURHOME_COMPANY}은 「개인정보 보호법」에 따라 고객님의 개인정보를 수집·이용하기 전에 동의를 받고 있습니다. 아래 내용을 자세히 읽어 보신 후 동의 여부를 선택해 주세요. 개인정보는 ${OURHOME_COMPANY}이 수집·이용합니다.`,
   collect: {
     ...PRIVACY.collect,
     items: "소속 사업부, 소속 팀, 이름, 휴대폰번호, 픽업 장소, 픽업 희망 일시, 주문 상품·수량, 요청사항(초·이동 시간 포함)"
   },
-  thirdParty: PRIVACY.thirdParty.map((tp) => ({ ...tp, items: "소속 사업부, 소속 팀, 이름, 휴대폰번호, 픽업 장소, 픽업 희망 일시, 주문 상품·수량" }))
+  thirdParty: PRIVACY.thirdParty
+    .filter((tp) => tp.recipient !== COMPANY)
+    .map((tp) => ({ ...tp, items: "소속 사업부, 소속 팀, 이름, 휴대폰번호, 픽업 장소, 픽업 희망 일시, 주문 상품·수량" }))
 };
