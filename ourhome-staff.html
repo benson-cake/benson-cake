@@ -63,8 +63,15 @@
 
   .card { background: var(--paper); border-radius: 14px; padding: 16px; margin: 0 0 12px; border: 2px solid transparent; }
   .card.paid { border-color: #BFE0CF; }
+  .card.picked { background: #F6F8FB; border-color: #C9D5E3; }
+  .card.picked .name, .card.picked .org, .card.picked .meta { opacity: .7; }
+  .badge.picked { background: var(--navy); color: #fff; margin-left: 6px; }
+  .pickup { width: 100%; margin-top: 8px; padding: 15px; border: 0; border-radius: 12px; background: var(--navy); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
+  .pickup:disabled { opacity: .6; }
+  .done.pk { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #E7EDF5; color: var(--navy); }
   .row1 { display: flex; align-items: center; gap: 10px; }
   .name { font-size: 21px; font-weight: 900; }
+  .badges { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
   .badge { margin-left: auto; padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; }
   .badge.unpaid { background: var(--red-bg); color: var(--red); }
   .badge.paid { background: var(--ok-bg); color: var(--ok); }
@@ -163,6 +170,7 @@
     <div class="slots">
       <div class="slot-row" id="dayChips" role="group" aria-label="픽업일 선택"></div>
       <div class="slot-row" id="timeChips" role="group" aria-label="픽업 시간 선택"></div>
+      <div class="slot-row" id="pkChips" role="group" aria-label="픽업(수령) 여부 선택"></div>
     </div>
   </div>
   <p class="sum" id="sum"></p>
@@ -260,6 +268,7 @@ import * as CFG from "./config.js";
 /* 아워홈 현장 결제 확인 — 고객이 결제 완료 화면을 보여 주면 근무자가 [결제 완료 처리]
    로그인 가능: 본사(master) · 아워홈 현장(field) · 매장(store, 자기 매장 픽업 건만)
    기록: reservations/{id}.prepaid = true, prepaidAt, updatedAt, updatedBy (관리자 화면 '사전결제 완료'와 같은 값)
+   12/23: 픽업 완료 처리·취소(status picked_up — 관리자 화면과 같은 값), 수령 필터(픽업 전/완료), 묶음 머리줄에 픽업 완료 n/전체
    12/21: 현장 수기 등록(본사·아워홈 현장 계정) — source "field", 카드에 '현장 등록' 표시
    12/21: 픽업일·시간 버튼으로 거르기(처음엔 오늘), 날짜·시간별로 묶어 인원·케이크 수 표시, 시간·이름순 정렬
    12/17: 카드에 예약자 휴대폰 번호 전체 표시(누르면 전화), 휴대폰 번호 전체로도 검색
@@ -293,7 +302,7 @@ const app = initializeApp(CFG.firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 let me = null, rows = [], unsub = null;
-const state = { q: "", f: "all", place: "", day: null, time: "all" };   // day: null이면 처음 그릴 때 오늘(픽업일이면) 또는 전체
+const state = { q: "", f: "all", place: "", day: null, time: "all", pk: "all" };   // pk: all | todo(픽업 전) | done(픽업 완료)   // day: null이면 처음 그릴 때 오늘(픽업일이면) 또는 전체
 
 function show(view) { ["loginView", "deniedView", "appView"].forEach((v) => { $(v).hidden = v !== view; }); $("logoutBtn").hidden = view === "loginView"; }
 
@@ -373,6 +382,8 @@ function ohTimes(list) {
   return out.sort((a, b) => (/^\d/.test(a) ? a : "99" + a).localeCompare(/^\d/.test(b) ? b : "99" + b));
 }
 const payOk = (r) => state.f === "paid" ? r.prepaid : state.f === "unpaid" ? !r.prepaid : true;
+const isPicked = (r) => r.status === "picked_up";
+const pkOk = (r) => state.pk === "done" ? isPicked(r) : state.pk === "todo" ? !isPicked(r) : true;
 const cakeSum = (list) => {
   const m = new Map(); list.forEach((r) => itemsOf(r).forEach((i) => m.set(i.name, (m.get(i.name) || 0) + (Number(i.qty) || 0))));
   const short = (n) => n.replace(/ 스트로베리 기프트박스$/, "").replace(/^초콜릿무스 /, "");
@@ -390,25 +401,32 @@ function render() {
   const inTime = (r) => state.time === "all" || r.pickupTime === state.time;
 
   // 버튼 숫자: 서로 다른 필터는 모두 반영 (예: 날짜 버튼 숫자 = 장소·검색·결제 상태 반영)
-  const dayCount = (d) => base.filter((r) => payOk(r) && (d === "all" || r.pickupDate === d)).length;
+  const dayCount = (d) => base.filter((r) => payOk(r) && pkOk(r) && (d === "all" || r.pickupDate === d)).length;
   $("dayChips").innerHTML = `<span class="lbl">날짜</span>` + ["all", ...days].map((d) => {
     const n = dayCount(d);
     return `<button type="button" class="slot${state.day === d ? " on" : ""}${n ? "" : " zero"}" data-day="${d}" aria-pressed="${state.day === d}">${d === "all" ? "전체" : esc(prettyDate(d))}${d === today ? '<span class="today">오늘</span>' : ""}<b>${n}</b></button>`;
   }).join("");
-  const timeCount = (t) => base.filter((r) => payOk(r) && inDay(r) && (t === "all" || r.pickupTime === t)).length;
+  const timeCount = (t) => base.filter((r) => payOk(r) && pkOk(r) && inDay(r) && (t === "all" || r.pickupTime === t)).length;
   $("timeChips").innerHTML = `<span class="lbl">시간</span>` + ["all", ...times].map((t) => {
     const n = timeCount(t);
     return `<button type="button" class="slot${state.time === t ? " on" : ""}${n ? "" : " zero"}" data-time="${esc(t)}" aria-pressed="${state.time === t}">${t === "all" ? "전체" : esc(t)}<b>${n}</b></button>`;
   }).join("");
 
   const slotRows = base.filter((r) => inDay(r) && inTime(r));            // 장소·검색·날짜·시간
-  const paid = slotRows.filter((r) => r.prepaid), unpaid = slotRows.filter((r) => !r.prepaid);
-  $("cAll").textContent = slotRows.length; $("cPaid").textContent = paid.length; $("cUnpaid").textContent = unpaid.length;
-  const list = slotRows.filter(payOk).sort((a, b) =>
+  const payBase = slotRows.filter(pkOk);
+  const paid = payBase.filter((r) => r.prepaid), unpaid = payBase.filter((r) => !r.prepaid);
+  $("cAll").textContent = payBase.length; $("cPaid").textContent = paid.length; $("cUnpaid").textContent = unpaid.length;
+  // 수령(픽업) 버튼: 결제 상태 필터 반영
+  const pkBase = slotRows.filter(payOk);
+  const pkN = { all: pkBase.length, todo: pkBase.filter((r) => !isPicked(r)).length, done: pkBase.filter(isPicked).length };
+  $("pkChips").innerHTML = `<span class="lbl">수령</span>` + [["all", "전체"], ["todo", "픽업 전"], ["done", "픽업 완료"]].map(([k, lb]) =>
+    `<button type="button" class="slot${state.pk === k ? " on" : ""}${pkN[k] ? "" : " zero"}" data-pk="${k}" aria-pressed="${state.pk === k}">${lb}<b>${pkN[k]}</b></button>`).join("");
+  const list = slotRows.filter((r) => payOk(r) && pkOk(r)).sort((a, b) =>
     (a.pickupDate || "").localeCompare(b.pickupDate || "") || (a.pickupTime || "").localeCompare(b.pickupTime || "") || (a.name || "").localeCompare(b.name || "", "ko"));
   const cs = cakeSum(list);
   const scope = `${state.day === "all" ? "전체 날짜" : prettyDate(state.day)}${state.time === "all" ? "" : " " + state.time}`;
-  $("sum").textContent = `${scope} · ${list.length}명 · 케이크 ${cs.total}개${cs.text ? ` (${cs.text})` : ""}  /  결제 완료 ${paid.length} · 결제 전 ${unpaid.length}`
+  const pickedN = list.filter(isPicked).length;
+  $("sum").textContent = `${scope} · ${list.length}명 · 케이크 ${cs.total}개${cs.text ? ` (${cs.text})` : ""}  /  픽업 완료 ${pickedN} · 남음 ${list.length - pickedN}  /  결제 완료 ${paid.length} · 결제 전 ${unpaid.length}`
     + (rows.length - live.length ? `  (취소 ${rows.length - live.length}건 제외)` : "");
   if (!list.length) {
     const elsewhere = base.filter(payOk).length;
@@ -421,14 +439,16 @@ function render() {
   list.forEach((r) => { const k = `${r.pickupDate}|${r.pickupTime}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
   $("list").innerHTML = [...groups.entries()].map(([k, g]) => {
     const [d, t] = k.split("|"), c = cakeSum(g);
-    return `<h3 class="slot-h">${esc(prettyDate(d))} ${esc(t)}<span>${g.length}명 · 케이크 ${c.total}개${c.text ? ` (${esc(c.text)})` : ""}</span></h3>` + g.map(cardHtml).join("");
+    const gp = g.filter(isPicked).length;
+    return `<h3 class="slot-h">${esc(prettyDate(d))} ${esc(t)}<span>${g.length}명 · 케이크 ${c.total}개${c.text ? ` (${esc(c.text)})` : ""} · 픽업 완료 ${gp}/${g.length}</span></h3>` + g.map(cardHtml).join("");
   }).join("");
 }
 function cardHtml(r) {
     const items = itemsOf(r).map((i) => `${esc(i.name)} ${esc(i.qty)}개`).join("<br>");
-    return `<article class="card${r.prepaid ? " paid" : ""}">
+    const picked = isPicked(r);
+    return `<article class="card${r.prepaid ? " paid" : ""}${picked ? " picked" : ""}">
       <div class="row1"><span class="name">${esc(r.name)}${r.source === "field" ? '<span class="src-badge">현장 등록</span>' : ""}</span>
-        <span class="badge ${r.prepaid ? "paid" : "unpaid"}">${r.prepaid ? "결제 완료" : "결제 전"}</span></div>
+        <span class="badges"><span class="badge ${r.prepaid ? "paid" : "unpaid"}">${r.prepaid ? "결제 완료" : "결제 전"}</span>${picked ? '<span class="badge picked">픽업 완료</span>' : ""}</span></div>
       <p class="org">${esc(orgOf(r))}</p>
       <dl class="meta">
         <dt>케이크</dt><dd>${items}</dd>
@@ -440,6 +460,9 @@ function cardHtml(r) {
       <div class="act">${r.prepaid
         ? `<div class="done"><span>결제 완료 처리 ${esc(stamp(r.prepaidAt))}${r.updatedBy ? ` · ${esc(r.updatedBy)}` : ""}</span><button type="button" class="undo" data-undo="${esc(r.id)}">되돌리기</button></div>`
         : `<button type="button" class="pay" data-pay="${esc(r.id)}">결제 완료 처리</button>`}
+        ${picked
+          ? `<div class="done pk"><span>픽업 완료 ${esc(stamp(r.updatedAt))}${r.updatedBy ? ` · ${esc(r.updatedBy)}` : ""}</span><button type="button" class="undo" data-unpickup="${esc(r.id)}">픽업 취소</button></div>`
+          : `<button type="button" class="pickup" data-pickup="${esc(r.id)}">픽업 완료</button>`}
         ${canEdit() ? `<div class="sub-act"><button type="button" data-edit="${esc(r.id)}">수정</button><button type="button" class="del" data-del="${esc(r.id)}">삭제</button></div>` : ""}</div>
       ${r.editedAt ? `<p class="edited">정보 수정 ${esc(stamp(r.editedAt))}${r.editedBy ? ` · ${esc(r.editedBy)}` : ""}</p>` : ""}
     </article>`;
@@ -461,6 +484,14 @@ let target = null;
 $("list").addEventListener("click", async (e) => {
   const pay = e.target.closest("[data-pay]"), undo = e.target.closest("[data-undo]");
   const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  const pu = e.target.closest("[data-pickup]"), unpu = e.target.closest("[data-unpickup]");
+  if (pu || unpu) {
+    const r = rows.find((x) => x.id === (pu ? pu.dataset.pickup : unpu.dataset.unpickup)); if (!r) return;
+    if (pu && !r.prepaid && !confirm(`${r.name}(${orgOf(r)}) 님은 아직 '결제 전'이에요. 결제를 확인하지 않고 픽업 완료로 처리할까요?`)) return;
+    if (unpu && !confirm(`${r.name}(${orgOf(r)}) 님의 픽업 완료를 취소할까요?`)) return;
+    await setPickup(r, !!pu, pu || unpu);
+    return;
+  }
   if (ed) { openEdit(ed.dataset.edit); return; }
   if (del) { openDelete(del.dataset.del); return; }
   if (pay) {
@@ -484,6 +515,24 @@ $("dlgYes").onclick = async () => {
   $("dlgYes").disabled = false;
   if (ok) { $("payDlg").close(); target = null; }
 };
+/* 픽업 완료 처리·취소 (12/23) — 관리자 화면과 같은 값(status = picked_up)이라 케이크 사전예약 관리에도 그대로 '픽업 완료'로 보임.
+   취소하면 '확인 필요'(requested)로 되돌림. 고객용 상태(publicStatus)도 같이 바꿈. */
+async function setPickup(r, on, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const ts = serverTimestamp(), status = on ? "picked_up" : "requested";
+    const b = writeBatch(db);
+    b.update(doc(db, "reservations", r.id), { status, updatedAt: ts, updatedBy: me.email || me.uid });
+    const ps = await getDoc(doc(db, "publicStatus", r.id)).catch(() => null);
+    if (ps && ps.exists()) b.update(doc(db, "publicStatus", r.id), { status, updatedAt: ts });
+    await b.commit();
+    toast(on ? `${r.name} 님 픽업 완료` : `${r.name} 님 픽업 완료를 취소했어요`);
+  } catch (err) {
+    console.error(err);
+    alert("저장하지 못했어요. 인터넷 연결과 계정 권한(보안 규칙 게시 여부)을 확인해 주세요.");
+  } finally { if (btn) btn.disabled = false; }
+}
+$("pkChips").addEventListener("click", (e) => { const b = e.target.closest("[data-pk]"); if (!b) return; state.pk = b.dataset.pk; render(); });
 async function save(id, paid, btn) {
   if (btn) btn.disabled = true;
   try {
