@@ -175,6 +175,15 @@ td.r,th.r{text-align:right}
 .item-body textarea{min-height:56px}
 .only-flag .item.plain{display:none}
 .ro-note{white-space:pre-wrap;font-size:14px;background:#F8F9FB;border-radius:8px;padding:8px 10px;margin-top:8px}
+.issues{margin:10px 0 0 34px;padding:10px;border:1.5px solid #F2C9C9;border-radius:10px;background:#FFF8F8}
+.issues .iss-h{font-size:13px;font-weight:700;color:var(--no);margin-bottom:8px}
+.iss-row{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:6px;margin-bottom:10px}
+.iss-row select{grid-column:1}.iss-row input{grid-column:1}.iss-row .iss-x{grid-column:2;grid-row:1/span 2}
+@media (min-width:700px){.iss-row{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 36px;margin-bottom:6px}.iss-row input{grid-column:2;grid-row:1}.iss-row .iss-x{grid-column:3;grid-row:1}}
+.iss-row .in{min-height:40px;padding:6px 8px;font-size:14px}
+.iss-x{border:0;background:transparent;font-size:20px;color:var(--muted);cursor:pointer}
+.ro-issues{margin:8px 0 0 34px;font-size:14px;background:#FFF4F4;border-radius:8px;padding:8px 10px}
+.ro-issues div+div{margin-top:3px}
 .ro-result{margin:10px 0 0 34px;font-weight:700;color:var(--muted)}
 .ro-result.y{color:var(--yes)}
 .ro-result.n{color:var(--no)}
@@ -277,14 +286,29 @@ const STORE_LOGIN_DOMAIN = FIREBASE_CONFIG.authDomain || "benson-inspect.firebas
 const CHECKLISTS = {
   /* SV용 점검 (기존 QSC) */
   qsc: {
-    key: "qsc", label: "QSC 점검", short: "QSC", version: "QSC-2026-12b", special: true,
+    key: "qsc", label: "QSC 점검", short: "QSC", version: "QSC-2026-12c", special: true,
     yWord: "준수", nWord: "미흡", rateWord: "준수율",
     cats: [
+      { key: "ALL", label: "전 매장 확인 (하루 첫 점검)", badge: "전" },
       { key: "Q", label: "품질", badge: "Q" },
       { key: "S", label: "서비스", badge: "S" },
       { key: "C", label: "청결", badge: "C" }
     ],
     items: [
+      // 2026-12-29 추가: 전 매장 확인. daily = SV별로 하루(점검일) 첫 점검에만 나옴, scope all = 방문 매장 준수율에서 빠짐.
+      // 미흡이면 미흡한 매장(+메뉴)을 적어야 제출됩니다(issues).
+      { no: 17, cat: "ALL", type: "yn", since: "QSC-2026-12c", daily: true, scope: "all", title: "전 매장 POS 오픈 확인", short: "POS 오픈(전 매장)",
+        criteria: "담당 전 매장이 POS를 정상적으로 오픈했는가?",
+        issues: { what: "내용", ph: "내용 (예: 11시 미오픈, 전화 확인)", menuRequired: false } },
+      { no: 18, cat: "ALL", type: "yn", since: "QSC-2026-12c", daily: true, scope: "all", title: "품절·숨김 메뉴 확인 (배민)", short: "품절·숨김(배민)",
+        criteria: "담당 전 매장의 배달의민족에 품절 또는 숨김 처리된 플레이버나 제품이 없는가?",
+        issues: { what: "메뉴", ph: "품절·숨김 메뉴 (예: 피스타치오)", menuRequired: true } },
+      { no: 19, cat: "ALL", type: "yn", since: "QSC-2026-12c", daily: true, scope: "all", title: "품절·숨김 메뉴 확인 (쿠팡이츠)", short: "품절·숨김(쿠팡이츠)",
+        criteria: "담당 전 매장의 쿠팡이츠에 품절 또는 숨김 처리된 플레이버나 제품이 없는가?",
+        issues: { what: "메뉴", ph: "품절·숨김 메뉴 (예: 피스타치오)", menuRequired: true } },
+      { no: 20, cat: "ALL", type: "yn", since: "QSC-2026-12c", daily: true, scope: "all", title: "품절·숨김 메뉴 확인 (POS·키오스크)", short: "품절·숨김(POS)",
+        criteria: "담당 전 매장의 POS와 키오스크에 품절 또는 숨김 처리된 플레이버나 제품이 없는가?",
+        issues: { what: "메뉴", ph: "품절·숨김 메뉴 (예: 키오스크 - 딸기 케이크)", menuRequired: true } },
       { no: 1,  cat: "Q", type: "yn", title: "중량",        criteria: "싱글컵 100g, 더블컵 120g 중량을 준수하여 판매하고 있는가?" },
       { no: 2,  cat: "Q", type: "yn", title: "기기관리",    criteria: "냉동고에 과도한 성에, 얼음 결정, 이물 등 이상이 없는가?" },
       { no: 3,  cat: "Q", type: "yn", title: "제공 품질",   criteria: "정해진 스쿱 형태와 담음새를 준수하고, 다른 플레이버가 혼입되지 않도록 제공하는가?" },
@@ -296,13 +320,13 @@ const CHECKLISTS = {
       // since: 이 버전부터 들어감, until: 이 버전까지만 씀. 점검은 만들 때의 버전 문항으로 계속 보입니다.
       { no: 13, cat: "S", type: "yn", since: "QSC-2026-12", until: "QSC-2026-12", title: "품절 메뉴",   // 2026-12-14 하루만 쓴 통합 문항 → 아래 3개로 나눔
         criteria: "배달의민족·쿠팡이츠 및 POS·키오스크에 품절 처리된 플레이버나 제품이 없는가?" },
-      { no: 14, cat: "S", type: "yn", since: "QSC-2026-12b", title: "품절·숨김 메뉴 (배민)", short: "품절·숨김(배민)",
+      { no: 14, cat: "S", type: "yn", since: "QSC-2026-12b", until: "QSC-2026-12b", title: "품절·숨김 메뉴 (배민)", short: "품절·숨김(배민)",
         criteria: "배달의민족에 품절 또는 숨김 처리된 플레이버나 제품이 없는가?",
         ph: "미흡 시 품절·숨김 메뉴 (예: 피스타치오, 딸기 케이크)" },
-      { no: 15, cat: "S", type: "yn", since: "QSC-2026-12b", title: "품절·숨김 메뉴 (쿠팡이츠)", short: "품절·숨김(쿠팡이츠)",
+      { no: 15, cat: "S", type: "yn", since: "QSC-2026-12b", until: "QSC-2026-12b", title: "품절·숨김 메뉴 (쿠팡이츠)", short: "품절·숨김(쿠팡이츠)",
         criteria: "쿠팡이츠에 품절 또는 숨김 처리된 플레이버나 제품이 없는가?",
         ph: "미흡 시 품절·숨김 메뉴 (예: 피스타치오, 딸기 케이크)" },
-      { no: 16, cat: "S", type: "yn", since: "QSC-2026-12b", title: "품절·숨김 메뉴 (POS·키오스크)", short: "품절·숨김(POS)",
+      { no: 16, cat: "S", type: "yn", since: "QSC-2026-12b", until: "QSC-2026-12b", title: "품절·숨김 메뉴 (POS·키오스크)", short: "품절·숨김(POS)",
         criteria: "POS와 키오스크에 품절 또는 숨김 처리된 플레이버나 제품이 없는가?",
         ph: "미흡 시 품절·숨김 메뉴 (예: 키오스크 - 딸기 케이크)" },
       { no: 8,  cat: "C", type: "yn", title: "개인 위생",   criteria: "손 씻기, 복장 착용 등 내부 개인 위생 기준을 준수하고 있는가?" },
@@ -402,14 +426,20 @@ const kindOf = d => (d && d.kind) || "qsc";
 /* 점검표: 점검을 만들 때의 버전 기준. 나중에 추가한 문항(since)은 그 버전 이후 점검에만 들어갑니다. */
 const _clByVer = {};
 const inVer = (c, v) => (!c.since || v >= c.since) && (!c.until || v <= c.until);
-function CLv(base, v) {
-  if (base.items.every(c => inVer(c, v))) return base;
-  const k = base.key + "|" + v;
-  return _clByVer[k] || (_clByVer[k] = { ...base, items: base.items.filter(c => inVer(c, v)) });
+/* daily 문항(전 매장 확인)은 그날 첫 점검(daily: true)에만 들어갑니다. */
+const applies = (c, v, daily) => inVer(c, v) && (!c.daily || daily);
+function CLv(base, v, daily = true) {
+  if (base.items.every(c => applies(c, v, daily))) return base;
+  const k = base.key + "|" + v + "|" + (daily ? 1 : 0);
+  return _clByVer[k] || (_clByVer[k] = { ...base, items: base.items.filter(c => applies(c, v, daily)) });
 }
-const CL = d => { const base = CHECKLISTS[kindOf(d)] || CHECKLISTS.qsc; return CLv(base, d?.checklistVersion || ""); };
-/* 지금 새로 만드는 점검의 문항 */
-const curCL = kind => CLv(CHECKLISTS[kind], CHECKLISTS[kind].version);
+const CL = d => { const base = CHECKLISTS[kindOf(d)] || CHECKLISTS.qsc; return CLv(base, d?.checklistVersion || "", d?.daily === true); };
+/* 지금 새로 만드는 점검의 문항 (daily=false면 전 매장 확인 문항 제외) */
+const curCL = (kind, daily = true) => CLv(CHECKLISTS[kind], CHECKLISTS[kind].version, daily);
+const hasDaily = kind => curCL(kind, true).items.some(c => c.daily);
+/* 전 매장 확인 문항: 방문 매장의 준수율·미흡 목록에는 넣지 않음 */
+const isAllScope = c => c.scope === "all";
+const issueRows = it => (it?.issues || []).filter(x => x && (x.storeId || String(x.menu || "").trim()));
 /* 현황·엑셀용: 지금 문항 + 목록의 예전 점검에만 있는 문항 (기록이 있을 때만) */
 const usedCL = (kind, docs) => {
   const base = CHECKLISTS[kind], cur = curCL(kind);
@@ -435,6 +465,11 @@ function itemOf(doc, key) {
 function missingOf(c, it = {}) {
   const m = [];
   if (isYN(c) && !it.r) m.push("Y/N 선택");
+  if (c.issues && it.r === "N") {   // 미흡이면 미흡한 매장(+메뉴)을 적어야 함
+    const rows = issueRows(it);
+    if (!rows.some(x => x.storeId) || rows.some(x => !x.storeId)) m.push("미흡 매장 선택");
+    else if (c.issues.menuRequired && rows.some(x => !String(x.menu || "").trim())) m.push("품절·숨김 메뉴 기재");
+  }
   if (c.note === "required" && !String(it.note || "").trim()) m.push("내용 기재");
   if (c.photo === "required" && !(it.photos || []).length) m.push("사진");
   return m;
@@ -447,13 +482,14 @@ function itemClass(c, it = {}) {
   return "done";
 }
 function summarize(items, cl) {
-  let y = 0, n = 0, yn = 0, done = 0;
+  let y = 0, n = 0, yn = 0, done = 0, aN = 0;
   cl.items.forEach(c => {
     const it = items?.[c.no] || {};
-    if (isYN(c)) { yn++; if (it.r === "Y") y++; else if (it.r === "N") n++; }
+    if (isAllScope(c)) { if (it.r === "N") aN++; }   // 전 매장 확인은 방문 매장 준수율에서 제외
+    else if (isYN(c)) { yn++; if (it.r === "Y") y++; else if (it.r === "N") n++; }
     if (itemDone(c, it)) done++;
   });
-  return { y, n, yn, done, answered: done, total: cl.items.length, rate: yn ? Math.round(y / yn * 100) : null };
+  return { y, n, yn, done, answered: done, total: cl.items.length, rate: yn ? Math.round(y / yn * 100) : null, aN };
 }
 const sumOf = d => summarize(d.items, CL(d));
 function photoCount(doc) {
@@ -461,7 +497,7 @@ function photoCount(doc) {
   CL(doc).items.forEach(c => { k += (doc.items?.[c.no]?.photos || []).length; });
   return k;
 }
-const nTitles = doc => CL(doc).items.filter(c => isYN(c) && doc.items?.[c.no]?.r === "N").map(shortOf);
+const nTitles = doc => CL(doc).items.filter(c => isYN(c) && !isAllScope(c) && doc.items?.[c.no]?.r === "N").map(shortOf);
 /* 매장 계정(점장·매니저)이 직접 쓴 매장용 점검인가. SV·마스터가 매장용 문항으로 쓴 점검과 구분합니다. */
 const isStoreSelf = d => kindOf(d) === "store" && (d.authorRole || "store") === "store";
 const kindChip = d => `<span class="chip kind ${kindOf(d)}">${esc(CL(d).short)}</span>`;
@@ -786,10 +822,19 @@ function createDemoApi() {
   const mkQ = (code, dayOffset, pattern, status = "submitted") => {
     const d = new Date(now); d.setDate(now.getDate() - dayOffset);
     const doc = base(code, d, db.stores[code].svUid, "qsc", status);
-    const cl = curCL("qsc"); const items = emptyItems(cl);
-    cl.items.forEach((c, i) => { items[c.no].r = pattern[i] === "n" ? "N" : "Y"; });
-    const n1 = cl.items.find((c, i) => pattern[i] === "n");
+    // 같은 SV의 그날 첫 점검에만 전 매장 확인 문항
+    doc.daily = !Object.values(db.inspections).some(x => x.kind === "qsc" && x.svUid === doc.svUid && x.visitDate === doc.visitDate && x.daily);
+    const plain = curCL("qsc", false), cl = curCL("qsc", doc.daily); const items = emptyItems(cl);
+    plain.items.forEach((c, i) => { items[c.no].r = pattern[i] === "n" ? "N" : "Y"; });
+    const n1 = plain.items.find((c, i) => pattern[i] === "n");
     if (n1) { items[n1.no].note = "기준 미달 확인, 점장에게 즉시 개선 요청함."; items[n1.no].photos = [ph("예시 사진")]; }
+    if (doc.daily) cl.items.filter(c => c.daily).forEach(c => {
+      items[c.no].r = "Y";
+      if (c.no === 18 && dayOffset % 3 === 1) {   // 예시: 배민 품절 1건
+        const other = Object.values(db.stores).find(x => x.svUid === doc.svUid && x.code !== code) || db.stores[code];
+        items[c.no].r = "N"; items[c.no].issues = [{ storeId: other.code, storeName: other.name, menu: "피스타치오 품절" }];
+      }
+    });
     doc.items = items; doc.summary = summarize(items, cl);
     if (code === "BSC0009") doc.special.note = "출입문 자동문 센서 오작동, 시설팀 접수 필요.";
     if (status === "approved") approve(doc);
@@ -1246,7 +1291,7 @@ async function viewNew() {
     ${active.length ? `<div class="panel">
       <div class="f" style="margin-top:0">점검표</div>
       <div class="picks" role="radiogroup" aria-label="점검표 선택">
-        ${pick("qsc", "SV용 점검 (QSC)", `품질·서비스·청결 ${curCL("qsc").items.length}문항 · 준수/미흡`)}
+        ${pick("qsc", "SV용 점검 (QSC)", `품질·서비스·청결 ${curCL("qsc", false).items.length}문항 · 하루 첫 점검엔 전 매장 확인 ${curCL("qsc").items.length - curCL("qsc", false).items.length}문항 추가`)}
         ${pick("store", "매장용 점검", `점장·매니저 점검표 ${curCL("store").items.length}문항 · 사진 필수 문항 포함`)}
       </div>
       <label class="f" for="st">매장</label>
@@ -1278,13 +1323,19 @@ async function viewNew() {
   });
 }
 
-function createInspectionFor(st, vd, kind) {
-  const cl = curCL(kind);
+async function createInspectionFor(st, vd, kind) {
+  // SV·마스터의 그날(점검일) 첫 점검에만 전 매장 확인 문항을 넣습니다. 같은 날 이미 넣은 점검이 있으면 빼고 만듭니다.
+  let daily = false;
+  if (hasDaily(kind) && !isStoreUser()) {
+    const mine = await api.listMyInspections(S.me.uid);
+    daily = !mine.some(d => kindOf(d) === kind && d.visitDate === vd && d.daily === true);
+  }
+  const cl = curCL(kind, daily);
   return api.createInspection({
     kind, storeId: st.id, storeCode: st.code || st.id, storeName: st.name, storeSvUid: st.svUid || "",
     svUid: S.me.uid, svName: S.me.name || S.user.email || "", authorRole: myRole(), authorPosition: S.me.position || "",
     visitDate: vd, visitMonth: vd.slice(0, 7), status: "draft", returned: false,
-    items: emptyItems(cl), special: { note: "", photos: [] }, summary: summarize({}, cl), checklistVersion: cl.version
+    items: emptyItems(cl), special: { note: "", photos: [] }, summary: summarize({}, cl), checklistVersion: cl.version, daily
   });
 }
 
@@ -1486,6 +1537,8 @@ async function viewInspection(id, editReq = false) {
   const cl = CL(doc);
   doc.items = doc.items || emptyItems(cl);
   doc.special = doc.special || { note: "", photos: [] };
+  const issueItems = cl.items.filter(c => c.issues);
+  if (issueItems.length) await loadStores();   // 미흡 매장 선택용 (10분 동안 다시 읽지 않음)
   const own = ownsDoc(doc);
   const ownDraft = own && doc.status === "draft";
   const masterEdit = isMaster() && editReq && !ownDraft;   // 마스터 직접 수정 모드
@@ -1507,13 +1560,38 @@ async function viewInspection(id, editReq = false) {
     return tiles + pending + add;
   };
 
+  /* 전 매장 확인: 미흡한 매장·메뉴 입력칸 */
+  const storeOpts = sel => {
+    const act = S.stores.filter(s => s.active !== false);
+    const mine = byName(act.filter(isMyStore)), others = byName(act.filter(s => !isMyStore(s)));
+    const o = s => `<option value="${esc(s.id)}" ${s.id === sel ? "selected" : ""}>${esc(s.name)}</option>`;
+    return `<option value="">매장 선택</option>` + (mine.length
+      ? `<optgroup label="담당 매장">${mine.map(o).join("")}</optgroup><optgroup label="다른 매장">${others.map(o).join("")}</optgroup>`
+      : byName(act).map(o).join(""));
+  };
+  const issuesHtml = c => {
+    const it = itemOf(doc, c.no);
+    if (!(it.issues || []).length) it.issues = [{ storeId: "", storeName: "", menu: "" }];
+    return `<div class="iss-h">${esc(cl.nWord)}한 매장${c.issues.menuRequired ? "과 품절·숨김 메뉴" : ""}를 적어 주세요</div>
+      ${it.issues.map((x, i) => `<div class="iss-row">
+        <select class="in" data-iss="${c.no}:${i}:store" aria-label="${esc(cl.nWord)} 매장 ${i + 1}">${storeOpts(x.storeId)}</select>
+        <input class="in" data-iss="${c.no}:${i}:menu" value="${esc(x.menu || "")}" placeholder="${esc(c.issues.ph)}" aria-label="${esc(c.issues.what)} ${i + 1}">
+        <button type="button" class="iss-x" data-issx="${c.no}:${i}" aria-label="${i + 1}번째 매장 지우기">×</button></div>`).join("")}
+      <button type="button" class="btn sm" data-issadd="${c.no}">+ 매장 추가</button>`;
+  };
+  const roIssues = (c, it) => {
+    const rows = it.r === "N" ? issueRows(it) : [];
+    return rows.length ? `<div class="ro-issues">${rows.map(x => `<div>· <b>${esc(x.storeName || storeById(x.storeId)?.name || "매장 미선택")}</b>${x.menu ? ` — ${esc(x.menu)}` : ""}</div>`).join("")}</div>` : "";
+  };
+
   const reqTags = (c, it) => {
     const t = [];
+    if (c.issues && it.r === "N") { const ok = !missingOf(c, it).length; t.push(`<span class="req ${ok ? "ok" : ""}">${esc(cl.nWord)} 매장${c.issues.menuRequired ? "·메뉴" : ""} 기재 필수${ok ? " ✓" : ""}</span>`); }
     if (c.note === "required") { const ok = !!String(it.note || "").trim(); t.push(`<span class="req ${ok ? "ok" : ""}">내용 필수${ok ? " ✓" : ""}</span>`); }
     if (c.photo === "required") { const k = (it.photos || []).length; t.push(`<span class="req ${k ? "ok" : ""}">사진 필수${k ? ` ✓ ${k}장` : " · 여러 장 가능"}</span>`); }
     return t.join("");
   };
-  const hasReq = c => c.note === "required" || c.photo === "required";
+  const hasReq = c => c.note === "required" || c.photo === "required" || !!c.issues;
 
   const itemHtml = c => {
     const it = itemOf(doc, c.no);
@@ -1525,7 +1603,7 @@ async function viewInspection(id, editReq = false) {
       const result = isYN(c)
         ? `<div class="ro-result ${roCls}">${it.r === "Y" ? `Y ${esc(cl.yWord)}` : it.r === "N" ? `N ${esc(cl.nWord)}` : "응답 없음"}</div>`
         : (!it.note && !(it.photos || []).length ? `<div class="ro-result">기록 없음</div>` : "");
-      return `<section class="item ${roCls} ${plain ? "plain" : ""}" id="item-${c.no}">${head}${result}
+      return `<section class="item ${roCls} ${plain ? "plain" : ""}" id="item-${c.no}">${head}${result}${c.issues ? roIssues(c, it) : ""}
         <div class="item-body">${it.note ? `<div class="ro-note">${esc(it.note)}</div>` : ""}
           ${(it.photos || []).length ? `<div class="photos" data-photos="${c.no}">${photosHtml(c.no)}</div>` : ""}</div>
       </section>`;
@@ -1537,6 +1615,7 @@ async function viewInspection(id, editReq = false) {
         <button class="y" data-yn="${c.no}:Y" aria-pressed="${it.r === "Y"}">Y ${esc(cl.yWord)}</button>
         <button class="n" data-yn="${c.no}:N" aria-pressed="${it.r === "N"}">N ${esc(cl.nWord)}</button>
       </div>` : ""}
+      ${c.issues ? `<div class="issues" data-issues="${c.no}" ${it.r === "N" ? "" : "hidden"}>${it.r === "N" ? issuesHtml(c) : ""}</div>` : ""}
       <div class="item-body">
         <textarea class="in" data-note="${c.no}" rows="2" placeholder="${esc(ph)}" aria-label="${esc(shortOf(c))} ${c.note === "required" ? "내용" : "비고"}">${esc(it.note)}</textarea>
         <div class="photos" data-photos="${c.no}">${photosHtml(c.no)}</div>
@@ -1563,6 +1642,7 @@ async function viewInspection(id, editReq = false) {
   };
   const railHtml = () => cl.cats.map(cat => {
     const its = cl.items.filter(c => c.cat === cat.key);
+    if (!its.length) return "";
     return `<div class="grp" style="--n:${its.length}">${its.map(c => {
       const k = itemClass(c, doc.items[c.no] || {});
       return `<button class="${k}" data-jump="${c.no}" aria-label="${noOf(cl, c)}번 ${esc(shortOf(c))}: ${k ? "완료" : "미완료"}"></button>`;
@@ -1576,7 +1656,7 @@ async function viewInspection(id, editReq = false) {
     else if (ed.saving) save = "저장 중…";
     else if (ed.failed) save = "저장 실패, 연결을 확인하세요";
     else if (ed.lastSaved) save = `${pad(ed.lastSaved.getHours())}:${pad(ed.lastSaved.getMinutes())} 자동 저장됨`;
-    return `완료 <b class="num">${sm.done}/${sm.total}</b>, ${esc(cl.yWord)} <b class="num">${sm.y}</b>, ${esc(cl.nWord)} <b class="num">${sm.n}</b><br>${save}`;
+    return `완료 <b class="num">${sm.done}/${sm.total}</b>, ${esc(cl.yWord)} <b class="num">${sm.y}</b>, ${esc(cl.nWord)} <b class="num">${sm.n}</b>${issueItems.length ? `, 전 매장 ${esc(cl.nWord)} <b class="num">${sm.aN}</b>` : ""}<br>${save}`;
   };
 
   const dock = canEdit ? `<div class="dock"><div class="dock-in">
@@ -1616,6 +1696,7 @@ async function viewInspection(id, editReq = false) {
   const summaryLine = [
     sm.yn ? `${esc(cl.yWord)} <b class="num">${sm.y}/${sm.yn}</b> (${esc(cl.rateWord)} <b class="num">${sm.rate}%</b>), ${esc(cl.nWord)} ${sm.n}건` : "",
     recTotal ? `기록 문항 ${recDone}/${recTotal}` : "",
+    issueItems.length ? `전 매장 확인 ${esc(cl.nWord)} ${sm.aN}건` : "",
     `사진 ${photoCount(doc)}장`
   ].filter(Boolean).join(", ");
 
@@ -1626,6 +1707,7 @@ async function viewInspection(id, editReq = false) {
     ${!canEdit ? `<div class="notice info">${summaryLine}</div>` : ""}
     ${stateNotice}
     ${doc.returned && doc.status === "draft" ? `<div class="notice back"><b>수정 요청</b>${doc.returnNote ? `: ${esc(doc.returnNote)}` : ""}</div>` : ""}
+    ${canEdit && issueItems.length ? `<div class="notice info" style="margin-top:10px"><b>오늘 첫 점검입니다.</b> 맨 위 '전 매장 확인' ${issueItems.length}문항은 하루 한 번, 이 점검에서만 확인합니다. ${esc(cl.nWord)}이면 해당 매장과 메뉴를 적어 주세요. 이 문항은 ${esc(doc.storeName)}의 ${esc(cl.rateWord)}에는 들어가지 않습니다.</div>` : ""}
     ${canEdit && kindOf(doc) === "store" ? `<p class="muted small" style="margin:8px 0 0">Y = 문제 없음, N = 개선 필요. '내용 필수'·'사진 필수' 표시가 있는 문항은 채워야 제출할 수 있습니다.</p>` : ""}
     ${masterActs}
     ${!canEdit ? `<label class="small" style="display:inline-flex;gap:6px;align-items:center;margin-top:14px"><input type="checkbox" id="onlyFlag"> ${esc(cl.nWord)} 문항과 기록이 있는 문항만 보기</label>` : ""}
@@ -1789,7 +1871,26 @@ async function viewInspection(id, editReq = false) {
       it.r = it.r === v ? "" : v;
       const sec = $(`#item-${no}`);
       $$("[data-yn]", sec).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.yn.endsWith(":" + it.r))));
+      const box = $(`[data-issues="${no}"]`, sec), ci = itemByKey(no);
+      if (box && ci) { box.hidden = it.r !== "N"; box.innerHTML = it.r === "N" ? issuesHtml(ci) : ""; if (it.r === "N") $("select", box)?.focus(); }
       refreshItem(no); schedule(300);
+      return;
+    }
+    const issAdd = e.target.closest("[data-issadd]");
+    if (issAdd) {
+      const no = issAdd.dataset.issadd, ci = itemByKey(no), it = itemOf(doc, no);
+      it.issues = [...(it.issues || []), { storeId: "", storeName: "", menu: "" }];
+      const box = $(`[data-issues="${no}"]`); box.innerHTML = issuesHtml(ci);
+      $$(".iss-row select", box).at(-1)?.focus();
+      refreshItem(no); schedule();
+      return;
+    }
+    const issX = e.target.closest("[data-issx]");
+    if (issX) {
+      const [no, i] = issX.dataset.issx.split(":"), ci = itemByKey(no), it = itemOf(doc, no);
+      it.issues = (it.issues || []).filter((_, k) => k !== Number(i));
+      $(`[data-issues="${no}"]`).innerHTML = issuesHtml(ci);
+      refreshItem(no); schedule();
       return;
     }
     const jump = e.target.closest("[data-jump]");
@@ -1814,7 +1915,16 @@ async function viewInspection(id, editReq = false) {
     if (e.target.id === "finishEdit") finishEdit();
   });
 
+  const onIssue = el => {
+    const [no, i, f] = el.dataset.iss.split(":"), it = itemOf(doc, no), row = (it.issues || [])[Number(i)];
+    if (!row) return;
+    if (f === "store") { row.storeId = el.value; row.storeName = storeById(el.value)?.name || ""; }
+    else row.menu = el.value;
+    refreshItem(no); schedule();
+  };
   view.addEventListener("input", e => {
+    const iss = e.target.closest("[data-iss]");
+    if (iss) return onIssue(iss);
     const n = e.target.closest("[data-note]");
     if (!n) return;
     itemOf(doc, n.dataset.note).note = n.value;
@@ -1823,6 +1933,8 @@ async function viewInspection(id, editReq = false) {
   });
 
   view.addEventListener("change", async e => {
+    const iss = e.target.closest("[data-iss]");
+    if (iss) return onIssue(iss);
     const inp = e.target.closest("[data-add]");
     if (!inp) return;
     const key = inp.dataset.add;
@@ -1874,9 +1986,12 @@ async function viewInspection(id, editReq = false) {
     const miss = firstMissing();
     if (miss.length) return goMissing(miss, "완료되지 않은 문항이");
     if (ed.uploading) { toast("사진을 다 올린 뒤 제출해 주세요."); return; }
+    issueItems.forEach(c => { const it = itemOf(doc, c.no); if (it.r !== "N") delete it.issues; else it.issues = issueRows(it); });
     const sm = summarize(doc.items, cl);
-    const noNote = cl.items.filter(c => isYN(c) && doc.items[c.no].r === "N" && !String(doc.items[c.no].note || "").trim());
-    const body = `${cl.yWord} ${sm.y}개, ${cl.nWord} ${sm.n}개${sm.total > sm.yn ? `, 기록 문항 ${sm.total - sm.yn}개` : ""}입니다.` +
+    const noNote = cl.items.filter(c => isYN(c) && !c.issues && doc.items[c.no].r === "N" && !String(doc.items[c.no].note || "").trim());
+    const recN = cl.items.filter(c => !isYN(c)).length;
+    const body = `${cl.yWord} ${sm.y}개, ${cl.nWord} ${sm.n}개${recN ? `, 기록 문항 ${recN}개` : ""}입니다.` +
+      (issueItems.length ? `\n전 매장 확인: ${cl.nWord} ${sm.aN}개 (${issueItems.filter(c => doc.items[c.no]?.r === "N").map(c => `${shortOf(c)} ${issueRows(doc.items[c.no]).length}곳`).join(", ") || "없음"})` : "") +
       (noNote.length ? `\n\n비고가 비어 있는 ${cl.nWord} 문항: ${noNote.map(shortOf).join(", ")}\n사유를 적어 두면 개선 확인이 쉬워집니다.` : "") +
       `\n\n제출하면 ${isStoreSelf(doc) ? "담당 SV·마스터" : "마스터"} 승인 대기 상태가 됩니다. 승인 전까지는 '수정하기'로 고칠 수 있고, 승인된 뒤에는 마스터만 고칠 수 있습니다.`;
     if (!await modal({ title: "점검을 제출할까요?", body: esc(body), ok: "제출하기" })) return;
@@ -1975,9 +2090,11 @@ function exportExcel(rows, month) {
     if (!list.length) continue;
     const cl = usedCL(key, list);
     const head = ["점검일", "제출일", "매장코드", "매장", "작성자", "작성 구분", "직급", "상태", cl.yWord, cl.nWord, `${cl.rateWord}(%)`];
-    cl.items.forEach(c => isYN(c)
-      ? head.push(`${noOf(cl, c)}.${shortOf(c)} 결과`, `${noOf(cl, c)}.${shortOf(c)} 비고`, `${noOf(cl, c)}.${shortOf(c)} 사진`)
-      : head.push(`${noOf(cl, c)}.${shortOf(c)} 내용`, `${noOf(cl, c)}.${shortOf(c)} 사진`));
+    cl.items.forEach(c => {
+      isYN(c) ? head.push(`${noOf(cl, c)}.${shortOf(c)} 결과`, `${noOf(cl, c)}.${shortOf(c)} 비고`, `${noOf(cl, c)}.${shortOf(c)} 사진`)
+              : head.push(`${noOf(cl, c)}.${shortOf(c)} 내용`, `${noOf(cl, c)}.${shortOf(c)} 사진`);
+      if (c.issues) head.push(`${noOf(cl, c)}.${shortOf(c)} ${cl.nWord} 매장·${c.issues.what}`);
+    });
     if (cl.special) head.push("매장 특이사항", "특이사항 사진");
     head.push("제출 일시", "승인자", "승인 구분", "승인 일시", "점검 문항 버전");
     const data = list.map(d => {
@@ -1987,6 +2104,7 @@ function exportExcel(rows, month) {
         const it = d.items?.[c.no] || {};
         const photos = (it.photos || []).map(p => p.url).join("\n");
         isYN(c) ? r.push(it.r || "", it.note || "", photos) : r.push(it.note || "", photos);
+        if (c.issues) r.push(it.r === "N" ? issueRows(it).map(x => `${x.storeName || ""}${x.menu ? `: ${x.menu}` : ""}`).join("\n") : "");
       });
       if (cl.special) r.push(d.special?.note || "", (d.special?.photos || []).map(p => p.url).join("\n"));
       const ar = approverRole(d);
@@ -2002,7 +2120,7 @@ function exportExcel(rows, month) {
     const wb = XLSX.utils.book_new();
     sheets.forEach(sh => {
       const ws = XLSX.utils.aoa_to_sheet([sh.head, ...sh.data]);
-      ws["!cols"] = sh.head.map((h, i) => ({ wch: i < 7 ? 14 : /비고|내용|특이사항/.test(h) ? 30 : 10 }));
+      ws["!cols"] = sh.head.map((h, i) => ({ wch: i < 7 ? 14 : /비고|내용|특이사항|매장·/.test(h) ? 30 : 10 }));
       XLSX.utils.book_append_sheet(wb, ws, sh.name);
     });
     XLSX.writeFile(wb, name + ".xlsx");
@@ -2046,6 +2164,32 @@ async function viewAdminStats(kind = "store") {
     return { c, n, pct: ap.length ? Math.round(n / ap.length * 100) : 0 };
   });
   const maxN = Math.max(1, ...byItem.map(x => x.n));
+
+  // 전 매장 확인(하루 첫 점검) 결과: SV별 확인한 날, 미흡 내역
+  const allItems = ucl.items.filter(c => c.issues);
+  const dailyDocs = sub.filter(d => CL(d).items.some(c => c.issues));
+  const issueList = [];
+  dailyDocs.forEach(d => allItems.forEach(c => {
+    const it = d.items?.[c.no];
+    if (it?.r === "N") issueRows(it).forEach(x => issueList.push({ d, c, x }));
+  }));
+  issueList.sort((a, b) => (b.d.visitDate || "").localeCompare(a.d.visitDate || "") || a.c.no - b.c.no);
+  const dailyBySv = Object.values(dailyDocs.reduce((o, d) => {
+    const k = d.svUid || d.svName; const g = o[k] = o[k] || { name: d.svName || memberName(d.svUid), days: new Set(), n: {} };
+    g.days.add(d.visitDate);
+    allItems.forEach(c => { if (d.items?.[c.no]?.r === "N") g.n[c.no] = (g.n[c.no] || 0) + issueRows(d.items[c.no]).length; });
+    return o;
+  }, {})).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  const dailyHtml = !isSelf && allItems.length ? `
+    <h2>전 매장 확인 (SV 하루 첫 점검)</h2>
+    ${dailyBySv.length ? `<div class="tbl-wrap"><table>
+      <thead><tr><th>SV</th><th class="r">확인한 날</th>${allItems.map(c => `<th class="r">${esc(shortOf(c))} ${esc(cl.nWord)} 매장</th>`).join("")}</tr></thead>
+      <tbody>${dailyBySv.map(g => `<tr><td>${esc(g.name)}</td><td class="r num">${g.days.size}/${elapsed}일</td>${allItems.map(c => `<td class="r num">${g.n[c.no] || "-"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+      : `<div class="empty">${mon}월에 제출된 전 매장 확인이 없습니다.</div>`}
+    ${issueList.length ? `<h2>전 매장 확인 ${esc(cl.nWord)} 내역 <span class="muted small">(${issueList.length}건)</span></h2><div class="tbl-wrap"><table>
+      <thead><tr><th>점검일</th><th>SV</th><th>항목</th><th>매장</th><th>메뉴·내용</th></tr></thead>
+      <tbody>${issueList.map(({ d, c, x }) => `<tr class="click" data-open="${esc(d.id)}" tabindex="0"><td class="num">${esc(d.visitDate)}</td><td>${esc(d.svName || "")}</td>
+        <td>${esc(shortOf(c))}</td><td>${esc(x.storeName || storeById(x.storeId)?.name || "-")}</td><td class="wrap">${esc(x.menu || "-")}</td></tr>`).join("")}</tbody></table></div>` : ""}` : "";
 
   const groups = {};
   activeStores.forEach(s => { const n = svNameOf(s) || "담당 미지정"; (groups[n] = groups[n] || []).push(s); });
@@ -2091,9 +2235,10 @@ async function viewAdminStats(kind = "store") {
         <thead><tr><th>문항</th><th class="r">${esc(cl.nWord)}</th><th style="width:40%"></th></tr></thead>
         <tbody>${byItem.map(x => `<tr><td>${noOf(ucl, x.c)}. ${esc(shortOf(x.c))}</td><td class="r num">${x.n}건${sub.length ? ` (${x.pct}%)` : ""}</td>
           <td><div class="bar"><i style="width:${Math.round(x.n / maxN * 100)}%"></i></div></td></tr>`).join("")}</tbody></table></div>
-        <p class="muted small" style="margin-top:8px">제출된 ${esc(cl.label)} ${sub.length}건 기준입니다 (승인 대기 ${sub.filter(d => d.status === "submitted").length}건 포함).${isSelf ? " 매장 계정이 제출한 것만 셉니다(SV·마스터가 쓴 매장용 점검은 '점검 내역'에서 확인). 기록 문항은 제출 시 모두 채워져 있어 Y/N 문항만 셉니다." : ""}</p>
+        <p class="muted small" style="margin-top:8px">${allItems.length && !isSelf ? "전 매장 확인 문항은 그 문항이 들어 있는 하루 첫 점검만 분모로 셉니다. " : ""}제출된 ${esc(cl.label)} ${sub.length}건 기준입니다 (승인 대기 ${sub.filter(d => d.status === "submitted").length}건 포함).${isSelf ? " 매장 계정이 제출한 것만 셉니다(SV·마스터가 쓴 매장용 점검은 '점검 내역'에서 확인). 기록 문항은 제출 시 모두 채워져 있어 Y/N 문항만 셉니다." : ""}</p>
       </div>
     </div>
+    ${dailyHtml}
   `, { active: tab });
   $("#fm").addEventListener("change", () => { adminFilter.month = $("#fm").value || thisMonth(); viewAdminStats(kind); });
   wireBasis(() => viewAdminStats(kind));
