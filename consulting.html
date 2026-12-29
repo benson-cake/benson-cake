@@ -201,6 +201,80 @@ details.more summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--i
 .drop{border:1.5px dashed #9AA6B8;border-radius:12px;padding:18px;text-align:center;background:#FAFBFC}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
 
+/* 매장 상세 리포트 (①~⑤) */
+.rp{--g:#1E7A5A;--g-bg:#E1F1E8;--y:#8A5A00;--y-bg:#FDF0CC;--r:#B42318;--r-bg:#FBE1DF;--bar:#5B7FC7;--tl:#C00000}
+.rp-h{background:var(--navy);color:#fff;border-radius:14px;overflow:hidden;margin-bottom:12px}
+.rp-h h1{margin:0;padding:14px 18px 10px;font-size:20px}
+.rp-h dl{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--navy-2)}
+.rp-h dl div{padding:9px 18px}
+.rp-h dt{font-size:12px;color:#C9D6E8}
+.rp-h dd{margin:0;font-weight:700;font-size:15px}
+.rp-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--navy);padding-bottom:5px;margin:22px 0 10px}
+.rp-t h2{margin:0;font-size:16px}
+.rp-t span{margin-left:auto;font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.kpis>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center}
+.kpis span{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.kpis b{display:block;font-size:24px;line-height:1.35;letter-spacing:-.02em;color:#1B3F8B}
+.kpis small{display:block;font-size:12px;color:var(--muted)}
+.kpis b.g{color:var(--g)} .kpis b.y{color:var(--y)} .kpis b.r{color:var(--r)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.rt th{background:var(--navy);color:#fff;text-align:center}
+.rt td,.rt tbody th{padding:7px 9px;font-size:13.5px}
+.rt tbody th{background:none;color:var(--ink);font-weight:600;text-align:left}
+.rt tfoot td,.rt tfoot th{background:#E9EEF7;color:var(--ink);font-size:13.5px;padding:8px 9px}
+.rt tr.we td{background:#EEF3FB}
+.rt td.c{text-align:center}
+.rt .red{color:var(--r);font-weight:700}
+.rt td.g,.lg .g{background:var(--g-bg)!important;color:var(--g);font-weight:700}
+.rt td.y,.lg .y{background:var(--y-bg)!important;color:var(--y);font-weight:700}
+.rt td.r2,.lg .r2{background:var(--r-bg)!important;color:var(--r);font-weight:700}
+.rt .gb{width:38%;min-width:90px}
+.rt .gb i{display:block;height:15px;border-radius:2px;background:linear-gradient(90deg,var(--bar),#DCE5F5)}
+.lg{display:flex;gap:4px;margin-left:auto}
+.lg em{font-style:normal;font-size:12px;padding:1px 8px;border-radius:4px}
+.cmb{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:6px}
+.cmb .ya{position:relative;height:220px;font-size:11px;color:var(--muted)}
+.cmb .ya span{position:absolute;right:0;transform:translateY(50%)}
+.cmb .pl{position:relative;height:220px;border-bottom:1px solid #9AA6B8}
+.cmb .gl{position:absolute;left:0;right:0;border-top:1px solid var(--line-2)}
+.cmb .bs{position:absolute;inset:0;display:flex;align-items:flex-end}
+.cmb .bs button{flex:1;min-width:0;height:100%;border:0;background:none;padding:0;display:flex;align-items:flex-end;justify-content:center}
+.cmb .bs i{display:block;width:74%;background:var(--bar);border-radius:2px 2px 0 0}
+.cmb .bs button.sel{background:rgba(29,78,216,.09)}
+.cmb svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cmb .xa{grid-column:2;display:flex;font-size:11px;color:var(--muted);padding-top:3px}
+.cmb .xa span{flex:1;min-width:0;text-align:center}
+.cmb .xa .red{color:var(--r)}
+.sub4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;font-size:13px}
+.sub4 div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.sub4 span{display:block;font-size:12px;color:var(--muted)}
+.hol{display:flex;flex-wrap:wrap;gap:4px}
+.hol button{min-width:38px;min-height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px;line-height:1.15;padding:2px}
+.hol button small{display:block;font-size:10.5px;color:var(--muted)}
+.hol button.we{background:var(--line-2)}
+.hol button.on{background:var(--lo);border-color:var(--lo);color:#fff}
+.hol button.on small{color:#fff}
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:#FFF8E6;border:1px solid #EBD9A4;border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:14px}
+.live b.big{font-size:20px}
+.live .t{font-weight:700;color:var(--warn)}
+.sc .r4{font-size:13px;color:var(--warn);font-weight:600}
+.pos-st{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}
+.pos-st i{width:12px;height:12px;border-radius:50%;background:#A9B5C3;flex:none}
+.pos-st.on i{background:var(--yes)} .pos-st.run i{background:#D99A1C} .pos-st.bad i{background:var(--lo)}
+.bm{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--navy);color:#fff!important;font-weight:700;text-decoration:none;cursor:grab}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}
+.plog{max-height:220px;overflow:auto;font-size:13px;line-height:1.7;background:#F8F9FB;border-radius:8px;padding:8px 12px;margin-top:10px}
+.plog .e{color:var(--lo)}
+@media (max-width:760px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two{grid-template-columns:minmax(0,1fr);row-gap:10px}
+  .rp-h dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sub4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cmb .pl,.cmb .ya{height:180px}
+  .cmb .xa span:not(.k){visibility:hidden}
+}
+
 .login{max-width:380px;margin:9vh auto 0;padding:0 16px}
 .login h1{font-size:26px;margin-bottom:4px}
 .login .panel{margin-top:18px}
@@ -300,6 +374,19 @@ const KPIS = {
 };
 /* 일별매출 엑셀의 묶음 → 저장 키 (실매출 n, 총매출 g, 영수건수 c) */
 const GROUPS = { "전체": "", "내점": "d", "배달": "v", "포장": "t", "배민": "b", "요기요": "y", "쿠팡이츠": "c", "기타": "e" };
+/* 매출 금액은 POS 실매출(부가세 포함)로 저장하고, 화면에서는 모두 부가세를 뺀 금액(÷1.1)으로 보여 줍니다. */
+const VAT = 1.1;
+const AMOUNT_KEYS = ["n", "g", "dn", "vn", "tn", "bn", "yn", "cn", "en"];
+/* 상품별 매출의 분류 → 제품 비중 (i 아이스크림, k 케이크, b 음료, x 기타) */
+const PRODUCTS = { i: "아이스크림", k: "케이크", b: "음료", x: "기타" };
+function productKind(mid) {
+  if (/케이크|케익/.test(mid)) return "k";
+  if (/아이스크림/.test(mid)) return "i";
+  if (/드링크|음료|커피/.test(mid)) return "b";
+  return "x";
+}
+/* 날짜가 고정된 공휴일. 설·추석·대체공휴일은 '목표 입력' 화면에서 마스터가 지정합니다. */
+const FIXED_HOLIDAYS = ["01-01", "03-01", "05-05", "06-06", "08-15", "10-03", "10-09", "12-25"];
 const DAY_KEYS = ["n", "g", "c", "dn", "dc", "vn", "vc", "tn", "tc", "bn", "bc", "yn", "yc", "cn", "cc", "en", "ec"];
 const HOUR_DAYS = [["mon", "월"], ["tue", "화"], ["wed", "수"], ["thu", "목"], ["fri", "금"], ["sat", "토"], ["sun", "일"]];
 
@@ -492,7 +579,7 @@ function createDemoApi() {
 /* =====================================================================
    4. 상태·읽기 보관 (Firestore 무료 읽기 한도 관리)
    ===================================================================== */
-const S = { user: null, me: null, cfg: null, meta: null, insp: {}, filter: { type: "all", sv: "" }, curStore: "" };
+const S = { user: null, me: null, cfg: null, meta: null, hol: null, insp: {}, filter: { type: "all", sv: "" }, curStore: "" };
 const cache = new Map();   // key → { at, v }
 async function cached(key, ttl, fn, force = false) {
   const c = cache.get(key);
@@ -502,7 +589,30 @@ async function cached(key, ttl, fn, force = false) {
   return v;
 }
 const dropCache = prefix => { for (const k of [...cache.keys()]) if (k.startsWith(prefix)) cache.delete(k); };
-const salesOf = (ym, code, force = false) => cached(`sales:${ym}_${code}`, 300000, () => api.getSales(ym, code), force);
+function netDoc(doc) {
+  if (!doc) return doc;
+  const d = {}, h = {}, p = {};
+  Object.entries(doc.d || {}).forEach(([dd, r]) => { d[dd] = { ...r }; AMOUNT_KEYS.forEach(k => { if (r[k]) d[dd][k] = r[k] / VAT; }); });
+  Object.entries(doc.h || {}).forEach(([dd, o]) => { h[dd] = {}; Object.entries(o).forEach(([hh, v]) => { h[dd][hh] = [num(v[0]) / VAT, v[1], num(v[2]) / VAT]; }); });
+  Object.values(h).forEach(o => Object.keys(o).forEach(hh => { if (!o[hh][0] && !o[hh][1]) delete o[hh]; }));
+  Object.entries(doc.p || {}).forEach(([dd, o]) => { p[dd] = {}; Object.keys(PRODUCTS).forEach(k => { p[dd][k] = num(o[k]) / VAT; }); });
+  /* 아직 영업 중인 날(live)은 누계·평균·달성률에 넣지 않고 따로 보여 줍니다. */
+  const q = { ...(doc.q || {}) }; let now = null;
+  const ld = doc.live?.date?.slice(8);
+  if (ld && d[ld]) { now = { ...doc.live, dd: ld, d: d[ld], p: p[ld], q: q[ld] || [] }; [d, h, p, q].forEach(o => { delete o[ld]; }); }
+  return { ...doc, d, h, p, q, now };
+}
+const salesOf = (ym, code, force = false) => cached(`sales:${ym}_${code}`, 300000, () => api.getSales(ym, code).then(netDoc), force);
+const isHoliday = date => { const o = S.hol?.days?.[date]; return o === undefined ? FIXED_HOLIDAYS.includes(date.slice(5)) : o === true; };
+const isRest = (ym, dd) => { const w = wdOf(ym, dd); return w === 0 || w === 6 || isHoliday(`${ym}-${dd}`); };
+const daysOf = ym => Array.from({ length: dimOf(ym) }, (_, i) => pad(i + 1));
+/* 일별 목표: 입력한 값이 있으면 그대로, 월 목표만 있으면 날짜 수로 똑같이 나눔 */
+function dayTargets(doc, ym) {
+  const T = num(doc?.target), days = daysOf(ym), o = {};
+  const own = doc?.td && days.some(dd => num(doc.td[dd]) > 0);
+  days.forEach(dd => { o[dd] = own ? num(doc.td[dd]) : T / days.length; });
+  return { own: !!own, days: o };
+}
 
 const role = () => S.me?.role === "master" ? "master" : S.me?.role === "store" ? "store" : "sv";
 const isMaster = () => role() === "master";
@@ -530,17 +640,20 @@ function myStores() {
   return all.filter(s => ids.includes(s.code));
 }
 async function loadBase(force = false) {
-  const [cfg, meta, insp] = await Promise.all([
+  const [cfg, meta, insp, hol] = await Promise.all([
     cached("cfg", 600000, () => api.getConfig("stores"), force),
     cached("meta", 120000, () => api.getConfig("meta"), force),
-    cached("insp", 600000, () => api.listInspStores(), force)
+    cached("insp", 600000, () => api.listInspStores(), force),
+    cached("hol", 600000, () => api.getConfig("holidays"), force)
   ]);
-  S.cfg = cfg; S.meta = meta;
+  S.cfg = cfg; S.meta = meta; S.hol = hol;
   S.insp = {}; (insp || []).forEach(s => { S.insp[s.code || s.id] = s; });
 }
 function latestYm() {
   const ms = Object.keys(S.meta?.months || {}).sort();
-  return ms.length ? ms[ms.length - 1] : today().slice(0, 7);
+  const live = S.meta?.pos?.live?.date?.slice(0, 7) || "";
+  const last = ms.length ? ms[ms.length - 1] : "";
+  return (live > last ? live : last) || today().slice(0, 7);
 }
 const lastDayOf = ym => S.meta?.months?.[ym]?.dailyLast || 0;
 
@@ -558,7 +671,9 @@ function summarize(doc, ym) {
     target: num(doc?.target), dim: DIM, last };
   if (r.target > 0) {
     r.rate = sum.n / r.target;
-    r.elTarget = r.target * last / DIM;
+    /* 진도 기준 목표 = 매출이 입력된 날의 일별 목표 합계 */
+    const dt = dayTargets(doc, ym);
+    r.elTarget = op.reduce((a, dd) => a + dt.days[dd], 0);
     r.pace = r.elTarget ? sum.n / r.elTarget : 0;
     r.need = DIM > last ? Math.max(0, r.target - sum.n) / (DIM - last) : 0;
   }
@@ -624,7 +739,7 @@ function normTime(v) {
    ===================================================================== */
 const app = $("#app");
 function tabsFor() {
-  if (isMaster()) return [["#/", "매장 리스트"], ["#/admin/upload", "매출 업로드"], ["#/admin/targets", "목표 입력"], ["#/admin/stores", "매장 마스터"]];
+  if (isMaster()) return [["#/", "매장 리스트"], ["#/admin/pos", "솔비포스 연결"], ["#/admin/upload", "매출 업로드"], ["#/admin/targets", "목표 입력"], ["#/admin/stores", "매장 마스터"]];
   return [];
 }
 function setHeader(active = "") {
@@ -704,19 +819,20 @@ async function viewList(ym) {
   if (f.type !== "all") stores = stores.filter(s => s.type === f.type);
   if (isMaster() && f.sv) stores = stores.filter(s => (s.svName || "미지정") === f.sv);
   const docs = await Promise.all(stores.map(s => salesOf(ym, s.code).then(d => ({ d }), e => ({ e }))));
-  const rows = stores.map((s, i) => ({ s, err: docs[i].e, r: summarize(docs[i].d, ym) }));
+  const rows = stores.map((s, i) => ({ s, err: docs[i].e, now: docs[i].d?.now, r: summarize(docs[i].d, ym) }));
   rows.sort((a, b) => (a.r.pace ?? 9) - (b.r.pace ?? 9) || a.s.code.localeCompare(b.s.code));
   const cnt = { lo: 0, mid: 0, ok: 0, no: 0 };
   rows.forEach(x => { cnt[x.r.pace == null ? "no" : paceClass(x.r.pace)]++; });
   const DIM = dimOf(ym), L = lastDayOf(ym);
-  const card = ({ s, r, err }) => {
+  const card = ({ s, r, err, now }) => {
     const hasT = r.target > 0;
     return `<a class="sc" href="#/s/${esc(s.code)}/${ym}">
       <div class="r1"><b>${esc(shortName(s.name))}</b>${s.type ? `<span class="chip">${esc(s.type)}</span>` : ""}${isMaster() ? `<span class="chip">${esc(s.svName || "SV 미지정")}</span>` : ""}</div>
       ${err ? `<div class="r2" style="color:var(--lo)">${esc(friendlyError(err))}</div>` : `
       <div class="r2 num">누적 ${man(r.sum.n)} · 일평균 ${man(r.avgN)} · 목표 ${hasT ? man(r.target) : "없음"}</div>
-      <div class="pbar ${hasT ? "" : "none"}">${hasT ? `<i style="width:${Math.min(100, r.rate * 100).toFixed(1)}%"></i><em style="left:${(L / DIM * 100).toFixed(1)}%"></em>` : ""}</div>
-      <div class="r3"><span>달성률 ${hasT ? pct(r.rate) : "-"}</span><span class="pace ${paceClass(r.pace)}">진도율 ${hasT ? pct(r.pace) : "-"}</span></div>`}
+      ${now ? `<div class="r4 num">${dLabel(now.date)} 진행 중 ${man(now.d.n)} · ${now.d.c}건 (${esc(now.at)} 기준)</div>` : ""}
+      <div class="pbar ${hasT ? "" : "none"}">${hasT ? `<i style="width:${Math.min(100, r.rate * 100).toFixed(1)}%"></i><em style="left:${Math.min(100, r.elTarget / r.target * 100).toFixed(1)}%"></em>` : ""}</div>
+      <div class="r3"><span>월 목표 대비 ${hasT ? pct(r.rate) : "-"}</span><span class="pace ${paceClass(r.pace)}">달성률 ${hasT ? pct(r.pace) : "-"}</span></div>`}
     </a>`;
   };
   shell(`
@@ -730,7 +846,7 @@ async function viewList(ym) {
       <div class="lo"><span>90% 미만</span><b>${cnt.lo}</b></div><div class="mid"><span>90~100%</span><b>${cnt.mid}</b></div>
       <div class="ok"><span>100% 이상</span><b>${cnt.ok}</b></div><div class="no"><span>목표 없음</span><b>${cnt.no}</b></div>
     </div>
-    <p class="muted small">진도율 = 누적 실매출 ÷ (월 목표 × ${L || "반영"}일 ÷ ${DIM}일). 막대의 세로선은 월 경과(${L ? pct(L / DIM) : "-"}). 진도율이 낮은 매장부터 보여 줍니다.</p>
+    <p class="muted small">금액은 부가세 제외입니다. 달성률 = 누적 매출 ÷ 매출이 입력된 날의 목표 합계. 막대의 세로선이 그 목표 위치입니다. 달성률이 낮은 매장부터 보여 줍니다.</p>
     ${rows.length ? `<div class="cards">${rows.map(card).join("")}</div>` : `<div class="empty">${isSV() ? "담당 매장이 없습니다. 매장 점검의 '매장 관리'에서 담당 SV 연결을 확인해 주세요." : "매장이 없습니다."}</div>`}
   `, { active: "#/", narrow: false });
   $("#seg").addEventListener("click", e => { const t = e.target.closest("[data-t]")?.dataset.t; if (t) { S.filter.type = t; viewList(ym); } });
@@ -756,24 +872,97 @@ async function viewReport(code, ym) {
     api.listVisits(code, isMaster() ? "" : S.me.uid)
   ]);
   const r = summarize(doc, ym);
-  const DIM = r.dim, L = r.last, hasT = r.target > 0;
+  const DIM = r.dim, hasT = r.target > 0, M = +ym.slice(5);
+  const L = r.op.length ? +r.op[r.op.length - 1] : 0;
   const hs = hoursSummary(hrs);
+  const days = daysOf(ym), dt = dayTargets(doc, ym);
+  const k1 = v => Math.round((v || 0) / 1000).toLocaleString("ko-KR");
+  const rateCls = v => v >= 1 ? "g" : v >= 0.9 ? "y" : "r2";
+  const dl = dd => `${M}/${+dd}(${WD[wdOf(ym, dd)]})`;
 
-  /* 일자별 막대 */
-  const dailyT = hasT ? r.target / DIM : 0;
-  const maxV = Math.max(1, ...r.op.map(k => r.d[k].n), dailyT) * 1.08;
-  const bars = Array.from({ length: DIM }, (_, i) => {
-    const dd = pad(i + 1), rec = r.d[dd], v = rec?.n || 0, w = wdOf(ym, dd), we = w === 5 || w === 6 || w === 0;
-    if (!rec) return `<button class="b nd" type="button" disabled aria-hidden="true" tabindex="-1"></button>`;
-    return `<button class="b ${we ? "we" : ""}" type="button" data-d="${dd}" style="height:${(v / maxV * 100).toFixed(1)}%" aria-label="${+ym.slice(5)}월 ${i + 1}일 ${man(v)}"></button>`;
-  }).join("");
-  const axis = [1, 5, 10, 15, 20, 25, DIM].map(d => `<span style="left:${((d - 0.5) / DIM * 100).toFixed(2)}%">${d}</span>`).join("");
-  const opRecs = r.op.map(k => ({ dd: k, ...r.d[k], w: wdOf(ym, k) }));
-  const best = opRecs.reduce((a, x) => !a || x.n > a.n ? x : a, null);
-  const worst = opRecs.reduce((a, x) => !a || x.n < a.n ? x : a, null);
-  const grp = ws => { const xs = opRecs.filter(x => ws.includes(x.w)); return { n: xs.length, avg: xs.length ? xs.reduce((a, x) => a + x.n, 0) / xs.length : 0 }; };
-  const wk = grp([1, 2, 3, 4]), we = grp([5, 6, 0]);
-  const dl = dd => `${+ym.slice(5)}/${+dd}(${WD[wdOf(ym, dd)]})`;
+  /* 진행 중인 날 */
+  const N = doc?.now;
+  const liveHtml = N ? `<div class="live num"><span class="t">${dLabel(N.date)} 진행 중 · ${esc(N.at)} 기준</span>
+    <span>실매출 <b class="big">${k1(N.d.n)}</b>천원</span>${hasT && dt.days[N.dd] ? `<span>하루 목표 ${k1(dt.days[N.dd])} 대비 <b>${pct(N.d.n / dt.days[N.dd], 1)}</b></span>` : ""}
+    <span>${N.d.c}건</span><span>내점 ${k1(N.d.dn)} · 포장 ${k1(N.d.tn)} · 배달 ${k1(N.d.vn)}</span><span>케이크 ${N.q.reduce((a, x) => a + num(x.q), 0)}개</span>
+    <span class="muted small">아래 월간 지표에는 영업이 끝난 날만 들어갑니다.</span></div>` : "";
+
+  /* ① 핵심지표 */
+  const wkD = r.op.filter(dd => !isRest(ym, dd)), weD = r.op.filter(dd => isRest(ym, dd));
+  const avgOf = xs => xs.length ? xs.reduce((a, dd) => a + r.d[dd].n, 0) / xs.length : 0;
+  const wkA = avgOf(wkD), weA = avgOf(weD);
+  const P = doc?.p || {}, Q = doc?.q || {};
+  const cakeOf = dd => (Q[dd] || []).reduce((a, x) => a + num(x.q), 0);
+  const pDays = Object.keys(P).sort(), hasP = pDays.length > 0;
+  const cakes = pDays.reduce((a, dd) => a + cakeOf(dd), 0);
+  const kpi = (t, v, sub, c = "") => `<div><span>${t}</span><b class="num ${c}">${v}</b><small class="num">${sub}</small></div>`;
+  const kpiHtml = `<div class="kpis">
+    ${kpi("월 누계 매출", k1(r.sum.n), `월 목표 ${hasT ? k1(r.target) : "미입력"}`)}
+    ${kpi("목표 달성률", hasT && r.opDays ? pct(r.pace, 1) : "-", hasT ? `월 목표 대비 ${pct(r.rate, 1)}` : "목표 미입력", hasT && r.opDays ? rateCls(r.pace)[0] : "")}
+    ${kpi("월 일평균 매출", r.opDays ? k1(r.avgN) : "-", `영업 ${r.opDays}일 기준`)}
+    ${kpi("평일 일평균 매출", wkD.length ? k1(wkA) : "-", `평일 ${wkD.length}일 기준`)}
+    ${kpi("주말·공휴일 일평균", weD.length ? k1(weA) : "-", `${weD.length}일 기준${wkA && weA ? ` · 평일의 ${(weA / wkA).toFixed(2)}배` : ""}`)}
+    ${kpi("케이크 판매량", hasP ? `${cakes.toLocaleString("ko-KR")}개` : "-", hasP ? `일평균 ${(cakes / pDays.length).toFixed(1)}개` : "상품별 매출 없음")}
+  </div>
+  <div class="sub4">
+    <div><span>남은 ${DIM - L}일 필요 일평균</span><b class="num">${hasT ? k1(r.target > r.sum.n && DIM > L ? (r.target - r.sum.n) / (DIM - L) : 0) : "-"}</b></div>
+    <div><span>일평균 영수건수</span><b class="num">${r.avgC.toFixed(1)}건</b></div>
+    <div><span>객단가</span><b class="num">${won(r.aov)}</b></div>
+    <div><span>할인율 (총매출 대비)</span><b class="num">${pct(r.disc, 1)}</b></div>
+  </div>`;
+
+  /* ② 제품 · ③ 채널 */
+  const mixTable = (list, tot) => `<div class="tbl-wrap"><table class="rt"><thead><tr><th scope="col">구분</th><th scope="col">매출액</th><th scope="col">비중</th><th scope="col">비중 그래프</th></tr></thead>
+    <tbody>${list.map(([l, v]) => `<tr><th scope="row">${l}</th><td class="r num">${k1(v)}</td><td class="r num">${pct(tot ? v / tot : 0, 1)}</td><td class="gb"><i style="width:${tot ? Math.max(0, v / tot * 100).toFixed(1) : 0}%"></i></td></tr>`).join("")}</tbody>
+    <tfoot><tr><th scope="row">합계</th><td class="r num">${k1(tot)}</td><td class="r num">${tot ? "100.0%" : "-"}</td><td></td></tr></tfoot></table></div>`;
+  const pSum = {}; Object.keys(PRODUCTS).forEach(k => { pSum[k] = pDays.reduce((a, dd) => a + num(P[dd][k]), 0); });
+  const pTot = Object.values(pSum).reduce((a, b) => a + b, 0);
+  const chTot = r.sum.dn + r.sum.tn + r.sum.vn;
+  /* 같은 날짜끼리만 비교 */
+  const both = r.op.filter(dd => P[dd]);
+  const gap = both.reduce((a, dd) => a + r.d[dd].n - Object.keys(PRODUCTS).reduce((x, k) => x + num(P[dd][k]), 0), 0);
+  const miss = r.op.filter(dd => !P[dd]).length;
+  const notes = [];
+  if (hasP && miss) notes.push(`상품별 매출이 없는 날이 ${miss}일 있어 제품 합계가 채널 합계보다 작습니다.`);
+  if (hasP && Math.abs(gap) >= 1000) notes.push(`같은 날짜 기준으로 채널 합계와 제품 합계가 ${k1(Math.abs(gap))}천원 다릅니다.`);
+  const check = hasP && r.opDays ? (notes.length ? `<div class="notice warn small">${notes.join(" ")}</div>` : `<p class="small" style="color:var(--yes);margin-top:8px">✓ 채널 합계와 제품 합계가 같습니다.</p>`) : "";
+  const mixHtml = `<div class="two"><div><div class="rp-t"><h2>② 제품별 Sales Mix</h2></div>
+      ${hasP ? mixTable(Object.keys(PRODUCTS).filter(k => k !== "x" || pSum.x).map(k => [PRODUCTS[k], pSum[k]]), pTot) : `<div class="empty">이 달 상품별 매출이 아직 없습니다.</div>`}</div>
+    <div><div class="rp-t"><h2>③ 채널별 매출 비중</h2></div>
+      ${r.opDays ? mixTable([["내점", r.sum.dn], ["포장", r.sum.tn], ["배달", r.sum.vn]], chTot) : `<div class="empty">이 달 일별매출이 아직 없습니다.</div>`}</div></div>${check}`;
+
+  /* ④ 일자별 추이 */
+  const rawMax = Math.max(1000, ...r.op.map(dd => r.d[dd].n), ...(hasT ? days.map(dd => dt.days[dd]) : []));
+  const step = (() => { const x = rawMax / 6, m = 10 ** Math.floor(Math.log10(x)); return [1, 2, 2.5, 5, 10].map(a => a * m).find(a => a >= x); })();
+  const top = Math.ceil(rawMax * 1.02 / step) * step, ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
+  const y = v => v / top * 100;
+  const chartHtml = `<div class="cmb"><div class="ya">${ticks.map(t => `<span style="bottom:${y(t).toFixed(2)}%">${k1(t)}</span>`).join("")}</div>
+    <div class="pl" id="chart">${ticks.slice(1).map(t => `<div class="gl" style="bottom:${y(t).toFixed(2)}%"></div>`).join("")}
+      <div class="bs">${days.map(dd => { const v = r.d[dd]?.n || 0; return `<button type="button" data-d="${dd}" aria-label="${M}월 ${+dd}일 실매출 ${v ? `${k1(v)}천원` : "없음"}${hasT ? `, 목표 ${k1(dt.days[dd])}천원` : ""}"><i style="height:${y(v).toFixed(2)}%"></i></button>`; }).join("")}</div>
+      ${hasT ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#C00000" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${days.map((dd, i) => `${((i + .5) / DIM * 100).toFixed(2)},${(100 - y(dt.days[dd])).toFixed(2)}`).join(" ")}"/></svg>` : ""}</div>
+    <div class="xa">${days.map((dd, i) => `<span class="${i === 0 || (i + 1) % 5 === 0 ? "k" : ""} ${isRest(ym, dd) ? "red" : ""}">${+dd}</span>`).join("")}</div></div>`;
+
+  /* ⑤ 일자별 표 */
+  const dayRow = dd => {
+    const rec = r.d[dd], v = rec?.n || 0, t = dt.days[dd], rest = isRest(ym, dd), a = v && t ? v / t : null, c = cakeOf(dd);
+    return `<tr class="${rest ? "we" : ""}"><td class="c num">${M}-${+dd}</td><td class="c ${rest ? "red" : ""}">${WD[wdOf(ym, dd)]}</td><td class="r num">${hasT ? k1(t) : "-"}</td><td class="r num">${v ? k1(v) : "-"}</td><td class="c num ${a == null ? "" : rateCls(a)}">${a == null ? "" : pct(a, 1)}</td><td class="c num">${c || "-"}</td></tr>`;
+  };
+  const dayHead = `<thead><tr><th scope="col">일자</th><th scope="col">요일</th><th scope="col">목표</th><th scope="col">실매출</th><th scope="col">달성률</th><th scope="col">케이크(개)</th></tr></thead>`;
+  const dayHtml = `<div class="two"><div class="tbl-wrap"><table class="rt">${dayHead}<tbody>${days.slice(0, 16).map(dayRow).join("")}</tbody></table></div>
+    <div class="tbl-wrap"><table class="rt">${dayHead}<tbody>${days.slice(16).map(dayRow).join("")}</tbody>
+    <tfoot><tr><th scope="row" colspan="2">월 합계</th><td class="r num">${hasT ? k1(r.target) : "-"}</td><td class="r num">${k1(r.sum.n)}</td><td class="c num">${hasT ? pct(r.rate, 1) : "-"}</td><td class="c num">${hasP ? cakes : "-"}</td></tr></tfoot></table></div></div>`;
+
+  /* 상세 데이터 */
+  const cakeNames = [...pDays.reduce((m, dd) => { (Q[dd] || []).forEach(x => m.set(x.n, (m.get(x.n) || 0) + num(x.q))); return m; }, new Map())].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const rw = v => v ? Math.round(v).toLocaleString("ko-KR") : "-";
+  const rawCells = (dd, f) => [["i"], ["k"], ["b"], ["x"]].map(([k]) => `<td class="r num">${rw(f ? pSum[k] : P[dd]?.[k])}</td>`).join("")
+    + ["n", "dn", "tn", "vn"].map(k => `<td class="r num">${k === "n" ? "<b>" : ""}${rw(f ? r.sum[k] : r.d[dd]?.[k])}${k === "n" ? "</b>" : ""}</td>`).join("")
+    + `<td class="c num"><b>${(f ? cakes : cakeOf(dd)) || "-"}</b></td>`
+    + cakeNames.map(c => `<td class="c num">${(f ? pDays : [dd]).reduce((a, x) => a + (Q[x] || []).filter(z => z.n === c).reduce((b, z) => b + num(z.q), 0), 0) || "-"}</td>`).join("");
+  const rawHtml = `<details class="more"><summary>일자별 상세 데이터 보기 (제품·채널·케이크 종류, 단위 원)</summary><div class="tbl-wrap" style="margin-top:8px"><table class="rt">
+    <thead><tr>${["일자", "요일", "구분", "목표", ...Object.values(PRODUCTS), "총매출", "내점", "포장", "배달", "케이크(개)", ...cakeNames.map(esc)].map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead>
+    <tbody>${days.map(dd => { const rest = isRest(ym, dd); return `<tr class="${rest ? "we" : ""}"><td class="num">${ym}-${dd}</td><td class="c ${rest ? "red" : ""}">${WD[wdOf(ym, dd)]}</td><td class="c">${rest ? (isHoliday(`${ym}-${dd}`) ? "공휴일" : "주말") : "평일"}</td><td class="r num">${rw(dt.days[dd])}</td>${rawCells(dd)}</tr>`; }).join("")}</tbody>
+    <tfoot><tr><th scope="row" colspan="3">합계</th><td class="r num">${rw(r.target)}</td>${rawCells("", true)}</tr></tfoot></table></div></details>`;
 
   /* 요일×시간대 */
   const H = doc?.h || {};
@@ -801,7 +990,7 @@ async function viewReport(code, ym) {
     <div class="tbl-wrap"><table class="chtbl"><thead><tr><th scope="col">구분</th><th scope="col" class="r">매출</th><th scope="col" class="r">비중</th><th scope="col" class="r">건수</th><th scope="col" class="r">객단가</th></tr></thead>
     <tbody>${list.sort((a, b) => b.n - a.n).map(x => `<tr><th scope="row">${x.label}</th><td class="r num">${man(x.n / n)}</td><td class="r num">${pct(x.n / T, 1)}</td><td class="r num">${(x.c / n).toFixed(1)}</td><td class="r num">${x.c ? won(x.n / x.c) : "-"}</td></tr>`).join("")}</tbody>
     ${foot ? `<tfoot><tr><th scope="row">합계</th><td class="r num">${man(r.avgN)}</td><td class="r">100%</td><td class="r num">${r.avgC.toFixed(1)}</td><td class="r num">${won(r.aov)}</td></tr></tfoot>` : ""}</table></div>`;
-  const chHtml = r.opDays ? chTable("주문유형별", [chRow("배달", "vn", "vc"), chRow("포장", "tn", "tc"), chRow("내점", "dn", "dc")], true)
+  const chHtml = r.opDays ? chTable("주문유형별", [chRow("내점", "dn", "dc"), chRow("포장", "tn", "tc"), chRow("배달", "vn", "vc")], true)
     + `<div style="height:12px"></div>` + chTable("주문경로별", [chRow("쿠팡이츠", "cn", "cc"), chRow("배민", "bn", "bc"), chRow("요기요", "yn", "yc"), chRow("매장 직접", "en", "ec")], false)
     + `<p class="muted small" style="margin-top:8px">배달앱 매출에는 앱으로 들어온 포장 주문이 일부 포함될 수 있습니다.</p>` : `<div class="empty">이 달 일별매출이 아직 없습니다.</div>`;
 
@@ -809,50 +998,29 @@ async function viewReport(code, ym) {
   acts.sort((a, b) => (a.status === "done") - (b.status === "done") || String(a.due || "9").localeCompare(String(b.due || "9")));
   visits.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-  shell(`
+  shell(`<div class="rp">
     <a class="btn sm ghost" href="#/m/${ym}" style="padding-left:0">‹ 매장 리스트</a>
-    <div class="rhead"><h1>${esc(s.name)}</h1>${s.type ? `<span class="chip">${esc(s.type)}</span>` : ""}</div>
-    <div class="rmeta">${esc([s.city, s.gu].filter(Boolean).join(" "))} · ${esc(s.code)} · 담당 SV ${esc(s.svName || "미지정")}</div>
-    <div class="hours"><div class="t"><b>영업시간</b>${hs ? esc(hs) : `<span class="muted">아직 입력하지 않았습니다</span>`}${hrs?.note ? `<div class="small muted">${esc(hrs.note)}</div>` : ""}</div>
-      <a class="btn sm" href="#/s/${esc(code)}/hours">${hs ? "수정" : "입력"}</a></div>
-    ${monthNav(ym, m => `#/s/${esc(code)}/${m}`, throughText(ym))}
+    <div class="rp-h"><h1>벤슨 매장 상세 리포트</h1><dl>
+      <div><dt>매장명</dt><dd>${esc(shortName(s.name))}</dd></div><div><dt>매장코드</dt><dd class="num">${esc(s.code)}</dd></div>
+      <div><dt>담당 SV</dt><dd>${esc(s.svName || "미지정")}</dd></div><div><dt>매출 입력일 / 월 일수</dt><dd class="num">${r.opDays}일 / ${DIM}일</dd></div></dl></div>
+    ${monthNav(ym, m => `#/s/${esc(code)}/${m}`, L ? `${M}/${L}까지 반영` : "매출 업로드 전")}
 
-    <div class="hero">
-      <div class="lbl">${+ym.slice(5)}월 목표 대비</div>
-      <div class="big"><div><small>누적 실매출</small><b class="num">${man(r.sum.n)}</b></div>
-        <div class="t"><small>월 목표</small><b class="num">${hasT ? man(r.target) : "미입력"}</b></div></div>
-      <div><div class="pbar ${hasT ? "" : "none"}">${hasT ? `<i style="width:${Math.min(100, r.rate * 100).toFixed(1)}%"></i>` : ""}<em style="left:${(L / DIM * 100).toFixed(1)}%"></em></div>
-        <div class="pl"><span>달성률 ${hasT ? pct(r.rate, 1) : "-"}</span><span>진도율 ${hasT ? pct(r.pace, 1) : "-"}</span><span>월 경과 ${L}/${DIM}일</span></div></div>
-      <div class="kg">
-        <div><span>남은 ${DIM - L}일 필요 일평균</span><b class="num">${hasT ? man(r.need) : "-"}</b></div>
-        <div><span>일평균 실매출</span><b class="num">${man(r.avgN)}</b></div>
-        <div><span>일평균 영수건수</span><b class="num">${r.avgC.toFixed(1)}건</b></div>
-        <div><span>객단가</span><b class="num">${won(r.aov)}</b></div>
-        <div><span>할인율 (총매출 대비)</span><b class="num">${pct(r.disc, 1)}</b></div>
-        <div><span>영업일수</span><b class="num">${r.opDays}일</b></div>
-      </div>
-    </div>
-
-    <div class="sec"><h2>${+ym.slice(5)}월 일자별 실매출</h2><div class="box">
-      <div class="legend"><span><i style="background:var(--blue-2)"></i>월~목</span><span><i style="background:var(--blue)"></i>금~일</span>${hasT ? `<span><i class="tl"></i>일 목표 (월 목표 ÷ ${DIM}일)</span>` : ""}</div>
-      <div class="chart" id="chart">${bars}${hasT ? `<div class="tline" style="bottom:${(dailyT / maxV * 100).toFixed(1)}%"><span>${man(dailyT)}</span></div>` : ""}</div>
-      <div class="axis">${axis}</div>
-      <div class="readout num" id="readout">막대를 누르면 그날 숫자를 보여 줍니다.</div>
-      ${opRecs.length ? `<div class="mini">
-        <div><span>최고</span><b class="num">${dl(best.dd)} ${man(best.n)}</b></div>
-        <div><span>최저</span><b class="num">${dl(worst.dd)} ${man(worst.n)}</b></div>
-        <div><span>월~목 일평균 (${wk.n}일)</span><b class="num">${wk.n ? man(wk.avg) : "-"}</b></div>
-        <div><span>금~일 일평균 (${we.n}일)</span><b class="num">${we.n ? man(we.avg) : "-"}</b></div></div>
-      <details class="more"><summary>일자별 표 보기</summary><div class="tbl-wrap" style="margin-top:8px"><table>
-        <thead><tr><th scope="col">날짜</th><th scope="col" class="r">실매출</th><th scope="col" class="r">건수</th><th scope="col" class="r">객단가</th><th scope="col" class="r">내점</th><th scope="col" class="r">포장</th><th scope="col" class="r">배달</th>${hasT ? `<th scope="col" class="r">일 목표 대비</th>` : ""}</tr></thead>
-        <tbody>${opRecs.map(x => `<tr><td>${dl(x.dd)}</td><td class="r num">${won(x.n)}</td><td class="r num">${x.c}</td><td class="r num">${x.c ? won(x.n / x.c) : "-"}</td><td class="r num">${man(x.dn)}</td><td class="r num">${man(x.tn)}</td><td class="r num">${man(x.vn)}</td>${hasT ? `<td class="r num">${pct(x.n / dailyT)}</td>` : ""}</tr>`).join("")}</tbody>
-      </table></div></details>` : ""}
-    </div></div>
+    ${liveHtml}
+    <div class="rp-t" style="margin-top:4px"><h2>① 월간 핵심지표</h2><span>금액 단위: 천원, 부가세 제외</span></div>
+    ${kpiHtml}
+    ${mixHtml}
+    <div class="rp-t"><h2>④ 일자별 매출 추이</h2><span>천원</span></div>
+    <div class="box"><div class="legend"><span><i style="background:var(--bar)"></i>실매출</span>${hasT ? `<span><i style="width:16px;height:0;border-top:2px solid var(--tl);border-radius:0;vertical-align:3px"></i>목표매출${dt.own ? "" : " (월 목표를 날짜 수로 나눔)"}</span>` : ""}</div>
+      ${chartHtml}<div class="readout num" id="readout">날짜를 누르면 그날 숫자를 보여 줍니다.</div></div>
+    <div class="rp-t"><h2>⑤ 일자별 매출 · 목표 달성률 · 케이크</h2><div class="lg"><em class="g">100% 이상</em><em class="y">90~100%</em><em class="r2">90% 미만</em></div></div>
+    ${dayHtml}
+    <p class="muted small" style="margin-top:8px">단위 천원, 부가세 제외. 달성률 = 실매출 ÷ 목표. 핵심지표의 달성률은 매출이 입력된 날의 목표 합계 기준입니다. 색이 깔린 줄은 주말·공휴일입니다.</p>
+    ${rawHtml}
 
     <div class="sec"><h2>요일·시간대별 평균 실매출</h2><div class="box">
-      <p class="muted small">단위 만원 · ${+ym.slice(5)}월 시간대매출을 요일별 일수로 나눈 평균 (요일 아래 숫자가 일수)</p>${heatHtml}</div></div>
+      <p class="muted small">단위 만원 · 부가세 제외 · ${+ym.slice(5)}월 시간대매출을 요일별 일수로 나눈 평균 (요일 아래 숫자가 일수)</p>${heatHtml}</div></div>
 
-    <div class="sec"><h2>채널별 일평균</h2><div class="box">${chHtml}</div></div>
+    <div class="sec"><h2>채널별 건수·객단가</h2><div class="box">${chHtml}</div></div>
 
     <div class="sec"><h2>합의 액션 ${acts.length}</h2>
       ${acts.length ? `<div class="list" id="acts">${acts.map(a => actionCard(a, { editable: false })).join("")}</div>` : `<div class="empty">아직 기록한 액션이 없습니다.</div>`}</div>
@@ -860,19 +1028,21 @@ async function viewReport(code, ym) {
     <div class="sec"><h2>SV 진단 메모 ${visits.length}</h2>
       ${visits.length ? `<div class="list">${visits.slice(0, 5).map(v => `<div class="memo"><div class="m"><b>${esc(dLabel(v.date))}</b> ${esc(v.svName || "")}</div><div class="t">${esc(v.memo)}</div></div>`).join("")}</div>` : `<div class="empty">아직 메모가 없습니다. 점장에게는 보이지 않습니다.</div>`}</div>
 
-    <div class="sec"><h2>매장 기본정보</h2><div class="tbl-wrap"><table><tbody>
+    <div class="sec"><h2>매장 기본정보</h2>
+    <div class="hours"><div class="t"><b>영업시간</b>${hs ? esc(hs) : `<span class="muted">아직 입력하지 않았습니다</span>`}${hrs?.note ? `<div class="small muted">${esc(hrs.note)}</div>` : ""}</div>
+      <a class="btn sm" href="#/s/${esc(code)}/hours">${hs ? "수정" : "입력"}</a></div><div class="tbl-wrap"><table><tbody>
       <tr><th scope="row">주소</th><td style="white-space:normal">${esc(String(s.addr || "").replace(/^\d{5}\)\s*/, ""))}</td></tr>
       <tr><th scope="row">유형 · 지역</th><td>${esc(s.type || "미지정")} · ${esc([s.city, s.gu, s.road].filter(Boolean).join(" "))}</td></tr>
       <tr><th scope="row">매장코드</th><td>${esc(s.code)}</td></tr></tbody></table></div></div>
 
-    <div class="cta"><a class="btn primary block" href="#/s/${esc(code)}/act" style="min-height:52px;font-size:15px">진단 메모 · 합의 액션 기록하기</a></div>
-  `, { active: "#/" });
+    <div class="cta"><a class="btn primary block" href="#/s/${esc(code)}/act" style="min-height:52px;font-size:15px">진단 메모 · 합의 액션 기록하기</a></div></div>
+  `, { active: "#/", narrow: false });
 
   $("#chart").addEventListener("click", e => {
     const b = e.target.closest("[data-d]"); if (!b) return;
     $$("#chart .sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
-    const x = r.d[b.dataset.d];
-    $("#readout").innerHTML = `<b>${+ym.slice(5)}월 ${+b.dataset.d}일 (${WD[wdOf(ym, b.dataset.d)]})</b> · 실매출 ${won(x.n)} · ${x.c}건 · 객단가 ${x.c ? won(x.n / x.c) : "-"}${hasT ? ` · 일 목표 대비 ${pct(x.n / dailyT)}` : ""}`;
+    const dd = b.dataset.d, x = r.d[dd], t = dt.days[dd];
+    $("#readout").innerHTML = `<b>${dl(dd)}</b> · ${x?.n ? `실매출 ${won(x.n)} · ${x.c}건 · 객단가 ${x.c ? won(x.n / x.c) : "-"}` : "매출 없음"}${hasT ? ` · 목표 ${won(t)}${x?.n && t ? ` · 달성률 ${pct(x.n / t, 1)}` : ""}` : ""}`;
   });
   fillKpis(acts);
 }
@@ -1090,6 +1260,7 @@ async function rowsFromFile(file) {
   const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
   return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: "" });
 }
+const cakeName = v => String(v || "").replace(/^[\s\u3164\-▶]+/, "").replace(/\s*케이크$/, "").trim();
 function parseSales(rows) {
   const hi = rows.findIndex(r => r.some(c => clean(c) === "매장코드"));
   if (hi < 0) throw new Error("'매장코드' 머리글을 찾지 못했습니다. 머리글 줄까지 함께 올려 주세요.");
@@ -1105,6 +1276,27 @@ function parseSales(rows) {
     if (!out.has(key)) out.set(key, { ym, code, name, d: {}, h: {} });
     return out.get(key);
   };
+  if (h1.includes("상품코드")) {
+    const find = (...ns) => { for (const n of ns) { const i = at(n); if (i >= 0) return i; } return -1; };
+    const iM = find("중분류명"), iP = find("상품명"), /* '3 실매출액'(단품·세트·구성 포함)이 일매출 합계와 맞고, 수량은 '1 단품/세트' 기준입니다. */
+      iA = find("3실매출액", "실매출액", "실매출"), iQ = find("1단품/세트", "단품/세트", "판매수량", "수량");
+    const lost = [["중분류명", iM], ["상품명", iP], ["3 실매출액", iA], ["1 단품/세트", iQ]].filter(x => x[1] < 0).map(x => x[0]);
+    if (lost.length) throw new Error(`상품별 매출에서 '${lost.join("', '")}' 머리글을 찾지 못했습니다. 솔비포스의 '일별상품매출현황(매장별)' 엑셀인지, 상품표시옵션이 '모두표시'인지 확인해 주세요.`);
+    for (const r of rows.slice(hi + 1)) {
+      const code = clean(r[iCode]).toUpperCase(), date = normDate(r[iDate]);
+      if (!/^[A-Z]{2,}\d+$/.test(code) || !date) continue;
+      if (!known[code]) { unknown.set(code, String(r[iName] || "")); continue; }
+      const o = put(date, code, r[iName]), dd = date.slice(8), kind = productKind(clean(r[iM]));
+      const p = ((o.p ||= {})[dd] ||= { i: 0, k: 0, b: 0, x: 0 }), q = ((o.q ||= {})[dd] ||= []);
+      p[kind] += num(r[iA]);
+      if (kind === "k" && num(r[iQ])) {
+        const name = cakeName(r[iP]), c = q.find(x => x.n === name);
+        if (c) c.q += num(r[iQ]); else q.push({ n: name, q: num(r[iQ]) });
+      }
+      dates.add(date); total += num(r[iA]); count++;
+    }
+    return { kind: "prod", out, unknown, dates, total, count };
+  }
   if (h1.includes("시간대")) {
     const iH = at("시간대"), iG = at("총매출액"), iN = at("실매출액"), iC = at("영수건수");
     if ([iH, iN, iC].some(x => x < 0)) throw new Error("시간대매출의 '시간대·실매출액·영수건수' 머리글을 찾지 못했습니다.");
@@ -1145,9 +1337,9 @@ async function viewUpload() {
   const months = Object.entries(S.meta?.months || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 3);
   shell(`
     <h1>매출 업로드</h1>
-    <p class="muted small">POS에서 받은 <b>일별매출매장</b>, <b>시간대매출(일별)</b> 엑셀을 그대로 올리면 종류를 알아서 구분합니다. 같은 날짜를 다시 올리면 새 값으로 바뀝니다.</p>
-    ${months.length ? `<div class="tbl-wrap" style="margin-bottom:14px"><table><thead><tr><th scope="col">월</th><th scope="col">일별매출 반영</th><th scope="col">시간대매출 반영</th></tr></thead><tbody>
-      ${months.map(([m, x]) => `<tr><td>${ymLabel(m)}</td><td>${x.dailyLast ? `${x.dailyLast}일까지 · ${esc(fmtTs(x.dailyAt))}` : "-"}</td><td>${x.hourlyLast ? `${x.hourlyLast}일까지 · ${esc(fmtTs(x.hourlyAt))}` : "-"}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <p class="muted small">POS에서 받은 <b>일별매출매장</b>, <b>시간대매출(일별)</b>, <b>일별상품매출현황(매장별)</b> 엑셀을 그대로 올리면 종류를 알아서 구분합니다. 같은 날짜를 다시 올리면 새 값으로 바뀝니다.</p>
+    ${months.length ? `<div class="tbl-wrap" style="margin-bottom:14px"><table><thead><tr><th scope="col">월</th><th scope="col">일별매출 반영</th><th scope="col">시간대매출 반영</th><th scope="col">상품별매출 반영</th></tr></thead><tbody>
+      ${months.map(([m, x]) => `<tr><td>${ymLabel(m)}</td><td>${x.dailyLast ? `${x.dailyLast}일까지 · ${esc(fmtTs(x.dailyAt))}` : "-"}</td><td>${x.hourlyLast ? `${x.hourlyLast}일까지 · ${esc(fmtTs(x.hourlyAt))}` : "-"}</td><td>${x.prodLast ? `${x.prodLast}일까지 · ${esc(fmtTs(x.prodAt))}` : "-"}</td></tr>`).join("")}</tbody></table></div>` : ""}
     <div class="panel">
       <div class="drop"><label class="btn primary" for="uf">엑셀 파일 고르기</label><input id="uf" type="file" accept=".xlsx,.xls,.csv" multiple hidden>
         <p class="muted small" style="margin:8px 0 0">여러 파일을 한 번에 골라도 됩니다.</p></div>
@@ -1164,8 +1356,8 @@ async function viewUpload() {
     if (!parsed.length) return ($("#prev").innerHTML = "");
     $("#prev").innerHTML = `<h2>올릴 내용 확인</h2><div class="list">${parsed.map(p => {
       const ds = [...p.dates].sort(), stores = new Set([...p.out.values()].map(o => o.code));
-      return `<div class="panel"><b>${p.kind === "daily" ? "일별매출" : "시간대매출"}</b> <span class="muted small">${esc(p.src)}</span>
-        <div class="small" style="margin-top:6px">기간 ${ds.length ? `${dLabel(ds[0])} ~ ${dLabel(ds[ds.length - 1])}` : "-"} · 매장 ${stores.size}곳 · ${p.count.toLocaleString()}줄 · 실매출 합계 ${won(p.total)}</div>
+      return `<div class="panel"><b>${{ daily: "일별매출", hourly: "시간대매출", prod: "상품별매출" }[p.kind]}</b> <span class="muted small">${esc(p.src)}</span>
+        <div class="small" style="margin-top:6px">기간 ${ds.length ? `${dLabel(ds[0])} ~ ${dLabel(ds[ds.length - 1])}` : "-"} · 매장 ${stores.size}곳 · ${p.count.toLocaleString()}줄 · 실매출 합계 ${won(p.total)} (부가세 포함)</div>
         ${p.unknown.size ? `<div class="small muted" style="margin-top:4px">매장 마스터에 없어 제외: ${[...p.unknown].map(([c, n]) => esc(`${c} ${n}`)).join(", ")}</div>` : ""}</div>`;
     }).join("")}</div>
     <div class="err" id="se"></div>
@@ -1174,8 +1366,21 @@ async function viewUpload() {
     $("#cl").onclick = () => { parsed.length = 0; showPreview(); };
     $("#sv").onclick = save;
   };
+  /* 상품별 매출은 '분할 엑셀'로 나뉘어 한 날짜가 두 파일에 걸칠 수 있어 하나로 합칩니다. */
+  const addPart = p => {
+    const old = p.kind === "prod" && parsed.find(x => x.kind === "prod");
+    if (!old) { p.parts = [`${p.count}|${p.total}`]; parsed.push(p); return; }
+    if (old.parts.includes(`${p.count}|${p.total}`)) throw new Error("같은 내용의 상품별 매출을 이미 골랐습니다.");
+    old.parts.push(`${p.count}|${p.total}`); old.src += `, ${p.src}`; old.count += p.count; old.total += p.total;
+    p.dates.forEach(d => old.dates.add(d)); p.unknown.forEach((v, k) => old.unknown.set(k, v));
+    p.out.forEach((o, key) => {
+      const t = old.out.get(key); if (!t) return old.out.set(key, o);
+      Object.entries(o.p).forEach(([dd, v]) => { const a = (t.p[dd] ||= { i: 0, k: 0, b: 0, x: 0 }); Object.keys(v).forEach(k => { a[k] += v[k]; }); });
+      Object.entries(o.q).forEach(([dd, v]) => { const a = (t.q[dd] ||= []); v.forEach(x => { const c = a.find(z => z.n === x.n); if (c) c.q += x.q; else a.push(x); }); });
+    });
+  };
   const addParsed = (rows, src) => {
-    try { const p = parseSales(rows); if (!p.count) throw new Error("읽을 수 있는 매장 줄이 없습니다."); p.src = src; parsed.push(p); $("#ue").textContent = ""; showPreview(); }
+    try { const p = parseSales(rows); if (!p.count) throw new Error("읽을 수 있는 매장 줄이 없습니다."); p.src = src; addPart(p); $("#ue").textContent = ""; showPreview(); }
     catch (e) { $("#ue").textContent = `${src}: ${e.message}`; }
   };
   $("#uf").addEventListener("change", async e => {
@@ -1192,9 +1397,10 @@ async function viewUpload() {
     const months = {};
     const run = async ({ kind, o }) => {
       try {
-        await api.mergeSales(o.ym, o.code, kind === "daily" ? { name: String(o.name || ""), d: o.d } : { name: String(o.name || ""), h: o.h });
-        const days = Object.keys(kind === "daily" ? o.d : o.h).map(Number);
-        const m = (months[o.ym] ||= {}); const k = kind === "daily" ? "dailyLast" : "hourlyLast";
+        const ld = S.meta?.pos?.live?.date || "";
+        await api.mergeSales(o.ym, o.code, { name: String(o.name || ""), ...(kind === "daily" && ld.startsWith(o.ym) && o.d[ld.slice(8)] ? { live: null } : {}), ...(kind === "daily" ? { d: o.d } : kind === "hourly" ? { h: o.h } : { p: o.p, q: o.q }) });
+        const days = Object.keys(kind === "daily" ? o.d : kind === "hourly" ? o.h : o.p).map(Number);
+        const m = (months[o.ym] ||= {}); const k = `${kind}Last`;
         m[k] = Math.max(m[k] || 0, ...days);
       } catch (e) { fail++; console.error(e); $("#se").textContent = friendlyError(e); }
       done++; $("#sp").textContent = `저장 중 ${done}/${jobs.length}`;
@@ -1206,6 +1412,7 @@ async function viewUpload() {
         const c = cur[ym] || {}, x = {};
         if (m.dailyLast) { x.dailyLast = Math.max(c.dailyLast || 0, m.dailyLast); x.dailyAt = api.now(); }
         if (m.hourlyLast) { x.hourlyLast = Math.max(c.hourlyLast || 0, m.hourlyLast); x.hourlyAt = api.now(); }
+        if (m.prodLast) { x.prodLast = Math.max(c.prodLast || 0, m.prodLast); x.prodAt = api.now(); }
         patch[ym] = x;
       });
       await api.setConfig("meta", { months: patch });
@@ -1217,49 +1424,391 @@ async function viewUpload() {
 }
 
 /* =====================================================================
+   13-2. 마스터: 솔비포스 연결
+   북마크 버튼(bookmarkBody)이 로그인된 솔비포스 화면에서 이 화면을 열고,
+   이 화면이 필요한 날짜를 요청하면 조회 결과만 돌려줍니다. 아이디·비밀번호는 다루지 않습니다.
+   ===================================================================== */
+const POS_ORIGIN = "https://neo.solbipos.com";
+const POS_EVERY = 60;        // 분: 두 창이 열려 있는 동안 다시 가져오는 간격
+const POS_CLOSE_HOUR = 6;    // 새벽 6시까지는 전날 영업으로 봄
+
+function bookmarkBody(APP, URL_) {
+  if (location.hostname !== "neo.solbipos.com" || location.pathname.startsWith("/auth/")) { alert("솔비포스에 로그인한 화면에서 눌러 주세요."); return; }
+  const C = "/sale/";
+  const K = {
+    day: { u: C + "benson/daySaleStoreBenson/daySaleStoreBenson/getDaySaleStoreBensonList.sb", x: { totCnt: "0", userBrands: "0000000," },
+      f: ["saleDate", "storeCd", "storeNm", "totSaleAmt", "totRealSaleAmt", "totBillCnt", "stinRealSaleAmt", "stinBillCnt", "dlvrRealSaleAmt", "dlvrBillCnt", "packRealSaleAmt", "packBillCnt", "baeminRealSaleAmt", "baeminBillCnt", "yogiyoRealSaleAmt", "yogiyoBillCnt", "coupangeatsRealSaleAmt", "coupangeatsBillCnt", "etcRealSaleAmt", "etcBillCnt"] },
+    hour: { u: C + "anals/timeSaleBenson/timeSaleBensonDay/getTimeSaleBensonDayList.sb", b: 1, x: { dayOption: "date", storeOption: "store" }, f: ["saleDate", "storeCd", "saleHour", "realSaleAmt", "realSaleCnt", "totSaleAmt"] },
+    prod: { u: C + "prod/dayProdStoreBenson/dayProdStoreBenson/getDayProdStoreBensonList.sb", x: { totCnt: "0", userBrands: "0000000,", dayOption: "1", prodOption: "4", prodCds: "", prodClassCd: "" }, f: ["saleDate", "storeCd", "mClassNm", "sideProdNm", "saleQty1", "realSaleAmt3"] }
+  };
+  if (window.__bensonStop) window.__bensonStop();
+  const w = window.open(URL_, "bensonPos");
+  if (!w) { alert("새 창이 막혔습니다. 주소창 오른쪽에서 팝업을 허용한 뒤 다시 눌러 주세요."); return; }
+  const hello = setInterval(() => w.postMessage({ benson: "hello" }, APP), 1000);
+  const on = async e => {
+    const m = e.data || {};
+    if (e.origin !== APP || e.source !== w) return;
+    if (m.benson === "ack") return clearInterval(hello);
+    if (m.benson !== "get" || !K[m.kind] || !/^\d{8}$/.test(m.date) || !Number.isInteger(m.curr)) return;
+    const k = K[m.kind], out = { benson: "rows", id: m.id };
+    try {
+      const q = new URLSearchParams({ ...k.x, curr: m.curr, startDate: m.date, endDate: m.date, listScale: 500, storeCds: "" });
+      const r = await fetch(k.b ? k.u : k.u + "?" + q, { method: "POST", headers: { "X-Requested-With": "XMLHttpRequest", Accept: "application/json" }, body: k.b ? q : undefined });
+      const j = JSON.parse(await r.text());
+      out.status = j.status; out.message = j.message || "";
+      const l = (j.data && j.data.list) || [];
+      out.pages = l.length ? Math.max(1, Math.ceil((+l[0].totCnt || l.length) / 500)) : 0;
+      out.rows = l.map(x => { const o = {}; k.f.forEach(f => { o[f] = x[f]; }); return o; });
+    } catch (err) { out.status = "FAIL"; out.message = String(err.message || err); }
+    w.postMessage(out, APP);
+  };
+  addEventListener("message", on);
+  window.__bensonStop = () => { clearInterval(hello); removeEventListener("message", on); };
+}
+const bookmarkHref = () => "javascript:" + encodeURIComponent(`(${bookmarkBody.toString().replace(/\n\s*/g, " ")})(${JSON.stringify(location.origin)},${JSON.stringify(location.origin + location.pathname + "#/admin/pos")})`);
+
+const POS = { src: null, run: false, last: 0, seq: 0, wait: new Map(), log: [], state: "", msg: "" };
+const bizToday = () => ymd(new Date(Date.now() - POS_CLOSE_HOUR * 3600000));
+function posDraw() {
+  const st = $("#posSt"); if (!st) return;
+  st.className = `pos-st ${POS.state}`;
+  st.innerHTML = `<i></i><span>${esc(POS.msg || "솔비포스와 연결되지 않았습니다")}</span>`;
+  $("#posLog").innerHTML = POS.log.map(l => `<div class="${l.e ? "e" : ""}">${esc(l.t)}</div>`).join("") || `<span class="muted">아직 가져온 기록이 없습니다.</span>`;
+  $("#posLog").scrollTop = 1e6;
+  $("#posNow").disabled = $("#posRange").disabled = !POS.src || POS.run;
+}
+function posSay(state, msg) { POS.state = state; POS.msg = msg; posDraw(); }
+function posLog(t, e = false) { const d = new Date(); POS.log.push({ t: `${pad(d.getHours())}:${pad(d.getMinutes())} ${t}`, e }); if (POS.log.length > 200) POS.log.shift(); posDraw(); }
+
+function posAsk(kind, date, curr) {
+  return new Promise((ok, no) => {
+    const id = ++POS.seq;
+    const t = setTimeout(() => { POS.wait.delete(id); no(Object.assign(new Error("솔비포스 창에서 응답이 없습니다. 창이 닫혔거나 다른 메뉴로 이동했습니다. 솔비포스에서 북마크를 다시 눌러 주세요."), { lost: true })); }, 60000);
+    POS.wait.set(id, m => {
+      clearTimeout(t);
+      if (m.status === "OK") return ok(m);
+      if (/SESSION/.test(m.status || "")) return no(Object.assign(new Error("솔비포스 로그인이 풀렸습니다. 다시 로그인한 뒤 북마크를 눌러 주세요."), { lost: true }));
+      no(new Error(`솔비포스 조회 실패: ${m.message || m.status || "알 수 없음"}`));
+    });
+    POS.src.postMessage({ benson: "get", id, kind, date: date.replace(/-/g, ""), curr }, POS_ORIGIN);
+  });
+}
+async function posAll(kind, date) {
+  const first = await posAsk(kind, date, 1), rows = [...first.rows];
+  for (let c = 2; c <= first.pages; c++) { await sleep(300); rows.push(...(await posAsk(kind, date, c)).rows); }
+  return rows.filter(r => normDate(r.saleDate) === date);
+}
+/* 하루치를 받아 매장별로 저장. live=true면 영업 중인 날 */
+async function posDay(date, live) {
+  const day = await posAll("day", date), hour = await posAll("hour", date), prod = await posAll("prod", date);
+  if (!day.length) { if (live) return { n: 0, stores: 0 }; throw new Error(`${dLabel(date)} 매출이 솔비포스에 없습니다. 날짜를 확인해 주세요.`); }
+  const known = masterStores(), ym = date.slice(0, 7), dd = date.slice(8), out = {}, skip = [];
+  for (const r of day) {
+    const code = clean(r.storeCd).toUpperCase();
+    if (!known[code]) { skip.push(r.storeNm || code); continue; }
+    const h = {}; for (let i = 0; i < 24; i++) h[pad(i)] = [0, 0, 0];
+    out[code] = { name: String(r.storeNm || ""), h, p: { i: 0, k: 0, b: 0, x: 0 }, q: [], d: {
+      n: num(r.totRealSaleAmt), g: num(r.totSaleAmt), c: num(r.totBillCnt), dn: num(r.stinRealSaleAmt), dc: num(r.stinBillCnt), vn: num(r.dlvrRealSaleAmt), vc: num(r.dlvrBillCnt),
+      tn: num(r.packRealSaleAmt), tc: num(r.packBillCnt), bn: num(r.baeminRealSaleAmt), bc: num(r.baeminBillCnt), yn: num(r.yogiyoRealSaleAmt), yc: num(r.yogiyoBillCnt),
+      cn: num(r.coupangeatsRealSaleAmt), cc: num(r.coupangeatsBillCnt), en: num(r.etcRealSaleAmt), ec: num(r.etcBillCnt) } };
+  }
+  hour.forEach(r => { const o = out[clean(r.storeCd)], a = o?.h[pad(+r.saleHour)]; if (a) { a[0] += num(r.realSaleAmt); a[1] += num(r.realSaleCnt); a[2] += num(r.totSaleAmt); } });
+  prod.forEach(r => {
+    const o = out[clean(r.storeCd)]; if (!o) return;
+    const k = productKind(clean(r.mClassNm)); o.p[k] += num(r.realSaleAmt3);
+    if (k === "k" && num(r.saleQty1)) { const n = cakeName(r.sideProdNm), c = o.q.find(x => x.n === n); if (c) c.q += num(r.saleQty1); else o.q.push({ n, q: num(r.saleQty1) }); }
+  });
+  const codes = Object.keys(out), off = [];
+  codes.forEach(c => {
+    const o = out[c], hs = Object.values(o.h).reduce((a, v) => a + v[0], 0), ps = o.p.i + o.p.k + o.p.b + o.p.x;
+    if (Math.abs(hs - o.d.n) > 100 || Math.abs(ps - o.d.n) > 100) off.push(shortName(o.name));
+  });
+  const d = new Date(), at = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  for (let i = 0; i < codes.length; i += 6) await Promise.all(codes.slice(i, i + 6).map(c => {
+    const o = out[c];
+    return api.mergeSales(ym, c, { name: o.name, d: { [dd]: o.d }, h: { [dd]: o.h }, p: { [dd]: o.p }, q: { [dd]: o.q }, ...(live ? { live: { date, at } } : S.meta?.pos?.live?.date === date ? { live: null } : {}) });
+  }));
+  return { n: codes.reduce((a, c) => a + out[c].d.n, 0), stores: codes.length, off, skip, at };
+}
+async function posSync(range = null) {
+  if (POS.run || !POS.src) return;
+  POS.run = true; POS.last = Date.now();
+  try {
+    await loadBase(true);
+    const now = bizToday(), closed = addDays(now, -1);
+    let from, to;
+    if (range) [from, to] = range;
+    else { from = S.meta?.pos?.doneTo || `${closed.slice(0, 7)}-01`; to = closed; if (POS.checked === closed && from === closed) from = now; }
+    const days = []; for (let x = from; x <= to; x = addDays(x, 1)) days.push(x);
+    for (const [i, x] of days.entries()) {
+      posSay("run", `${dLabel(x)} 가져오는 중 (${i + 1}/${days.length}일)`);
+      const r = await posDay(x, false);
+      const y = x.slice(0, 7), n = +x.slice(8), c = S.meta?.months?.[y] || {}, up = {};
+      ["daily", "hourly", "prod"].forEach(k => { up[`${k}Last`] = Math.max(c[`${k}Last`] || 0, n); up[`${k}At`] = api.now(); });
+      const done = S.meta?.pos?.doneTo || "", pos = {};
+      if (!done || (x > done && x <= addDays(done, 1))) pos.doneTo = x;
+      if (S.meta?.pos?.live?.date === x) pos.live = null;
+      await api.setConfig("meta", { months: { [y]: up }, pos });
+      dropCache("meta"); S.meta = await cached("meta", 120000, () => api.getConfig("meta"), true);
+      posLog(`${dLabel(x)} 저장: ${r.stores}개 매장, 실매출 ${won(r.n)}${r.skip.length ? ` · 매장 마스터에 없어 제외: ${r.skip.join(", ")}` : ""}`);
+      if (r.off.length) posLog(`${dLabel(x)} 합계 확인 필요: ${r.off.join(", ")} (일매출과 시간대·상품 합계가 다름)`, true);
+      await sleep(300);
+    }
+    if (!range) {
+      POS.checked = closed;
+      posSay("run", `오늘(${dLabel(now)}) 매출 가져오는 중`);
+      const r = await posDay(now, true);
+      if (r.stores) {
+        await api.setConfig("meta", { pos: { live: { date: now, at: r.at } } });
+        posLog(`${dLabel(now)} 진행 중: ${r.stores}개 매장, 실매출 ${won(r.n)}`);
+      } else posLog(`${dLabel(now)} 아직 매출이 없습니다.`);
+    }
+    const d = new Date();
+    posSay("on", `연결됨 · ${pad(d.getHours())}:${pad(d.getMinutes())}에 가져옴 · ${POS_EVERY}분마다 자동 갱신`);
+  } catch (e) {
+    console.error(e);
+    const t = e.code ? friendlyError(e) : e.message;
+    if (e.lost) POS.src = null;
+    posLog(t, true); posSay("bad", t);
+  }
+  POS.run = false; dropCache("sales:"); dropCache("meta"); posDraw();
+}
+window.addEventListener("message", e => {
+  if (e.origin !== POS_ORIGIN) return;
+  const m = e.data || {};
+  if (m.benson === "hello") {
+    if (!S.me) return;
+    e.source.postMessage({ benson: "ack" }, POS_ORIGIN);
+    if (!isMaster()) return toast("솔비포스 연결은 마스터 계정으로 로그인해야 합니다.", 5000);
+    if (POS.src === e.source && POS.run) return;
+    POS.src = e.source;
+    posLog("솔비포스와 연결했습니다.");
+    if (!location.hash.startsWith("#/admin/pos")) location.hash = "#/admin/pos";
+    posSync();
+  } else if (m.benson === "rows") { const f = POS.wait.get(m.id); if (f) { POS.wait.delete(m.id); f(m); } }
+});
+setInterval(() => { if (POS.src && !POS.run && Date.now() - POS.last >= POS_EVERY * 60000) posSync(); }, 60000);
+
+async function viewPos() {
+  loading("#/admin/pos", true);
+  await loadBase(true);
+  const p = S.meta?.pos || {}, y = addDays(bizToday(), -1);
+  shell(`
+    <h1>솔비포스 연결</h1>
+    <div class="panel"><div id="posSt" role="status"></div>
+      <p class="muted small" style="margin:8px 0 0">영업이 끝난 날: ${p.doneTo ? `<b>${dLabel(p.doneTo)}까지</b> 저장됨` : "아직 없음"}${p.live ? ` · 진행 중: ${dLabel(p.live.date)} ${esc(p.live.at)} 기준` : ""}</p>
+      <div class="plog" id="posLog"></div>
+      <button class="btn" id="posNow" type="button" style="margin-top:10px">지금 새로 가져오기</button></div>
+
+    <h2>매일 쓰는 방법</h2>
+    <ol class="steps"><li>솔비포스에 로그인합니다.</li><li>북마크바의 <b>벤슨 매출 가져오기</b>를 누르면 이 화면이 열리고 빠진 날짜부터 자동으로 채웁니다.</li>
+      <li>두 창을 열어 두면 ${POS_EVERY}분마다 오늘 매출을 갱신합니다. 솔비포스에서 다른 메뉴를 보려면 새 탭에서 여세요.</li></ol>
+    <p class="muted small">PC가 꺼져 있던 날은 다음에 눌렀을 때 한꺼번에 채워집니다.</p>
+
+    <h2>처음 한 번만: 북마크 만들기</h2>
+    <div class="panel"><p class="small">크롬에서 <b>Ctrl+Shift+B</b>를 눌러 북마크바를 켠 뒤, 아래 버튼을 북마크바로 <b>끌어다 놓으세요</b>.</p>
+      <a class="bm" id="posBm">벤슨 매출 가져오기</a>
+      <details class="more"><summary>끌어다 놓기가 안 되면</summary><p class="muted small" style="margin:8px 0">'주소 복사'를 누르고, 북마크바 빈 곳을 오른쪽 클릭 → '페이지 추가' → 이름은 '벤슨 매출 가져오기', URL 칸에 붙여넣으세요.</p>
+        <button class="btn sm" id="posCopy" type="button">주소 복사</button></details></div>
+
+    <h2>지난 날짜 다시 가져오기</h2>
+    <div class="panel"><div class="row"><div><label class="f" for="pf" style="margin-top:0">시작일</label><input class="in" id="pf" type="date" max="${y}" value="${y.slice(0, 7)}-01"></div>
+      <div><label class="f" for="pt" style="margin-top:0">종료일</label><input class="in" id="pt" type="date" max="${y}" value="${y}"></div>
+      <button class="btn" id="posRange" type="button">가져오기</button></div>
+      <p class="muted small" style="margin:8px 0 0">한 번에 31일까지. 같은 날짜는 새 값으로 바뀝니다. 가져오는 동안 두 창을 닫지 마세요.</p></div>`, { active: "#/admin/pos" });
+  posDraw();
+  $("#posBm").href = bookmarkHref();
+  $("#posBm").addEventListener("click", e => { e.preventDefault(); toast("누르지 말고 북마크바로 끌어다 놓아 주세요."); });
+  $("#posCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(bookmarkHref()); toast("복사했습니다. 북마크의 URL 칸에 붙여넣으세요."); } catch (_) { toast("복사하지 못했습니다. 버튼을 끌어다 놓는 방법을 써 주세요."); } });
+  $("#posNow").addEventListener("click", () => posSync());
+  $("#posRange").addEventListener("click", () => {
+    const a = $("#pf").value, b = $("#pt").value;
+    if (!a || !b || a > b || b > y) return toast("날짜를 확인해 주세요. 종료일은 어제까지입니다.");
+    if (addDays(a, 30) < b) return toast("한 번에 31일까지만 가져올 수 있습니다.");
+    posSync([a, b]);
+  });
+}
+
+/* =====================================================================
    14. 마스터: 목표 입력
    ===================================================================== */
-async function viewTargets(ym) {
+/* 월 목표를 날짜별 비중으로 나눔 (1,000원 단위, 끝수는 비중이 가장 큰 날에) */
+function splitTarget(total, w) {
+  const ks = Object.keys(w).sort(), W = ks.reduce((a, k) => a + w[k], 0), o = {};
+  if (!W) return o;
+  ks.forEach(k => { o[k] = Math.round(total * w[k] / W / 1000) * 1000; });
+  const big = ks.reduce((a, k) => w[k] > w[a] ? k : a, ks[0]);
+  o[big] += total - ks.reduce((a, k) => a + o[k], 0);
+  return o;
+}
+const sumOf = o => Object.values(o || {}).reduce((a, b) => a + num(b), 0);
+/* 목표 붙여넣기: ① 매장코드+월 목표 ② 매장코드+날짜별 목표(가로) ③ 일자+매장코드+목표(세로) */
+function parseTargets(rows, ym) {
+  const DIM = dimOf(ym), out = new Map(), isCode = v => /^[A-Z]{2,}\d+$/.test(clean(v).toUpperCase());
+  const dayOf = v => {
+    const t = String(v ?? "").trim();
+    const m = t.match(/^(\d{1,2})일?$/); if (m) return +m[1] >= 1 && +m[1] <= DIM ? pad(+m[1]) : "";
+    const md = t.match(/^(\d{1,2})[-/.월]\s*(\d{1,2})일?(\s*\(.\))?$/); if (md) return +md[1] === +ym.slice(5) && +md[2] <= DIM ? pad(+md[2]) : "";
+    const f = normDate(t); return f.startsWith(ym) ? f.slice(8) : "";
+  };
+  const cols = {};
+  const head = rows.find(r => !r.some(isCode) && r.filter(c => dayOf(c)).length >= 5);
+  if (head) head.forEach((c, j) => { const d = dayOf(c); if (d && !Object.values(cols).includes(d)) cols[j] = d; });
+  let other = 0;
+  for (const r of rows) {
+    const ci = r.findIndex(isCode); if (ci < 0) continue;
+    const code = clean(r[ci]).toUpperCase(), o = out.get(code) || { target: 0, td: null };
+    if (head) { o.td = {}; Object.entries(cols).forEach(([j, d]) => { o.td[d] = num(r[j]); }); }
+    else {
+      const full = r.map((c, j) => j === ci ? "" : normDate(c)).find(Boolean);
+      const vals = r.slice(ci + 1).map(c => String(c ?? "").trim()).filter(c => c !== "" && /^[\d,.\s원-]+$/.test(c) && !normDate(c));
+      if (full) { if (!full.startsWith(ym)) { other++; continue; } (o.td ||= {})[full.slice(8)] = num(vals[vals.length - 1]); }
+      else if (vals.length >= DIM) { o.td = {}; vals.slice(0, DIM).forEach((v, i) => { o.td[pad(i + 1)] = num(v); }); }
+      else o.target = num(vals[vals.length - 1]);
+    }
+    if (o.td) o.target = sumOf(o.td);
+    if (o.target > 0) out.set(code, o);
+  }
+  return { out, other };
+}
+async function saveTarget(ym, code, target, td) {
+  const full = {}; daysOf(ym).forEach(dd => { full[dd] = num(td?.[dd]); });
+  await api.mergeSales(ym, code, { target, td: full });   // 일별이 모두 0이면 월 목표만 있는 것으로 봅니다
+}
+function holidayPicker(ym) {
+  return `<details class="more" style="margin-bottom:12px"><summary>공휴일 지정 (${daysOf(ym).filter(dd => isHoliday(`${ym}-${dd}`)).map(dd => `${+dd}일`).join(", ") || "없음"})</summary>
+    <p class="muted small" style="margin:8px 0">누르면 바로 저장됩니다. 공휴일은 모든 매장 리포트에서 주말과 함께 묶입니다. 설·추석·대체공휴일은 직접 눌러 주세요.</p>
+    <div class="hol" id="hol">${daysOf(ym).map(dd => { const w = wdOf(ym, dd), on = isHoliday(`${ym}-${dd}`); return `<button type="button" data-h="${dd}" class="${on ? "on" : w === 0 || w === 6 ? "we" : ""}" aria-pressed="${on}">${+dd}<small>${WD[w]}</small></button>`; }).join("")}</div></details>`;
+}
+function bindHoliday(ym, again) {
+  $("#hol").addEventListener("click", async e => {
+    const b = e.target.closest("[data-h]"); if (!b || b.disabled) return;
+    const date = `${ym}-${b.dataset.h}`; b.disabled = true;
+    try {
+      await api.setConfig("holidays", { days: { [date]: !isHoliday(date) } });
+      dropCache("hol"); await loadBase(); again(date);
+    } catch (err) { toast(friendlyError(err)); b.disabled = false; }
+  });
+}
+async function viewTargets(ym, openHol = false) {
   if (!isMaster()) return (location.hash = "#/");
   ym = ym || latestYm();
   loading("#/admin/targets", true);
   await loadBase();
   const stores = storeList();
-  const docs = await Promise.all(stores.map(s => salesOf(ym, s.code, true).catch(() => null)));
-  const cur = {}; stores.forEach((s, i) => { cur[s.code] = num(docs[i]?.target); });
+  const docs = await Promise.all(stores.map(s => salesOf(ym, s.code, true)));
+  const cur = {}, tds = {}, staged = {};
+  stores.forEach((s, i) => { cur[s.code] = num(docs[i]?.target); tds[s.code] = sumOf(docs[i]?.td) > 0 ? docs[i].td : null; });
   const total = Object.values(cur).reduce((a, b) => a + b, 0);
   shell(`
     <h1>목표 입력</h1>
     ${monthNav(ym, m => `#/admin/targets/${m}`, `합계 ${man(total)}`)}
-    <p class="muted small">매장별 <b>월 목표 실매출(원)</b>을 입력하세요. 일 목표는 월 목표를 그 달 일수로 나눠 계산합니다.</p>
-    <details class="more" style="margin-bottom:12px"><summary>엑셀에서 붙여넣기 (매장코드 · 목표)</summary>
-      <p class="muted small" style="margin:8px 0">엑셀에서 '매장코드'와 '목표' 두 열을 복사해 붙여넣고 '칸에 채우기'를 누르세요. 저장은 아래 '저장'에서 합니다.</p>
+    <p class="muted small">매장별 <b>월 목표매출(원, 부가세 제외)</b>을 입력하세요. 날짜별 목표는 '일별'을 눌러 넣거나 아래에서 한꺼번에 붙여넣습니다. 일별 목표가 없으면 월 목표를 날짜 수로 똑같이 나눕니다.</p>
+    ${holidayPicker(ym)}
+    <details class="more" style="margin-bottom:12px"><summary>엑셀에서 붙여넣기 (전 매장 한꺼번에)</summary>
+      <p class="muted small" style="margin:8px 0">아래 세 가지 모양을 알아서 구분합니다. 붙여넣고 '칸에 채우기'를 누른 뒤 맨 아래 '저장'을 눌러 주세요.<br>· 매장코드 | 월 목표<br>· 매장코드 | 1일 | 2일 | … | 말일 (머리글 줄 포함)<br>· 일자 | 매장코드 | 목표 (한 줄에 하루)</p>
       <textarea class="in mono" id="tp" rows="4" aria-label="목표 붙여넣기"></textarea>
       <button class="btn sm" id="tpb" type="button" style="margin-top:8px">칸에 채우기</button></details>
-    <div class="tbl-wrap"><table><thead><tr><th scope="col">매장</th><th scope="col">유형</th><th scope="col" class="r">월 목표 (원)</th></tr></thead>
-      <tbody>${stores.map(s => `<tr><td>${esc(shortName(s.name))} <span class="muted small">${esc(s.code)}</span></td><td>${esc(s.type || "-")}</td>
-        <td class="r"><input class="in num" style="max-width:170px;text-align:right" type="text" inputmode="numeric" data-c="${esc(s.code)}" value="${cur[s.code] ? cur[s.code].toLocaleString("ko-KR") : ""}" aria-label="${esc(s.name)} 월 목표"></td></tr>`).join("")}</tbody></table></div>
+    <div class="tbl-wrap"><table><thead><tr><th scope="col">매장</th><th scope="col" class="r">월 목표 (원)</th><th scope="col">일별 목표</th></tr></thead>
+      <tbody>${stores.map(s => `<tr><td>${esc(shortName(s.name))} <span class="muted small">${esc(s.code)}</span></td>
+        <td class="r"><input class="in num" style="width:140px;text-align:right" type="text" inputmode="numeric" data-c="${esc(s.code)}" value="${cur[s.code] ? cur[s.code].toLocaleString("ko-KR") : ""}" aria-label="${esc(s.name)} 월 목표"></td>
+        <td><a class="btn sm" href="#/admin/targets/${ym}/${esc(s.code)}" data-l="${esc(s.code)}">${tds[s.code] ? "일별 수정" : "일별 입력"}</a></td></tr>`).join("")}</tbody></table></div>
+    <p class="muted small" style="margin-top:8px">일별 목표가 있는 매장의 월 목표를 바꾸면, 일별 목표도 같은 비율로 조정됩니다.</p>
     <div class="err" id="te"></div>
     <button class="btn primary block" id="ts" type="button" style="margin-top:12px">저장</button>`, { active: "#/admin/targets" });
-  $$("[data-c]").forEach(i => i.addEventListener("blur", () => { const v = num(i.value); i.value = v ? v.toLocaleString("ko-KR") : ""; }));
+  if (openHol) $("#hol").closest("details").open = true;
+  bindHoliday(ym, () => viewTargets(ym, true));
+  $$("[data-c]").forEach(i => {
+    i.addEventListener("input", () => { delete staged[i.dataset.c]; });
+    i.addEventListener("blur", () => { const v = num(i.value); i.value = v ? v.toLocaleString("ko-KR") : ""; });
+  });
   $("#tpb").addEventListener("click", () => {
-    let k = 0;
-    rowsFromText($("#tp").value).forEach(r => {
-      const code = clean(r[0]).toUpperCase(), v = num(r[r.length - 1]);
+    const { out, other } = parseTargets(rowsFromText($("#tp").value), ym);
+    let k = 0, d = 0; const no = [];
+    out.forEach((o, code) => {
       const i = document.querySelector(`[data-c="${CSS.escape(code)}"]`);
-      if (i && v > 0) { i.value = v.toLocaleString("ko-KR"); k++; }
+      if (!i) return no.push(code);
+      i.value = o.target.toLocaleString("ko-KR"); k++;
+      delete staged[code];
+      if (o.td) { staged[code] = o.td; d++; $(`[data-l="${CSS.escape(code)}"]`).textContent = "일별 채움 · 저장 전"; }
     });
-    toast(k ? `${k}개 매장을 채웠습니다. '저장'을 눌러 주세요.` : "채울 매장을 찾지 못했습니다. 첫 열이 매장코드인지 확인해 주세요.");
+    $("#te").textContent = [other ? `${ymLabel(ym)}이 아닌 날짜 ${other}줄은 제외했습니다.` : "", no.length ? `매장 마스터에 없어 제외: ${no.join(", ")}` : ""].filter(Boolean).join(" ");
+    toast(k ? `${k}개 매장을 채웠습니다${d ? ` (일별 목표 ${d}개)` : ""}. '저장'을 눌러 주세요.` : "채울 매장을 찾지 못했습니다. 매장코드가 들어 있는지 확인해 주세요.");
   });
   $("#ts").addEventListener("click", async () => {
-    const changed = $$("[data-c]").filter(i => num(i.value) !== cur[i.dataset.c]);
+    const changed = $$("[data-c]").filter(i => staged[i.dataset.c] || num(i.value) !== cur[i.dataset.c]);
     if (!changed.length) return toast("바뀐 목표가 없습니다.");
     $("#ts").disabled = true;
     try {
       for (let i = 0; i < changed.length; i += 6)
-        await Promise.all(changed.slice(i, i + 6).map(inp => api.mergeSales(ym, inp.dataset.c, { target: num(inp.value) })));
+        await Promise.all(changed.slice(i, i + 6).map(inp => {
+          const c = inp.dataset.c, v = num(inp.value);
+          return saveTarget(ym, c, v, staged[c] || (tds[c] && v ? splitTarget(v, tds[c]) : null));
+        }));
       dropCache("sales:"); toast(`${changed.length}개 매장 목표를 저장했습니다.`); viewTargets(ym);
     } catch (e) { $("#te").textContent = friendlyError(e); $("#ts").disabled = false; }
+  });
+}
+async function viewDayTargets(ym, code) {
+  loading("#/admin/targets", true);
+  await loadBase();
+  const s = storeOf(code);
+  if (!s) return (location.hash = `#/admin/targets/${ym}`);
+  const doc = await salesOf(ym, code, true), dt = dayTargets(doc, ym), T = num(doc?.target), days = daysOf(ym);
+  shell(`
+    <a class="btn sm ghost" href="#/admin/targets/${ym}" style="padding-left:0">‹ 목표 입력</a>
+    <h1>${esc(shortName(s.name))} 일별 목표</h1>
+    ${monthNav(ym, m => `#/admin/targets/${m}/${esc(code)}`)}
+    <label class="f" for="mt">월 목표 (원, 부가세 제외)</label>
+    <input class="in num" id="mt" type="text" inputmode="numeric" value="${T ? T.toLocaleString("ko-KR") : ""}">
+    <div class="row" style="margin-top:10px"><button class="btn" id="wk" type="button">지난달 요일 비중으로 나누기</button><button class="btn" id="ev" type="button">똑같이 나누기</button></div>
+    <details class="more"><summary>엑셀에서 붙여넣기 (이 매장 하루에 한 줄)</summary>
+      <p class="muted small" style="margin:8px 0">1일부터 말일까지 목표 열만 복사하거나, '일자'부터 '목표매출'까지 함께 복사해 붙여넣으세요.</p>
+      <textarea class="in mono" id="dp" rows="4" aria-label="일별 목표 붙여넣기"></textarea>
+      <button class="btn sm" id="dpb" type="button" style="margin-top:8px">칸에 채우기</button></details>
+    <div class="tbl-wrap" style="margin-top:12px"><table><thead><tr><th scope="col">일자</th><th scope="col">구분</th><th scope="col" class="r">목표 (원)</th></tr></thead>
+      <tbody>${days.map(dd => { const rest = isRest(ym, dd); return `<tr><td class="num">${dLabel(`${ym}-${dd}`)}</td><td>${rest ? `<span class="chip lo">${isHoliday(`${ym}-${dd}`) ? "공휴일" : "주말"}</span>` : "평일"}</td>
+        <td class="r"><input class="in num" style="width:150px;min-height:38px;text-align:right" type="text" inputmode="numeric" data-dd="${dd}" value="${dt.own && dt.days[dd] ? dt.days[dd].toLocaleString("ko-KR") : ""}" aria-label="${+dd}일 목표"></td></tr>`; }).join("")}</tbody>
+      <tfoot><tr><th scope="row" colspan="2">일별 합계</th><td class="r num" id="ds"></td></tr></tfoot></table></div>
+    <div class="err" id="de"></div>
+    <button class="btn primary block" id="dsv" type="button" style="margin-top:12px">저장</button>`, { active: "#/admin/targets" });
+  const vals = () => Object.fromEntries($$("[data-dd]").map(i => [i.dataset.dd, num(i.value)]));
+  const total = () => { $("#ds").textContent = won(sumOf(vals())); };
+  const fill = o => { $$("[data-dd]").forEach(i => { if (o[i.dataset.dd] !== undefined) i.value = o[i.dataset.dd] ? o[i.dataset.dd].toLocaleString("ko-KR") : ""; }); total(); };
+  total();
+  $$("[data-dd], #mt").forEach(i => { i.addEventListener("input", total); i.addEventListener("blur", () => { const v = num(i.value); i.value = v ? v.toLocaleString("ko-KR") : ""; }); });
+  const need = () => { const v = num($("#mt").value); if (!v) toast("월 목표를 먼저 입력해 주세요."); return v; };
+  $("#ev").addEventListener("click", () => { const v = need(); if (v) fill(splitTarget(v, Object.fromEntries(days.map(d => [d, 1])))); });
+  $("#wk").addEventListener("click", async () => {
+    const v = need(); if (!v) return;
+    const pm = addMonth(ym, -1), pd = (await salesOf(pm, code).catch(() => null))?.d || {};
+    const ks = Object.keys(pd).filter(k => pd[k].n > 0);
+    const slot = (m, d) => isHoliday(`${m}-${d}`) ? 0 : wdOf(m, d);   // 공휴일은 일요일로 봄
+    if (new Set(ks.map(k => slot(pm, k))).size < 7) return toast(`${ymLabel(pm)} 매출에 모든 요일이 있어야 나눌 수 있습니다.`, 3600);
+    const avg = w => { const xs = ks.filter(k => slot(pm, k) === w); return xs.reduce((a, k) => a + pd[k].n, 0) / xs.length; };
+    fill(splitTarget(v, Object.fromEntries(days.map(d => [d, avg(slot(ym, d))]))));
+    toast(`${ymLabel(pm)} 요일별 평균 매출 비중으로 나눴습니다. 확인 후 저장해 주세요.`);
+  });
+  $("#dpb").addEventListener("click", () => {
+    const rows = rowsFromText($("#dp").value), o = {}; let other = 0;
+    const plain = [];
+    rows.forEach(r => {
+      const date = r.map(normDate).find(Boolean), nums = r.map(c => String(c).trim()).filter(c => /^[\d,.\s원]+$/.test(c) && !normDate(c) && c !== "");
+      if (!nums.length) return;
+      const v = num(nums[nums.length - 1]);
+      if (date) { if (date.startsWith(ym)) o[date.slice(8)] = v; else other++; } else plain.push(v);
+    });
+    if (!Object.keys(o).length && plain.length === days.length) days.forEach((d, i) => { o[d] = plain[i]; });
+    const n = Object.keys(o).length;
+    if (!n) { $("#de").textContent = other ? `${ymLabel(ym)}이 아닌 날짜입니다. 달을 확인해 주세요.` : `목표 열은 ${days.length}줄이어야 합니다 (지금 ${plain.length}줄).`; return; }
+    $("#de").textContent = ""; fill(o); $("#mt").value = sumOf(vals()).toLocaleString("ko-KR"); toast(`${n}일을 채웠습니다. 확인 후 저장해 주세요.`);
+  });
+  $("#dsv").addEventListener("click", async () => {
+    const td = vals(), sum = sumOf(td), m = num($("#mt").value);
+    if (sum && m && sum !== m && !(await modal({ title: "합계가 월 목표와 다릅니다", body: `일별 합계 ${won(sum)}\n월 목표 ${won(m)}\n\n일별 합계를 월 목표로 저장할까요?`, ok: "일별 합계로 저장" }))) return;
+    $("#dsv").disabled = true;
+    try { await saveTarget(ym, code, sum || m, sum ? td : null); dropCache("sales:"); toast("일별 목표를 저장했습니다."); viewDayTargets(ym, code); }
+    catch (e) { $("#de").textContent = friendlyError(e); $("#dsv").disabled = false; }
   });
 }
 
@@ -1366,8 +1915,9 @@ async function router() {
       return await viewReport(parts[1], /^\d{4}-\d{2}$/.test(parts[2] || "") ? parts[2] : "");
     }
     if (parts[0] === "admin" && isMaster()) {
+      if (parts[1] === "pos") return await viewPos();
       if (parts[1] === "upload") return await viewUpload();
-      if (parts[1] === "targets") return await viewTargets(parts[2]);
+      if (parts[1] === "targets") return parts[3] ? await viewDayTargets(parts[2], parts[3]) : await viewTargets(parts[2]);
       if (parts[1] === "stores") return await viewStores();
     }
     location.hash = "#/";
