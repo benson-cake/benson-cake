@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>공지사항 · 벤슨 관리자</title>
+<link rel="manifest" href="app.webmanifest">
+<meta name="theme-color" content="#22364A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="벤슨 관리자">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--navy:#22364A;--ink:#1E2B38;--mute:#5E6E7F;--line:#D6E0EC;--bg:#EEF3F9;--paper:#fff;--sky:#7EA9DB;--cream:#F3E2B3;--red:#C2364B;--red-bg:#FBE6E9;--ok:#1E7A5A;--ok-bg:#E3F2EC;
+ font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
+body{min-height:100vh;font-size:16px;line-height:1.55;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.top{background:var(--navy);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.top-in{display:flex;align-items:center;gap:16px;min-height:68px}
+.top img{height:26px;width:auto;display:block}
+.top-t{min-width:0}.top-t b{display:block;font-size:18px;line-height:1.3}.top-t small{font-size:14px;opacity:.85;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tb{min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.top select{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:var(--navy);color:#fff;padding:0 10px;max-width:180px}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs a{color:#fff;opacity:.75;text-decoration:none;font-weight:600;padding:10px 14px 12px;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a[aria-current]{opacity:1;border-color:var(--cream)}
+.demo{background:var(--cream);color:#4A3700;font-size:14px;padding:8px 16px;display:flex;gap:6px 8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.demo button{min-height:36px;border-radius:8px;border:1px solid #B99C4A;background:transparent;padding:0 12px;font-weight:600}.demo button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+main.wrap{padding-top:20px;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}h2{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+.mute{color:var(--mute)}.sm{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.btn.p{background:var(--navy);border-color:var(--navy);color:#fff}.btn.d{color:var(--red)}.btn.s{min-height:40px;padding:0 12px;font-size:14px;border-radius:9px}.btn:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}.panel+.panel{margin-top:16px}
+/* 요약: 누르면 목록이 걸러짐 */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.sum button{border:0;background:none;padding:14px 18px;text-align:left;display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-left:1px solid var(--line);font-weight:600;min-height:68px;align-items:center}
+.sum button:first-child{border-left:0}.sum b{font-size:28px;font-variant-numeric:tabular-nums;line-height:1}
+.sum button[aria-pressed=true]{background:#DDE8F5}.sum .hot b{color:var(--red)}
+.tools{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.in{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid #B9C7D8;border-radius:12px;background:#fff;font-size:16px}textarea.in{line-height:1.6;resize:vertical}
+.tools .in{flex:1 1 240px;width:auto}
+.tog{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:600;cursor:pointer;white-space:nowrap}.tog input,.ck input{width:20px;height:20px;accent-color:var(--navy);margin:0;flex:none}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.cats button{min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px}.cats button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.list li+li{border-top:1px solid var(--line)}
+.list a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:16px 18px;min-height:80px;color:inherit;text-decoration:none}
+.list a:active{background:#F3F7FB}.list .t{font-size:18px;font-weight:700;line-height:1.4}.list .done .t{font-weight:500;color:#43525F}
+.list .m{display:block;color:var(--mute);font-size:14px;margin-top:2px}.list .off .t{text-decoration:line-through;color:var(--mute)}
+.list .bn-lv{justify-content:center}
+.st{font-size:14px;font-weight:700;white-space:nowrap;padding:5px 11px;border-radius:8px}.st.no{background:var(--red-bg);color:#A12439}.st.ok{background:var(--ok-bg);color:#17644A}.st.rd{background:#E3EBF5;color:#3D5570}
+.prog{text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;min-width:104px}.prog i{display:block;height:6px;border-radius:3px;background:#E3EBF5;margin-top:6px;overflow:hidden}.prog i::after{content:"";display:block;height:100%;width:var(--w);background:var(--ok)}
+.empty{background:#fff;border:1px solid var(--line);border-radius:16px;padding:44px 20px;text-align:center;color:var(--mute)}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--navy);font-weight:700;text-decoration:none;margin-bottom:8px}
+.hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:15px;color:var(--mute)}
+.art{padding:26px 28px}.art .bn-meta{margin-bottom:20px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+.dock .wrap{display:flex;gap:12px;align-items:center}.dock .btn{min-height:60px;font-size:18px;flex:1}.dock p{margin:0;flex:1}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:0}.nav a{display:grid;place-items:center;gap:2px;min-height:64px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:600;align-content:center}.nav a[aria-current]{color:var(--navy);font-weight:800}
+.nav svg{width:24px;height:24px}
+.f{display:block;font-weight:700;margin:22px 0 8px}.f:first-child{margin-top:0}.f small{font-weight:500;color:var(--mute);font-size:14px;margin-left:6px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{display:block;position:relative;border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:#fff}.opt input{position:absolute;opacity:0}.opt small{display:block;margin-top:8px;color:var(--mute);font-size:14px;line-height:1.45}
+.opt:has(:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#F6F9FD}.opt:has(:focus-visible){outline:3px solid var(--sky);outline-offset:2px}
+.aud{grid-template-columns:repeat(4,1fr)}.aud .opt{text-align:center;font-weight:700;padding:13px 8px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:300px;overflow:auto}
+.ck{display:flex;gap:10px;align-items:center;min-height:42px;cursor:pointer}
+.ths{display:flex;flex-wrap:wrap;gap:10px}.th{position:relative;width:120px;height:120px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#F6F8FB}.th img{width:100%;height:100%;object-fit:cover}.th button{position:absolute;right:4px;top:4px;min-height:36px;border:0;border-radius:8px;background:rgba(20,30,40,.8);color:#fff;font-size:13px;font-weight:700;padding:0 10px}
+.err{color:var(--red);font-weight:600;min-height:24px;margin-top:10px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.board h3{margin:0 0 8px;font-size:16px}.board ul{list-style:none;margin:0;padding:0}.board li{padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}.board li span{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;color:var(--mute);font-size:14px;font-weight:600;padding:8px 10px;white-space:nowrap}td{padding:10px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}td .in{min-height:40px;padding:4px 8px;width:auto;font-size:15px}
+.zero{color:#93A1B0}.hotn{color:var(--red);font-weight:800}
+.login{max-width:420px;margin:40px auto 0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:350;background:var(--ink);color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px)}
+.mbg{position:fixed;inset:0;z-index:320;background:rgba(18,28,40,.55);display:grid;place-items:center;padding:16px}.modal{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto}.modal h3{margin:0 0 8px;font-size:20px}.modal p{white-space:pre-line}.modal .row{margin-top:20px;justify-content:flex-end}
+@media (max-width:760px){.wrap{padding:0 14px}.nav .wrap{padding:0}.sum button{flex-direction:column;align-items:flex-start;gap:4px;padding:12px;font-size:14px;justify-content:center}.sum b{font-size:24px}.opts{grid-template-columns:1fr}.aud{grid-template-columns:1fr 1fr}.board{grid-template-columns:1fr}.art{padding:20px 18px}h1{font-size:23px}
+ .cats{flex-wrap:nowrap;overflow-x:auto;margin-right:-14px;padding-bottom:4px}.cats button{flex:none}.list a{grid-template-columns:minmax(0,1fr) auto;padding:14px}.list .bn-lv{grid-column:1/-1;justify-self:start}.list .t{font-size:17px}.prog{min-width:76px}.top img{display:none}.top-in{gap:10px}.tb{padding:0 10px}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden></div>
+<header class="top">
+  <div class="wrap top-in">
+    <a href="app.html" aria-label="벤슨 관리자 전체 메뉴로 이동"><img src="logo-benson-white.svg" alt="Benson"></a>
+    <div class="top-t"><b>매장 공지센터</b><small id="who"></small></div>
+    <div class="top-r" id="topR"></div>
+  </div>
+  <nav class="wrap tabs" id="tabs" aria-label="공지 관리 메뉴" hidden></nav>
+</header>
+<main class="wrap" id="app"><p class="mute">불러오는 중…</p></main>
+<div id="foot"></div>
+<script type="module" src="app-shell.js"></script>
+<script type="module">
+import { DEMO, LOGIN_DOMAIN, CATEGORIES, LEVELS, SNOOZE_MIN, catLabel, esc, ms, fmtDay, fmtFull, storeIdsOf, canPost, curStoreId, setCurStore, isFor, markOf, isRead, isAcked, isDone, sortFor, getApi, markRead, markAck, levelChip, bodyHtml, fillImages, wakeSupported, wakeOn, setWake } from "./notice-core.js";
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const app = $("#app");
+const MAX_IMAGES = 5, MAX_IMG_CHARS = 700000;      // 사진은 자동으로 줄여서 저장(무료 저장소 한도 관리)
+const S = { me: null, sid: "", store: null, stores: [], notices: null, reads: null, all: null, limit: 50, cat: "", only: false, lv: "", q: "", offs: [], err: "" };
+let api, dirty = false;
+
+const isMaster = () => S.me?.role === "master", isStore = () => S.me?.role === "store";
+const loginIdOf = m => m.loginId || (m.email || "").replace("@" + LOGIN_DOMAIN, "");
+const roleName = m => m.role === "master" ? "마스터" : m.role === "store" ? "매장" : m.role === "admin" ? "관리자" : m.noticeAdmin ? "SV · 공지 등록" : "SV";
+const storeName = id => S.stores.find(s => s.id === id)?.name || id;
+const byName = l => [...l].sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ko"));
+const ERR = { "auth/invalid-credential": "아이디 또는 비밀번호가 맞지 않습니다.", "auth/wrong-password": "아이디 또는 비밀번호가 맞지 않습니다.", "auth/user-not-found": "아이디 또는 비밀번호가 맞지 않습니다.", "auth/invalid-email": "아이디 형식이 맞지 않습니다.", "auth/too-many-requests": "요청이 많아 잠시 막혔습니다. 잠시 뒤 다시 시도해 주세요.", "auth/email-already-in-use": "이미 있는 아이디입니다.", "auth/weak-password": "비밀번호는 6자 이상이어야 합니다.", "auth/requires-recent-login": "다시 로그인한 뒤 변경해 주세요.", "auth/network-request-failed": "인터넷 연결을 확인해 주세요.", "permission-denied": "권한이 없습니다. 공지용 보안 규칙이 적용됐는지, 이 계정에 권한이 있는지 확인해 주세요.", "unavailable": "인터넷 연결을 확인해 주세요." };
+const errText = e => ERR[e?.code] || e?.message || "알 수 없는 오류가 발생했습니다.";
+function toast(t, time = 2800) { $$(".toast").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), time); }
+function modal(title, html, { ok = "확인", cancel = "취소", danger = false } = {}) {
+  return new Promise(res => {
+    const bg = document.createElement("div"); bg.className = "mbg"; const prev = document.activeElement;
+    bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${html}<div class="row">${cancel ? `<button class="btn" data-x="0">${cancel}</button>` : ""}<button class="btn ${danger ? "d" : "p"}" data-x="1">${ok}</button></div></div>`;
+    const end = v => { bg.remove(); prev?.focus?.(); res(v); };
+    bg.addEventListener("click", e => { const x = e.target.closest("[data-x]"); if (x) end(x.dataset.x === "1"); });
+    bg.addEventListener("keydown", e => { if (e.key === "Escape" && cancel) end(false); });
+    document.body.appendChild(bg); $("[data-x='1']", bg).focus();
+  });
+}
+async function copy(t, msg) { try { await navigator.clipboard.writeText(t); toast(msg); } catch { await modal("직접 복사해 주세요", `<textarea class="in" rows="8" readonly>${esc(t)}</textarea>`, { cancel: "" }); } }
+const genPw = () => { const c = "abcdefghjkmnpqrstuvwxyz", d = "23456789", a = crypto.getRandomValues(new Uint32Array(8)); return [...a].map((v, i) => i < 5 ? c[v % c.length] : d[v % d.length]).join(""); };
+
+/* ---------- 틀 ---------- */
+const NAV = [["app.html", "전체 메뉴", '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'], ["inspection.html", "매장 점검", '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 12l2 2 4-4"/>'], ["notice.html", "공지사항", '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>'], ["consulting.html", "매장 컨설팅", '<path d="M4 20h16M7 16v-4M12 16V8M17 16v-6"/>']];
+function frame(active) {
+  const m = S.me;
+  $("#who").textContent = !m ? "" : isStore() ? (S.store?.name || m.name) : `${m.name} · ${roleName(m)}`;
+  const ids = isStore() ? storeIdsOf(m) : [];
+  $("#topR").innerHTML = !m ? "" : `${ids.length > 1 ? `<select id="pickS" aria-label="매장 선택">${ids.map((id, i) => `<option value="${esc(id)}" ${id === S.sid ? "selected" : ""}>${esc((m.storeNames || [])[i] || id)}</option>`).join("")}</select>` : ""}
+    ${isStore() && wakeSupported ? `<button class="tb" id="wake" aria-pressed="${wakeOn()}">화면 켜두기 ${wakeOn() ? "켬" : "끔"}</button>` : ""}<button class="tb" id="acct">계정</button>`;
+  $("#pickS")?.addEventListener("change", e => { setCurStore(e.target.value); enter(); });
+  $("#wake")?.addEventListener("click", async () => { const on = !wakeOn(); await setWake(on); frame(active); toast(on ? "이 앱을 보는 동안 화면이 꺼지지 않습니다. 충전기를 연결해 두세요." : "화면 켜두기를 껐습니다."); });
+  $("#acct")?.addEventListener("click", account);
+  const tabs = !m || isStore() ? [] : [["#/", "공지 목록"], ...(canPost(m) ? [["#/new", "공지 등록"]] : []), ["#/status", "매장별 확인 현황"], ...(isMaster() ? [["#/accounts", "계정 관리"]] : [])];
+  $("#tabs").hidden = !tabs.length;
+  $("#tabs").innerHTML = tabs.map(([h, t]) => `<a href="${h}" ${h === active ? 'aria-current="page"' : ""}>${t}</a>`).join("");
+  $("#foot").innerHTML = isStore() && active === "#/" ? `<nav class="nav" aria-label="앱 메뉴"><div class="wrap">${NAV.map(([h, t, p]) => `<a href="${h}" ${h === "notice.html" ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${t}</a>`).join("")}</div></nav>` : "";
+  if (DEMO) {
+    $("#demo").hidden = false;
+    $("#demo").innerHTML = `<span>미리보기입니다. 저장되지 않아요.</span>${[["d-store", "매장"], ["d-admin", "관리자"], ["d-master", "마스터"]].map(([u, t]) => `<button data-u="${u}" class="${m?.uid === u ? "on" : ""}">${t} 화면</button>`).join("")}`;
+    $$("[data-u]").forEach(b => b.onclick = () => { if (location.hash !== "#/") history.replaceState(null, "", "#/"); api.login(b.dataset.u); });
+  }
+}
+async function account() {
+  const m = S.me, out = await modal(m.name || "계정", `<p class="mute">${esc(loginIdOf(m))} · ${roleName(m)}</p>${isStore() ? `<p class="mute">로그아웃하면 이 태블릿에 긴급 공지 팝업이 뜨지 않습니다.</p>` : ""}`, { ok: "로그아웃", cancel: "닫기", danger: true });
+  if (out) api.logout();
+}
+
+/* ---------- 로그인 ---------- */
+function viewLogin() {
+  frame("");
+  if (DEMO) { app.innerHTML = `<div class="login panel"><h1>어떤 화면을 볼까요?</h1><p class="mute">위쪽에서 매장, 관리자, 마스터 화면을 고르세요.</p></div>`; return; }
+  app.innerHTML = `<form class="login panel" id="lf" novalidate><h1>로그인</h1><p class="mute">매장 점검과 같은 계정을 씁니다. 한 번 로그인하면 이 기기에서 유지됩니다.</p>
+    <label class="f" for="em">아이디 또는 이메일</label><input class="in" id="em" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label class="f" for="pw">비밀번호</label><input class="in" id="pw" type="password" autocomplete="current-password">
+    <div class="err" id="le" role="alert"></div><button class="btn p" style="width:100%">로그인</button><p class="mute sm" style="margin:14px 0 0">계정이 없거나 비밀번호를 잊었다면 본사 영업팀에 요청하세요.</p></form>`;
+  $("#lf").onsubmit = async e => {
+    e.preventDefault(); const b = $("#lf button"), v = $("#em").value.trim(); $("#le").textContent = "";
+    if (!v || !$("#pw").value) return $("#le").textContent = "아이디와 비밀번호를 입력해 주세요.";
+    b.disabled = true;
+    try { await api.login(v.includes("@") ? v : `${v.toLowerCase()}@${LOGIN_DOMAIN}`, $("#pw").value); } catch (x) { $("#le").textContent = errText(x); b.disabled = false; }
+  };
+}
+function viewPw() {
+  frame("");
+  app.innerHTML = `<form class="login panel" id="pf" novalidate><h1>비밀번호를 바꿔 주세요</h1><p class="mute">받은 임시 비밀번호는 여러 사람이 알 수 있습니다. 본인만 아는 비밀번호로 바꾼 뒤 시작합니다.</p>
+    <label class="f" for="p1">새 비밀번호<small>8자 이상, 영문과 숫자 포함</small></label><input class="in" id="p1" type="password" autocomplete="new-password">
+    <label class="f" for="p2">새 비밀번호 확인</label><input class="in" id="p2" type="password" autocomplete="new-password">
+    <div class="err" id="pe" role="alert"></div><button class="btn p" style="width:100%">변경하고 시작하기</button></form>`;
+  $("#pf").onsubmit = async e => {
+    e.preventDefault(); const a = $("#p1").value, er = t => { $("#pe").textContent = t; };
+    if (a.length < 8 || !/[a-z]/i.test(a) || !/\d/.test(a)) return er("영문과 숫자를 넣어 8자 이상으로 입력해 주세요.");
+    if (a !== $("#p2").value) return er("두 비밀번호가 다릅니다.");
+    try { await api.changePassword(S.me.uid, a); S.me.mustChangePw = false; toast("비밀번호를 바꿨습니다."); enter(); setCurStore(curStoreId(S.me)); } catch (x) { er(errText(x)); }
+  };
+}
+
+/* ---------- 데이터 연결 ---------- */
+function subscribe() {
+  S.offs.forEach(f => f()); S.offs = [];
+  const err = e => { console.error(e); S.err = errText(e); draw(); };
+  const got = k => v => { S[k] = v; S.err = ""; live(); };
+  S.offs.push(api.watchNotices(S.limit, got("notices"), err));
+  if (isStore()) S.offs.push(api.watchReads(S.sid, got("reads"), err));
+  else S.offs.push(api.watchAllReads(v => { S.all = Object.fromEntries(v.map(r => [r.id, r])); live(); }, err));
+}
+async function enter() {
+  S.notices = S.reads = S.all = null; S.err = ""; dirty = false;
+  try {
+    if (isStore()) { S.sid = curStoreId(S.me); S.store = await api.getStore(S.sid) || { id: S.sid, name: S.me.storeName }; }
+    else S.stores = byName((await api.listStores()).filter(s => s.active !== false));
+  } catch (e) { S.err = errText(e); }
+  subscribe(); draw();
+}
+/* 실시간 변경: 작성 화면·계정 화면은 다시 그리지 않음(입력 내용 보호) */
+function live() { if (/^#\/(new|edit|accounts)/.test(location.hash)) { if (!app.dataset.drawn) draw(); return; } draw(); }
+const targets = n => S.stores.filter(s => isFor(n, s));
+const visible = () => (S.notices || []).filter(n => !isStore() || (!n.archived && isFor(n, S.store)));
+
+/* ---------- 목록 ---------- */
+function viewList() {
+  frame("#/");
+  if (!S.notices || (isStore() ? !S.reads : !S.all)) { app.innerHTML = `<p class="mute">불러오는 중…</p>`; return; }
+  const keep = document.activeElement?.id === "q" ? $("#q").selectionStart : null;
+  const all = visible(), st = isStore(), un = st ? all.filter(n => !isDone(S.reads, n)) : [], ur = un.filter(n => n.level === "urgent");
+  const q = S.q.trim().toLowerCase();
+  const rows = all.filter(n => (!S.cat || n.category === S.cat) && (!S.only || !isDone(S.reads, n)) && (!S.lv || n.level === S.lv) &&
+    (!q || [n.title, n.body, catLabel(n.category), ...(n.todos || [])].join(" ").toLowerCase().includes(q))).sort(sortFor(st ? S.reads : null));
+  const cnt = k => (st ? un : all).filter(n => n.category === k).length;
+  app.innerHTML = `${st ? `<div class="sum"><button data-f="" aria-pressed="${!S.only && !S.lv}">전체 공지<b>${all.length}</b></button><button data-f="un" aria-pressed="${S.only && !S.lv}">미확인<b>${un.length}</b></button><button data-f="ur" class="${ur.length ? "hot" : ""}" aria-pressed="${S.only && S.lv === "urgent"}">미확인 긴급<b>${ur.length}</b></button></div>` : ""}
+    <div class="tools"><input class="in" id="q" type="search" placeholder="제목이나 내용으로 찾기" aria-label="공지 검색" value="${esc(S.q)}">
+      ${st ? `<label class="tog"><input type="checkbox" id="only" ${S.only ? "checked" : ""}>미확인만 보기</label>` : canPost(S.me) ? `<a class="btn p" href="#/new">공지 등록</a>` : ""}</div>
+    <div class="cats" role="group" aria-label="카테고리"><button data-c="" aria-pressed="${!S.cat}">전체</button>${CATEGORIES.map(([k, t]) => `<button data-c="${k}" aria-pressed="${S.cat === k}">${t}${st && cnt(k) ? `<span class="bn-count" aria-label="미확인 ${cnt(k)}건">${cnt(k)}</span>` : ""}</button>`).join("")}</div>
+    ${rows.length ? `<ul class="list">${rows.map(rowHtml).join("")}</ul>` : `<div class="empty">${S.only && !q && !S.cat ? "확인하지 않은 공지가 없습니다." : all.length ? "조건에 맞는 공지가 없습니다." : "아직 올라온 공지가 없습니다."}</div>`}
+    ${S.notices.length >= S.limit ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="more">이전 공지 더 보기</button></div>` : ""}`;
+  const qi = $("#q"); let composing = false;
+  qi.addEventListener("compositionstart", () => { composing = true; });      // 한글 조합 중에는 다시 그리지 않음
+  qi.addEventListener("compositionend", () => { composing = false; S.q = qi.value; later(); });
+  qi.addEventListener("input", () => { S.q = qi.value; if (!composing) later(); });
+  if (keep != null) { qi.focus(); qi.setSelectionRange(keep, keep); }
+  $("#only")?.addEventListener("change", e => { S.only = e.target.checked; S.lv = ""; viewList(); });
+  $$("[data-f]").forEach(b => b.onclick = () => { S.only = !!b.dataset.f; S.lv = b.dataset.f === "ur" ? "urgent" : ""; viewList(); });
+  $$("[data-c]").forEach(b => b.onclick = () => { S.cat = b.dataset.c; const x = $(".cats").scrollLeft; viewList(); $(".cats").scrollLeft = x; });
+  $("#more")?.addEventListener("click", () => { S.limit += 100; subscribe(); });
+}
+let qt; const later = () => { clearTimeout(qt); qt = setTimeout(() => { if ($("#q")) viewList(); }, 250); };
+const audText = n => n.audType === "direct" ? "직영" : n.audType === "franchise" ? "가맹" : n.audType === "stores" ? `지정 매장 ${(n.audStores || []).length}곳` : "전체 매장";
+function rowHtml(n) {
+  let right, cls = "", meta = `${esc(catLabel(n.category))} · ${fmtDay(n.createdAt)}`;
+  if (isStore()) {
+    const d = isDone(S.reads, n); cls = d ? "done" : "";
+    right = d ? `<span class="st ok">${n.level === "normal" ? "읽음" : "확인 완료"}</span>` : `<span class="st ${isRead(S.reads, n) ? "rd" : "no"}">${isRead(S.reads, n) ? "확인 필요" : "미확인"}</span>`;
+  } else {
+    const t = targets(n), k = t.filter(s => isDone(S.all[s.id], n)).length; cls = n.archived ? "off" : ""; meta += ` · ${audText(n)}${n.archived ? " · 내린 공지" : ""}`;
+    right = `<span class="prog" style="--w:${t.length ? k / t.length * 100 : 0}%">${n.level === "normal" ? "열람" : "확인"} ${k}/${t.length}<i></i></span>`;
+  }
+  return `<li><a class="${cls}" href="#/n/${esc(n.id)}">${levelChip(n.level)}<span><span class="t">${esc(n.title)}</span><span class="m">${meta}</span></span>${right}</a></li>`;
+}
+
+/* ---------- 상세 ---------- */
+let extra = null, viewKey = "";
+async function viewDetail(id) {
+  let n = S.notices?.find(x => x.id === id) || (extra?.id === id ? extra : null);
+  if (!S.notices || (isStore() ? !S.reads : !S.all)) { frame(""); app.innerHTML = `<p class="mute">불러오는 중…</p>`; return; }
+  if (!n) { n = extra = await api.getNotice(id).catch(() => null); if (location.hash !== `#/n/${id}`) return; }
+  if (!n || (isStore() && (n.archived || !isFor(n, S.store)))) { frame(""); app.innerHTML = `<a class="back" href="#/">‹ 공지 목록</a><div class="empty">내려갔거나 없는 공지입니다.</div>`; return; }
+  const key = JSON.stringify([n, S.sid]);
+  if (viewKey !== key || !$("#art")) {                         // 내용이 그대로면 사진·스크롤을 유지
+    viewKey = key; frame("");
+    app.innerHTML = `<a class="back" href="#/">‹ 공지 목록</a><article class="panel art" id="art"><div class="hd">${levelChip(n.level)}<span>${esc(catLabel(n.category))}</span></div><h1>${esc(n.title)}</h1>
+      <p class="bn-meta">${fmtFull(n.createdAt)} · ${esc(n.byName || "본사")}${(n.rev || 1) > 1 ? " · 내용이 바뀌어 다시 확인이 필요한 공지" : ""}</p>${bodyHtml(n)}</article><div id="ext"></div>`;
+    fillImages(app, n);
+  }
+  if (isStore()) {
+    if (!isRead(S.reads, n)) markRead(n, S.sid, S.me).catch(e => toast(errText(e)));
+    const k = markOf(S.reads, n);
+    $("#foot").innerHTML = n.level === "normal" ? "" : `<div class="dock"><div class="wrap">${isAcked(S.reads, n) ? `<p><span class="st ok">확인 완료</span> <span class="mute">${fmtFull(k.aAt)}${k.byName ? ` · ${esc(k.byName)}` : ""}</span></p>` : `<button class="btn p" id="ack">내용을 확인했습니다</button>`}</div></div>`;
+    $("#ack")?.addEventListener("click", e => {
+      e.target.disabled = true; e.target.textContent = "저장 중…";
+      markAck(n, S.sid, S.me).then(() => { toast("확인 완료로 저장했습니다."); }).catch(x => { toast(errText(x)); e.target.disabled = false; e.target.textContent = "내용을 확인했습니다"; });
+    });
+  } else drawBoard(n);
+}
+function drawBoard(n) {
+  const t = targets(n), g = { no: [], rd: [], ok: [] };
+  t.forEach(s => { const r = S.all[s.id]; g[isDone(r, n) ? "ok" : isRead(r, n) ? "rd" : "no"].push(s); });
+  const col = (title, l, f) => `<div><h3>${title} ${l.length}곳</h3><ul>${l.map(s => `<li>${esc(s.name)}<span>${f ? f(markOf(S.all[s.id], n)) : ""}</span></li>`).join("") || `<li class="mute">없음</li>`}</ul></div>`;
+  const tm = x => { const v = fmtFull(x); return v === "방금" ? v : v.slice(5); };
+  $("#ext").innerHTML = `<section class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">매장 확인 현황 <span class="mute" style="font-weight:500">${audText(n)}</span></h2>${g.no.length + g.rd.length && !n.archived ? `<button class="btn s" id="cpy">미확인 매장 복사</button>` : ""}</div>
+    <div class="board">${n.level === "normal" ? col("안 읽음", g.no) + col("읽음", g.ok, k => tm(k.rAt)) : col("미확인", g.no) + col("열람만 함", g.rd, k => tm(k.rAt)) + col("확인 완료", g.ok, k => tm(k.aAt))}</div></section>
+    ${canPost(S.me) ? `<div class="row" style="margin-top:16px"><a class="btn" href="#/edit/${esc(n.id)}">수정</a><button class="btn" id="arc">${n.archived ? "다시 올리기" : "공지 내리기"}</button><button class="btn d" id="del">삭제</button></div>` : ""}`;
+  $("#cpy")?.addEventListener("click", () => copy(`[공지 확인 요청] ${n.title}\n미확인 매장: ${[...g.no, ...g.rd].map(s => s.name).join(", ")}`, "복사했습니다. 팀즈에 붙여 넣으세요."));
+  $("#arc")?.addEventListener("click", async () => {
+    if (!n.archived && !await modal("공지를 내릴까요?", `<p>매장 화면과 팝업에서 사라집니다. 확인 기록은 남고, 나중에 다시 올릴 수 있습니다.</p>`, { ok: "내리기" })) return;
+    try { await api.updateNotice(n.id, { archived: !n.archived, popup: !!n.archived && n.level === "urgent" }); if (extra?.id === n.id) { extra = null; draw(); } toast(n.archived ? "다시 올렸습니다." : "공지를 내렸습니다."); } catch (e) { toast(errText(e)); }
+  });
+  $("#del")?.addEventListener("click", async () => {
+    if (!await modal("공지를 삭제할까요?", `<p>"${esc(n.title)}"\n삭제하면 되돌릴 수 없습니다. 매장에서만 안 보이게 하려면 '공지 내리기'를 쓰세요.</p>`, { ok: "삭제", danger: true })) return;
+    try { await api.deleteNotice(n.id); for (const i of n.images || []) api.deleteImage(i).catch(() => {}); location.hash = "#/"; toast("삭제했습니다."); } catch (e) { toast(errText(e)); }
+  });
+}
+
+/* ---------- 등록·수정 ---------- */
+async function shrink(file) {
+  let im; try { im = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch { throw new Error("읽을 수 없는 사진입니다. JPG 또는 PNG로 넣어 주세요."); }
+  for (let side = 1400, q = .8; side >= 500; side -= 200, q -= .05) {
+    const k = Math.min(1, side / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    const d = c.toDataURL("image/jpeg", q); if (d.length <= MAX_IMG_CHARS) return d;
+  }
+  throw new Error("사진 용량을 줄이지 못했습니다. 더 작은 사진을 넣어 주세요.");
+}
+async function viewForm(id) {
+  frame(id ? "" : "#/new"); delete app.dataset.drawn;
+  if (!canPost(S.me)) { app.innerHTML = `<div class="empty">공지 등록 권한이 없습니다. 마스터에게 요청하세요.</div>`; return; }
+  let o = { level: "normal", category: "common", title: "", body: "", todos: [], due: "", links: [], images: [], audType: "all", audStores: [] };
+  if (id) { o = S.notices?.find(x => x.id === id) || await api.getNotice(id).catch(() => null); if (!o) { app.innerHTML = `<div class="empty">없는 공지입니다.</div>`; return; } }
+  app.dataset.drawn = "1"; dirty = false;
+  let pics = (o.images || []).map(i => ({ id: i }));
+  const radio = (name, v, on, html) => `<label class="opt"><input type="radio" name="${name}" value="${v}" ${on ? "checked" : ""}>${html}</label>`;
+  app.innerHTML = `<h1 style="margin-bottom:16px">${id ? "공지 수정" : "공지 등록"}</h1><form id="nf" novalidate><div class="panel">
+      <span class="f" id="lvL">중요도</span><div class="opts" role="radiogroup" aria-labelledby="lvL">${Object.entries(LEVELS).map(([k, v]) => radio("lv", k, o.level === k, `${levelChip(k)}<small>${v.desc}</small>`)).join("")}</div>
+      <label class="f" for="cat">카테고리</label><select class="in" id="cat">${CATEGORIES.map(([k, t]) => `<option value="${k}" ${o.category === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <label class="f" for="ti">제목</label><input class="in" id="ti" maxlength="80" value="${esc(o.title)}">
+      <label class="f" for="td">매장에서 할 일<small>선택. 한 줄에 하나씩, 화면 맨 위에 번호로 나옵니다</small></label><textarea class="in" id="td" rows="3">${esc((o.todos || []).join("\n"))}</textarea>
+      <label class="f" for="du">기한<small>선택</small></label><input class="in" id="du" type="date" value="${esc(o.due)}" style="max-width:220px">
+      <label class="f" for="bo">내용</label><textarea class="in" id="bo" rows="8" maxlength="8000">${esc(o.body)}</textarea>
+      <span class="f">사진<small>선택. 최대 ${MAX_IMAGES}장, 캡처 화면은 Ctrl+V로 붙여 넣을 수 있습니다</small></span><div class="ths" id="ths"></div><div style="margin-top:10px"><label class="btn" for="fi">사진 고르기</label><input type="file" id="fi" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px"></div>
+      <label class="f" for="lk">자료 링크<small>선택. 매뉴얼 파일 등은 공유 링크로 연결합니다</small></label><div class="row" style="flex-wrap:nowrap"><input class="in" id="ll" placeholder="버튼 이름" aria-label="링크 버튼 이름" style="flex:1" value="${esc(o.links?.[0]?.label || "")}"><input class="in" id="lk" type="url" placeholder="https://" style="flex:2" value="${esc(o.links?.[0]?.url || "")}"></div>
+    </div><div class="panel"><span class="f" id="auL">받는 매장</span><div class="opts aud" role="radiogroup" aria-labelledby="auL">${[["all", "전체"], ["direct", "직영"], ["franchise", "가맹"], ["stores", "특정 매장"]].map(([k, t]) => radio("au", k, o.audType === k, t)).join("")}</div>
+      <p class="mute" id="auC" style="margin:12px 0 0"></p>
+      <div class="picks" id="pk">${S.stores.map(s => `<label class="ck"><input type="checkbox" value="${esc(s.id)}" ${(o.audStores || []).includes(s.id) ? "checked" : ""}>${esc(s.name)}</label>`).join("")}</div>
+      ${id ? `<label class="ck" style="margin-top:16px"><input type="checkbox" id="re">모든 매장에 다시 확인 요청하기 <span class="mute">내용이 크게 바뀌었을 때 켜세요</span></label>` : ""}
+    </div><div class="err" id="fe" role="alert"></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="pv">매장 화면 미리보기</button><button class="btn p" id="sv" style="min-width:160px">${id ? "수정 저장" : "공지 올리기"}</button></div></form>`;
+  const val = n => $(`input[name=${n}]:checked`).value, picked = () => $$("#pk input:checked").map(x => x.value);
+  const read = () => ({ level: val("lv"), category: $("#cat").value, title: $("#ti").value.trim(), todos: $("#td").value.split("\n").map(x => x.replace(/^\s*(\d+[.)]|[-•])\s*/, "").trim()).filter(Boolean).slice(0, 15), due: $("#du").value, body: $("#bo").value.trim(), links: $("#lk").value.trim() ? [{ label: $("#ll").value.trim(), url: $("#lk").value.trim() }] : [], audType: val("au"), audStores: val("au") === "stores" ? picked() : [] });
+  const aud = () => { const a = val("au"), n = targets({ audType: a, audStores: picked() }).length; $("#pk").hidden = a !== "stores"; $("#auC").textContent = a === "franchise" && !n ? "가맹으로 등록된 매장이 없습니다. 마스터가 계정 관리에서 매장 구분을 바꿀 수 있습니다." : `${n}개 매장에 올라갑니다.`; };
+  const thumbs = async () => {
+    $("#ths").innerHTML = pics.map((p, i) => `<div class="th"><img alt="사진 ${i + 1}" ${p.data ? `src="${p.data}"` : `data-id="${esc(p.id)}"`}><button type="button" data-rm="${i}" aria-label="사진 ${i + 1} 빼기">빼기</button></div>`).join("");
+    $$("[data-rm]").forEach(b => b.onclick = () => { pics.splice(+b.dataset.rm, 1); dirty = true; thumbs(); });
+    const need = pics.filter(p => !p.data); if (need.length) { const d = await api.getImages(need.map(p => p.id)).catch(() => []); need.forEach((p, i) => { p.data = d[i] || ""; const im = $(`[data-id="${p.id}"]`); if (im && d[i]) im.src = d[i]; }); }
+  };
+  const add = async files => { for (const f of files) { if (!f.type.startsWith("image/")) continue; if (pics.length >= MAX_IMAGES) { toast(`사진은 ${MAX_IMAGES}장까지 넣을 수 있습니다.`); break; } try { pics.push({ data: await shrink(f), fresh: true }); dirty = true; } catch (e) { toast(e.message); } } thumbs(); };
+  $("#fi").onchange = e => { add([...e.target.files]); e.target.value = ""; };
+  $("#nf").addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); add(f); } });
+  $("#nf").addEventListener("input", () => { dirty = true; $("#fe").textContent = ""; aud(); }); aud(); thumbs();
+  $("#pv").onclick = async () => { const n = read(); await modal("매장에서 보이는 모습", `<div class="hd">${levelChip(n.level)}<span>${esc(catLabel(n.category))}</span></div><h1>${esc(n.title || "제목 없음")}</h1><div style="margin-top:16px">${bodyHtml(n)}</div>${pics.length ? `<div class="bn-imgs">${pics.map(p => `<div class="bn-img"><img src="${p.data}" alt=""></div>`).join("")}</div>` : ""}`, { ok: "닫기", cancel: "" }); };
+  $("#nf").onsubmit = async e => {
+    e.preventDefault(); const n = read(), er = (t, el) => { $("#fe").textContent = t; el?.focus(); };
+    if (!n.title) return er("제목을 입력해 주세요.", $("#ti"));
+    if (!n.body && !n.todos.length && !pics.length) return er("내용, 할 일, 사진 중 하나는 넣어 주세요.", $("#bo"));
+    if (n.links.length && !/^https?:\/\/\S+$/i.test(n.links[0].url)) return er("링크는 https:// 로 시작하는 주소로 넣어 주세요.", $("#lk"));
+    const cnt = targets(n).length; if (!cnt) return er("받는 매장을 골라 주세요.");
+    er("");
+    if (!id && n.level === "urgent" && !await modal("긴급 공지로 올릴까요?", `<p>${cnt}개 매장 태블릿에 바로 팝업이 뜨고, 확인 완료를 누를 때까지 ${SNOOZE_MIN}분마다 다시 뜹니다.</p>`, { ok: "긴급으로 올리기" })) return;
+    const b = $("#sv"), label = b.textContent; b.disabled = true; b.textContent = "저장 중…";
+    try {
+      const nid = id || api.newId(), images = [];
+      for (const [i, p] of pics.entries()) { if (!p.fresh) { images.push(p.id); continue; } p.id ||= `${nid}_${Date.now()}_${i}`; await api.saveImage(p.id, nid, p.data); images.push(p.id); }
+      const base = { ...n, images, popup: n.level === "urgent" && !(id && o.archived) };
+      if (id) { await api.updateNotice(id, { ...base, rev: (o.rev || 1) + ($("#re").checked ? 1 : 0) }); (o.images || []).filter(i => !images.includes(i)).forEach(i => api.deleteImage(i).catch(() => {})); extra = null; }
+      else await api.createNotice(nid, { ...base, archived: false, rev: 1, byUid: S.me.uid, byName: S.me.name || "" });
+      dirty = false; location.hash = `#/n/${nid}`; toast(id ? "수정했습니다." : `${cnt}개 매장에 공지를 올렸습니다.`);
+    } catch (x) { er(errText(x)); b.disabled = false; b.textContent = label; }
+  };
+}
+
+/* ---------- 매장별 확인 현황 ---------- */
+function viewStatus() {
+  frame("#/status"); if (!S.notices || !S.all) { app.innerHTML = `<p class="mute">불러오는 중…</p>`; return; }
+  const act = S.notices.filter(n => !n.archived);
+  const rows = S.stores.map(s => { const r = S.all[s.id], m = act.filter(n => isFor(n, s)), u = m.filter(n => !isDone(r, n)), c = l => u.filter(n => n.level === l).length; return { s, n: m.length, u: c("urgent"), i: c("important"), o: c("normal"), at: Math.max(0, ...Object.values(r?.items || {}).map(k => Math.max(ms(k.aAt), ms(k.rAt)))) }; }).sort((a, b) => b.u - a.u || b.i - a.i || b.o - a.o);
+  const c = (v, hot) => `<td class="${!v ? "zero" : hot ? "hotn" : ""}">${v}</td>`;
+  app.innerHTML = `<h1>매장별 확인 현황</h1><p class="mute">최근 공지 ${act.length}건 기준입니다. 미확인이 많은 매장부터 나옵니다.</p><div class="panel tw"><table><thead><tr><th>매장</th><th>미확인 긴급</th><th>미확인 중요</th><th>안 읽은 일반</th><th>받은 공지</th><th>마지막 확인</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.s.name)}</b></td>${c(r.u, 1)}${c(r.i, 1)}${c(r.o)}<td>${r.n}</td><td>${r.at ? fmtFull(r.at) : `<span class="zero">기록 없음</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+/* ---------- 계정 관리 (마스터만) ---------- */
+async function viewAccounts() {
+  frame("#/accounts"); app.dataset.drawn = "1";
+  if (!isMaster()) { app.innerHTML = `<div class="empty">마스터만 볼 수 있는 화면입니다.</div>`; return; }
+  app.innerHTML = `<p class="mute">불러오는 중…</p>`;
+  let ms_; try { [ms_, S.stores] = await Promise.all([api.listMembers(), api.listStores().then(l => byName(l.filter(s => s.active !== false)))]); } catch (e) { app.innerHTML = `<div class="empty">${esc(errText(e))}</div>`; return; }
+  if (location.hash !== "#/accounts") return;
+  const tabs = ms_.filter(m => m.role === "store" && m.tablet && m.active !== false), tabOf = id => tabs.find(m => storeIdsOf(m)[0] === id), none = S.stores.filter(s => !tabOf(s.id));
+  const staff = byName(ms_.filter(m => m.role !== "store" && m.active !== false));
+  app.innerHTML = `<section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">매장 태블릿 계정</h2><p class="mute" style="margin:4px 0 14px">매장마다 하나씩 만들어 태블릿에 로그인해 둡니다. 공지를 보고 확인할 수 있고, 등록은 할 수 없습니다.</p></div>${none.length ? `<button class="btn p" id="mkAll">계정 없는 매장 ${none.length}곳 만들기</button>` : ""}</div>
+      <div class="tw"><table><thead><tr><th>매장</th><th>구분</th><th>아이디</th><th></th></tr></thead><tbody>${S.stores.map(s => { const t = tabOf(s.id); return `<tr><td><b>${esc(s.name)}</b></td><td><select class="in" data-own="${esc(s.id)}" aria-label="${esc(s.name)} 구분"><option value="direct">직영</option><option value="franchise" ${s.own === "franchise" ? "selected" : ""}>가맹</option></select></td><td>${t ? esc(loginIdOf(t)) : `<span class="zero">없음</span>`}</td><td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${t ? `<button class="btn s" data-re="${esc(s.id)}">다시 발급</button><button class="btn s d" data-off="${esc(t.uid)}">사용 중지</button>` : `<button class="btn s" data-mk="${esc(s.id)}">만들기</button>`}</div></td></tr>`; }).join("")}</tbody></table></div></section>
+    <section class="panel"><h2 style="margin:0">공지 등록 권한</h2><p class="mute" style="margin:4px 0 14px">켜진 사람만 공지를 올리고 고칠 수 있습니다. 마스터는 항상 가능합니다.</p><div class="tw"><table><thead><tr><th>이름</th><th>역할</th><th>계정</th><th>공지 등록</th></tr></thead><tbody>${staff.map(m => `<tr><td><b>${esc(m.name)}</b></td><td>${m.role === "master" ? "마스터" : m.role === "admin" ? "관리자" : "SV"}</td><td>${esc(m.email || "")}</td><td><label class="ck"><input type="checkbox" data-na="${esc(m.uid)}" ${canPost(m) ? "checked" : ""} ${m.role === "master" ? "disabled" : ""} aria-label="${esc(m.name)} 공지 등록 허용"></label></td></tr>`).join("")}</tbody></table></div>
+      <h3 style="margin:22px 0 10px">관리자 계정 새로 만들기</h3><form class="row" id="af"><input class="in" id="an" placeholder="이름" aria-label="이름" style="flex:1 1 140px;width:auto"><input class="in" id="ae" type="email" placeholder="이메일" aria-label="이메일" style="flex:2 1 220px;width:auto"><button class="btn p">만들기</button></form></section>`;
+  const make = async stores => {
+    const taken = new Set(ms_.map(m => String(loginIdOf(m)).toLowerCase())), rows = stores.map(s => { let i = 1, id = `${s.id.toLowerCase()}-tab`; while (taken.has(id)) id = `${s.id.toLowerCase()}-tab${++i}`; taken.add(id); return { s, id, email: `${id}@${LOGIN_DOMAIN}`, password: genPw(), doc: { name: s.name, role: "store", tablet: true, storeId: s.id, storeIds: [s.id], storeName: s.name, storeNames: [s.name], loginId: id, position: "매장 태블릿", empNo: "", mustChangePw: false } }; });
+    const ok = [], bad = []; toast("계정을 만드는 중입니다. 화면을 닫지 마세요.", 60000);
+    await api.createAccounts(rows, (r, e) => (e ? bad : ok).push([r, e]));
+    $$(".toast").forEach(t => t.remove());
+    return { ok: ok.map(x => x[0]), bad };
+  };
+  const report = async ({ ok, bad }) => {
+    if (ok.length) { const text = ["매장\t아이디\t비밀번호", ...ok.map(r => `${r.s.name}\t${r.id}\t${r.password}`)].join("\n");
+      const p = modal("비밀번호는 지금만 볼 수 있습니다", `<p class="mute">복사해서 안전한 곳에 보관한 뒤 매장에 전달하세요. 잊으면 '다시 발급'을 누르면 됩니다.</p><div class="tw"><table><thead><tr><th>매장</th><th>아이디</th><th>비밀번호</th></tr></thead><tbody>${ok.map(r => `<tr><td>${esc(r.s.name)}</td><td>${esc(r.id)}</td><td><b>${esc(r.password)}</b></td></tr>`).join("")}</tbody></table></div><button class="btn" id="cpA" style="margin-top:14px">엑셀에 붙여 넣을 수 있게 복사</button>`, { ok: "보관했습니다", cancel: "" });
+      $("#cpA").onclick = () => copy(text, "복사했습니다."); await p; }
+    if (bad.length) await modal("만들지 못한 계정이 있습니다", `<p>${bad.map(([r, e]) => `${esc(r.s.name)}: ${esc(errText(e))}`).join("\n")}</p>`, { cancel: "" });
+  };
+  const guard = f => async e => { const b = e.currentTarget; b.disabled = true; try { await f(b); } catch (x) { toast(errText(x)); } if (location.hash === "#/accounts") viewAccounts(); };
+  const find = id => S.stores.find(s => s.id === id);
+  if ($("#mkAll")) $("#mkAll").onclick = guard(async () => { if (await modal("태블릿 계정을 만들까요?", `<p>${none.length}개 매장의 아이디와 비밀번호를 한 번에 만듭니다.</p>`, { ok: "만들기" })) await report(await make(none)); });
+  $$("[data-mk]").forEach(b => b.onclick = guard(async () => report(await make([find(b.dataset.mk)]))));
+  $$("[data-re]").forEach(b => b.onclick = guard(async () => { const s = find(b.dataset.re), old = tabOf(s.id); if (!await modal("계정을 다시 발급할까요?", `<p>${esc(s.name)}의 새 아이디와 비밀번호를 만들고, 지금 아이디(${esc(loginIdOf(old))})는 쓸 수 없게 합니다. 태블릿에서 새로 로그인해야 합니다.</p>`, { ok: "다시 발급" })) return; const r = await make([s]); if (r.ok.length) await api.updateMember(old.uid, { active: false }); await report(r); }));
+  $$("[data-off]").forEach(b => b.onclick = guard(async () => { const m = tabs.find(x => x.uid === b.dataset.off); if (await modal("사용을 중지할까요?", `<p>${esc(m.name)} 태블릿에서 공지를 볼 수 없게 됩니다.</p>`, { ok: "중지", danger: true })) { await api.updateMember(m.uid, { active: false }); toast("사용을 중지했습니다."); } }));
+  $$("[data-own]").forEach(x => x.onchange = async () => { try { await api.updateStore(x.dataset.own, { own: x.value }); find(x.dataset.own).own = x.value; toast("매장 구분을 바꿨습니다."); } catch (e) { toast(errText(e)); } });
+  $$("[data-na]").forEach(x => x.onchange = async () => { try { await api.updateMember(x.dataset.na, { noticeAdmin: x.checked }); toast(x.checked ? "공지 등록 권한을 줬습니다." : "공지 등록 권한을 뺐습니다."); } catch (e) { x.checked = !x.checked; toast(errText(e)); } });
+  $("#af").onsubmit = async e => {
+    e.preventDefault(); const name = $("#an").value.trim(), email = $("#ae").value.trim().toLowerCase(), password = genPw(); if (!name || !/^\S+@\S+\.\S+$/.test(email)) return toast("이름과 이메일을 확인해 주세요.");
+    const b = $("#af button"); b.disabled = true; let bad = null;
+    try { await api.createAccounts([{ email, password, doc: { name, role: "admin", noticeAdmin: true, mustChangePw: true } }], (r, x) => { bad = x; }); } catch (x) { bad = x; }
+    if (bad) { b.disabled = false; return toast(errText(bad)); }
+    await modal("관리자 계정을 만들었습니다", `<p>이메일: ${esc(email)}\n임시 비밀번호: <b>${esc(password)}</b></p><p class="mute">비밀번호는 지금만 볼 수 있습니다. 첫 로그인 때 본인 비밀번호로 바꾸게 됩니다.</p>`, { cancel: "" }); viewAccounts();
+  };
+}
+
+/* ---------- 화면 전환 ---------- */
+let lastHash = "";
+function draw() {
+  if (!S.me) return;
+  if (S.err && !S.notices) { frame(""); app.innerHTML = `<div class="empty">${esc(S.err)}</div>`; return; }
+  const [, a = "", b = ""] = location.hash.split("/");
+  if (!isStore() && a === "new") return viewForm();
+  if (!isStore() && a === "edit" && b) return viewForm(b);
+  if (!isStore() && a === "status") return viewStatus();
+  if (a === "accounts" && isMaster()) return viewAccounts();
+  if (a === "n" && b) return viewDetail(b);
+  viewList();
+}
+let bounce = false;
+addEventListener("hashchange", async () => {
+  if (bounce) { bounce = false; return; }
+  if (dirty) { const to = location.hash; bounce = true; location.hash = lastHash; if (!await modal("작성 중인 공지가 있습니다", `<p>지금 나가면 쓴 내용이 사라집니다.</p>`, { ok: "나가기", danger: true })) return; dirty = false; location.hash = to; return; }
+  lastHash = location.hash; delete app.dataset.drawn; viewKey = ""; draw(); scrollTo(0, 0);
+});
+addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+
+try { api = await getApi(); } catch (e) { app.innerHTML = `<div class="empty">서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</div>`; throw e; }
+lastHash = location.hash; frame("");
+api.onAuth(async u => {
+  S.offs.forEach(f => f()); S.offs = []; S.me = null; delete app.dataset.drawn; viewKey = ""; dirty = false; Object.assign(S, { cat: "", only: false, lv: "", q: "", limit: 50 });
+  if (!u) return viewLogin();
+  try {
+    const m = await api.getMember(u.uid);
+    if (!m || m.active === false || (m.role === "store" && !storeIdsOf(m).length)) { frame(""); app.innerHTML = `<div class="empty"><p>${m?.active === false ? "사용이 중지된 계정입니다." : "등록되지 않았거나 매장이 연결되지 않은 계정입니다."} 본사 영업팀에 문의하세요.</p><button class="btn" id="lo">로그아웃</button></div>`; $("#lo").onclick = () => api.logout(); return; }
+    S.me = m; if (m.mustChangePw === true) return viewPw();
+    enter();
+  } catch (e) { frame(""); app.innerHTML = `<div class="empty">${esc(errText(e))}</div>`; }
+});
+</script>
+</body>
+</html>

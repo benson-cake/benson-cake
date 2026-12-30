@@ -105,3 +105,11 @@ function wireButtons() {
   }
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireButtons); else wireButtons();
+
+/* ---------- 매장 공지: 긴급 팝업·새 공지 알림 ----------
+   매장 점검과 같은 로그인(benson-inspect)을 쓰는 화면에서만 켭니다. */
+const thisPage = location.pathname.split("/").pop() || "app.html";
+if (["app.html", "notice.html"].includes(thisPage)
+    || (["inspection.html", "consulting.html"].includes(thisPage) && !new URLSearchParams(location.search).has("demo"))) {
+  import("./notice-core.js").then((m) => m.startPopup()).catch((e) => console.warn("공지 알림을 켜지 못했습니다", e));
+}
