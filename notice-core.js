@@ -40,7 +40,6 @@ export const ms = t => !t ? 0 : typeof t === "number" ? t : t.toMillis ? t.toMil
 const p2 = n => String(n).padStart(2, "0");
 export const fmtDay = t => { const d = new Date(ms(t) || Date.now()); return `${p2(d.getMonth() + 1)}.${p2(d.getDate())}`; };
 export const fmtFull = t => { if (!ms(t)) return "방금"; const d = new Date(ms(t)); return `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
-export const fmtDue = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); if (!m) return ""; const d = new Date(+m[1], +m[2] - 1, +m[3]); return `${+m[2]}월 ${+m[3]}일(${"일월화수목금토"[d.getDay()]})까지`; };
 const linkify = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 안 돼도 동작에는 지장 없음 */ } };
@@ -96,6 +95,10 @@ async function firebaseApi() {
     },
     logout: () => AU.signOut(auth),
     async changePassword(uid, pw) { await AU.updatePassword(auth.currentUser, pw); try { await FS.updateDoc(D("members", uid), { mustChangePw: false }); } catch (e) { console.warn(e); } },
+    async changeMyPassword(old, pw) {
+      const u = auth.currentUser; await AU.reauthenticateWithCredential(u, AU.EmailAuthProvider.credential(u.email, old));
+      await AU.updatePassword(u, pw);
+    },
     /* 마스터는 nb_config/owner에 적힌 한 사람. 아직 없으면 점검앱 마스터가 최초 1회 등록 */
     async getMe(uid) {
       const o = one(await FS.getDoc(D("config", "owner")));
@@ -163,13 +166,12 @@ function demoApi() {
   const names = [["BSC0009", "벤슨 마포점"], ["BSC0021", "벤슨 목동점"], ["BSC0008", "벤슨 그랑서울"], ["BSC0003", "벤슨 서울역"], ["BSC0007", "벤슨 스타필드 수원"], ["BSC0004", "벤슨 청량리역점"]];
   const members = { "d-dept": { name: "담당자 예시", dept: "마케팅팀", role: "dept", loginId: "marketing", active: true }, "d-master": { name: "마스터 예시", role: "master", active: true } };
   names.forEach(([sid, name], i) => { members[i ? "d-s" + i : "d-store"] = { name, sid, role: "store", loginId: sid.toLowerCase(), active: true }; });
-  const mk = (id, level, category, title, h, x = {}) => ({ id, level, category, title, body: "", todos: [], due: "", files: [], images: [], audType: "all", audStores: [], archived: false, popup: level === "urgent", rev: 1, byUid: "d-dept", byName: "담당자 예시", byDept: "마케팅팀", createdAt: now - h * H, ...x });
-  const d = new Date(now + 24 * H), due = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  const mk = (id, level, category, title, h, x = {}) => ({ id, level, category, title, body: "", files: [], images: [], audType: "all", audStores: [], archived: false, popup: level === "urgent", rev: 1, byUid: "d-dept", byName: "담당자 예시", byDept: "마케팅팀", createdAt: now - h * H, ...x });
   const txt = new TextEncoder().encode("미리보기용 예시 파일입니다."), ex = { id: "demo", name: "1월 POP 교체 체크리스트.txt", size: txt.length, type: "text/plain", n: 1 };
   let notices = [
-    mk("n1", "urgent", "order", "신정 연휴 식자재 발주 일정 변경 안내", 1, { due, byDept: "물류팀", todos: ["연휴 기간 사용량을 확인하고 발주 수량 입력하기", "냉동고 여유 공간 확인하기"], body: "신정 연휴로 물류센터가 쉬어 발주 마감 시간이 바뀝니다.\n\n마감 이후에는 추가 발주가 어려우니 꼭 시간 안에 넣어 주세요. (예시 내용입니다)" }),
-    mk("n2", "important", "promo", "1월 온·오프라인 프로모션 시행 안내", 2, { files: [ex], todos: ["1월 POP로 교체하기", "근무자 전원에게 행사 내용 공유하기"], body: "1월 프로모션 내용과 매장 준비 사항입니다. (예시 내용입니다)" }),
-    mk("n3", "important", "pos", "1월 프로모션 POS 자료수신 안내", 3, { byDept: "영업팀", todos: ["영업 시작 전 POS 자료수신 누르기", "키오스크 화면에 행사 메뉴가 보이는지 확인하기"], body: "자료수신을 하지 않으면 행사 할인이 적용되지 않습니다. (예시 내용입니다)" }),
+    mk("n1", "urgent", "order", "신정 연휴 식자재 발주 일정 변경 안내", 1, { byDept: "물류팀", body: "- 연휴 기간 사용량을 확인하고 발주 수량 입력하기\n- 냉동고 여유 공간 확인하기\n\n신정 연휴로 물류센터가 쉬어 발주 마감 시간이 바뀝니다.\n\n마감 이후에는 추가 발주가 어려우니 꼭 시간 안에 넣어 주세요. (예시 내용입니다)" }),
+    mk("n2", "important", "promo", "1월 온·오프라인 프로모션 시행 안내", 2, { files: [ex], body: "- 1월 POP로 교체하기\n- 근무자 전원에게 행사 내용 공유하기\n\n1월 프로모션 내용과 매장 준비 사항입니다. (예시 내용입니다)" }),
+    mk("n3", "important", "pos", "1월 프로모션 POS 자료수신 안내", 3, { byDept: "영업팀", body: "- 영업 시작 전 POS 자료수신 누르기\n- 키오스크 화면에 행사 메뉴가 보이는지 확인하기\n\n자료수신을 하지 않으면 행사 할인이 적용되지 않습니다. (예시 내용입니다)" }),
     mk("n4", "normal", "new", "피넛초콜릿 신제품 판매 가이드", 22, { body: "신제품 특징과 고객 안내 문구입니다. (예시 내용입니다)" }),
     mk("n5", "important", "finance", "12월 매출 및 비용 마감 안내", 26, { byDept: "회계팀", body: "12월 비용 증빙을 기한 안에 제출해 주세요. (예시 내용입니다)" }),
     mk("n6", "normal", "ops", "매장 일일 점검 기준 안내", 47, { byDept: "영업팀", body: "오픈·마감 점검 기준입니다. (예시 내용입니다)" })
@@ -187,7 +189,7 @@ function demoApi() {
     onAuth(cb) { auth.push(cb); setTimeout(() => cb(cur), 0); return () => { auth = auth.filter(x => x !== cb); }; },
     async login(uid) { cur = { uid, email: "" }; auth.forEach(f => f(cur)); },
     async logout() { cur = null; auth.forEach(f => f(null)); },
-    async changePassword() {}, async claimOwner() {},
+    async changePassword() {}, async changeMyPassword() {}, async claimOwner() {},
     async getMe(uid) { return members[uid] ? { ...cp(members[uid]), uid } : null; },
     async listMembers() { return mem().filter(m => m.role !== "master"); },
     async listStoreAccounts() { return mem().filter(m => m.role === "store"); },
@@ -231,11 +233,8 @@ export const extOf = n => (/\.([a-z0-9]{1,5})$/i.exec(n || "") || [, "파일"])[
 const isPdf = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name), isImg = f => /^image\/(png|jpe?g|gif|webp)$/i.test(f.type);
 const canView = f => isPdf(f) || isImg(f);
 export function bodyHtml(n) {
-  const due = fmtDue(n.due);
   (n.files || []).forEach(f => fileMap.set(f.id, f));
-  return `${n.todos?.length || due ? `<div class="bn-todo"><div class="bn-todo-h"><b>매장에서 할 일</b>${due ? `<span>${due}</span>` : ""}</div>
-      ${n.todos?.length ? `<ol>${n.todos.map(t => `<li>${linkify(t)}</li>`).join("")}</ol>` : ""}</div>` : ""}
-    ${n.body ? `<div class="bn-body">${linkify(n.body)}</div>` : ""}
+  return `${n.body ? `<div class="bn-body">${linkify(n.body)}</div>` : ""}
     ${n.images?.length ? `<div class="bn-imgs" data-imgs>${n.images.map(() => `<div class="bn-img">사진 불러오는 중…</div>`).join("")}</div>` : ""}
     ${n.files?.length ? `<div class="bn-files"><b>첨부 파일</b>${n.files.map(f => `<button type="button" data-file="${esc(f.id)}"><span class="bn-ext">${esc(extOf(f.name))}</span><span class="bn-fn">${esc(f.name)}<small>${fmtSize(f.size)}</small></span><span class="bn-go">${canView(f) ? "열기" : "내려받기"}</span></button>`).join("")}</div>` : ""}`;
 }
@@ -297,13 +296,8 @@ const css = document.createElement("style");
 css.textContent = `
 .bn-lv{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:7px;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
 .bn-lv.urgent{background:#C2364B;color:#fff}.bn-lv.important{background:#F3E2B3;color:#5B4300}.bn-lv.normal{background:#E3EBF5;color:#3D5570}
-.bn-todo{background:#EEF3F9;border-radius:12px;padding:16px 18px;margin:0 0 18px}
-.bn-todo-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;font-size:16px;color:#22364A}
-.bn-todo-h span{font-weight:800;color:#C2364B}
-.bn-todo ol{margin:10px 0 0;padding-left:24px;display:grid;gap:8px;font-size:17px;line-height:1.5;font-weight:600}
 .bn-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.7}
-.bn-body a,.bn-todo a{color:#2F66A8}
-.bn-imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:18px}
+.bn-body a,.bn-imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:18px}
 .bn-img{border:1px solid #D6E0EC;border-radius:12px;background:#F6F8FB;min-height:120px;display:grid;place-items:center;padding:0;overflow:hidden;color:#5E6E7F;font:inherit;font-size:14px}
 button.bn-img{cursor:zoom-in}.bn-img img{display:block;width:100%;max-height:420px;object-fit:contain}
 .bn-files{display:grid;gap:8px;margin-top:20px}

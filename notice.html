@@ -153,9 +153,35 @@ function frame(active) {
     $$("[data-u]").forEach(b => b.onclick = () => { dirty = false; if (location.hash !== "#/") history.replaceState(null, "", "#/"); api.login(b.dataset.u); });
   }
 }
-async function account() {
-  const m = S.me, out = await modal(m.name || "계정", `<p class="mute">${loginIdOf(m) ? `아이디 ${esc(loginIdOf(m))}` : esc(who(m))}</p>${isStore() ? `<p class="mute">로그아웃하면 이 태블릿에 긴급 공지 팝업이 뜨지 않습니다.</p>` : ""}`, { ok: "로그아웃", cancel: "닫기", danger: true });
-  if (out) api.logout();
+function account() {
+  const m = S.me, bg = document.createElement("div"), prev = document.activeElement; bg.className = "mbg";
+  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="계정"><h3>${esc(m.name || "계정")}</h3><p class="mute">${loginIdOf(m) ? `아이디 ${esc(loginIdOf(m))}` : esc(who(m))}</p>${isStore() ? `<p class="mute">로그아웃하면 이 태블릿에 긴급 공지 팝업이 뜨지 않습니다.</p>` : ""}<div class="row"><button class="btn" data-x="0">닫기</button>${isMaster() ? "" : `<button class="btn" data-pw>비밀번호 변경</button>`}<button class="btn d" data-x="1">로그아웃</button></div></div>`;
+  const end = () => { bg.remove(); prev?.focus?.(); };
+  bg.addEventListener("click", e => { const x = e.target.closest("[data-x]"); if (x) { end(); if (x.dataset.x === "1") api.logout(); } else if (e.target.closest("[data-pw]")) { end(); changePw(); } });
+  bg.addEventListener("keydown", e => { if (e.key === "Escape") end(); });
+  document.body.appendChild(bg); $("[data-x='0']", bg).focus();
+}
+const newPwErr = (a, b) => a.length < 8 || !/[a-z]/i.test(a) || !/\d/.test(a) ? "영문과 숫자를 넣어 8자 이상으로 입력해 주세요." : a !== b ? "새 비밀번호 두 개가 서로 다릅니다." : "";
+/* 본인 비밀번호 변경 (매장·유관부서). 지금 비밀번호를 아는 사람만 바꿀 수 있음 */
+function changePw() {
+  const bg = document.createElement("div"); bg.className = "mbg";
+  bg.innerHTML = `<form class="modal" role="dialog" aria-modal="true" aria-label="비밀번호 변경" novalidate><h3>비밀번호 변경</h3>${isStore() ? `<p class="mute">매장에서 함께 쓰는 비밀번호입니다. 바꾼 뒤 근무자들에게 알려 주세요.</p>` : ""}
+    <label class="f" for="c0">지금 비밀번호</label><input class="in" id="c0" type="password" autocomplete="current-password">
+    <label class="f" for="c1">새 비밀번호<small>8자 이상, 영문과 숫자 포함</small></label><input class="in" id="c1" type="password" autocomplete="new-password">
+    <label class="f" for="c2">새 비밀번호 확인</label><input class="in" id="c2" type="password" autocomplete="new-password">
+    <label class="ck" style="margin-top:8px"><input type="checkbox" id="cs">비밀번호 보기</label>
+    <div class="err" role="alert"></div><div class="row"><button type="button" class="btn" data-n>취소</button><button class="btn p">변경</button></div></form>`;
+  const er = t => { $(".err", bg).textContent = t; }, end = () => bg.remove();
+  $("[data-n]", bg).onclick = end; bg.addEventListener("keydown", e => { if (e.key === "Escape") end(); });
+  $("#cs", bg).onchange = e => ["c0", "c1", "c2"].forEach(k => { $("#" + k, bg).type = e.target.checked ? "text" : "password"; });
+  $("form", bg).onsubmit = async e => {
+    e.preventDefault(); const old = $("#c0", bg).value, a = $("#c1", bg).value, b = $(".btn.p", bg);
+    if (!old) return er("지금 비밀번호를 입력해 주세요."); const bad = newPwErr(a, $("#c2", bg).value) || (a === old ? "지금과 다른 비밀번호를 입력해 주세요." : ""); if (bad) return er(bad);
+    er(""); b.disabled = true;
+    try { await api.changeMyPassword(old, a); end(); toast("비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰세요.", 4000); }
+    catch (x) { er(/invalid-credential|wrong-password/.test(x?.code || "") ? "지금 비밀번호가 맞지 않습니다." : errText(x)); b.disabled = false; }
+  };
+  document.body.appendChild(bg); $("#c0", bg).focus();
 }
 
 /* ---------- 로그인 ---------- */
@@ -226,7 +252,7 @@ function viewList() {
   const all = visible(), st = isStore(), un = st ? all.filter(n => !isDone(S.reads, n)) : [], ur = un.filter(n => n.level === "urgent");
   const q = S.q.trim().toLowerCase();
   const rows = all.filter(n => (!S.cat || n.category === S.cat) && (!S.only || !isDone(S.reads, n)) && (!S.lv || n.level === S.lv) &&
-    (!q || [n.title, n.body, catLabel(n.category), n.byDept, ...(n.todos || []), ...(n.files || []).map(f => f.name)].join(" ").toLowerCase().includes(q))).sort(sortFor(st ? S.reads : null));
+    (!q || [n.title, n.body, catLabel(n.category), n.byDept, ...(n.files || []).map(f => f.name)].join(" ").toLowerCase().includes(q))).sort(sortFor(st ? S.reads : null));
   const cnt = k => (st ? un : all).filter(n => n.category === k).length;
   app.innerHTML = `${st ? `<div class="sum"><button data-f="" aria-pressed="${!S.only && !S.lv}">전체 공지<b>${all.length}</b></button><button data-f="un" aria-pressed="${S.only && !S.lv}">미확인<b>${un.length}</b></button><button data-f="ur" class="${ur.length ? "hot" : ""}" aria-pressed="${S.only && S.lv === "urgent"}">미확인 긴급<b>${ur.length}</b></button></div>` : ""}
     <div class="lay"><div class="cats" role="group" aria-label="카테고리"><button data-c="" aria-pressed="${!S.cat}">전체${st && un.length ? `<span class="bn-count" aria-label="미확인 ${un.length}건">${un.length}</span>` : ""}</button>${CATEGORIES.map(([k, t]) => `<button data-c="${k}" aria-pressed="${S.cat === k}">${t}${st && cnt(k) ? `<span class="bn-count" aria-label="미확인 ${cnt(k)}건">${cnt(k)}</span>` : ""}</button>`).join("")}</div>
@@ -313,7 +339,7 @@ async function shrink(file) {
 }
 async function viewForm(id) {
   frame(id ? "" : "#/new"); delete app.dataset.drawn; const me = S.me;
-  let o = { level: "normal", category: "ops", title: "", body: "", todos: [], due: "", files: [], images: [], audType: "all", audStores: [] };
+  let o = { level: "normal", category: "ops", title: "", body: "", files: [], images: [], audType: "all", audStores: [] };
   if (id) { o = S.notices?.find(x => x.id === id) || await api.getNotice(id).catch(() => null); if (!o) { app.innerHTML = `<div class="empty">없는 공지입니다.</div>`; return; } if (!canEdit(o)) { app.innerHTML = `<div class="empty">본인이 올린 공지만 수정할 수 있습니다.</div>`; return; } }
   app.dataset.drawn = "1"; dirty = false;
   let pics = (o.images || []).map(meta => ({ meta })), docs = (o.files || []).map(meta => ({ meta }));
@@ -322,8 +348,6 @@ async function viewForm(id) {
       <span class="f" id="lvL">중요도</span><div class="opts" role="radiogroup" aria-labelledby="lvL">${Object.entries(LEVELS).map(([k, v]) => radio("lv", k, o.level === k, `${levelChip(k)}<small>${v.desc}</small>`)).join("")}</div>
       <label class="f" for="cat">카테고리</label><select class="in" id="cat">${CATEGORIES.map(([k, t]) => `<option value="${k}" ${o.category === k ? "selected" : ""}>${t}</option>`).join("")}</select>
       <label class="f" for="ti">제목</label><input class="in" id="ti" maxlength="80" value="${esc(o.title)}">
-      <label class="f" for="td">매장에서 할 일<small>선택. 한 줄에 하나씩, 화면 맨 위에 번호로 나옵니다</small></label><textarea class="in" id="td" rows="3">${esc((o.todos || []).join("\n"))}</textarea>
-      <label class="f" for="du">기한<small>선택</small></label><input class="in" id="du" type="date" value="${esc(o.due)}" style="max-width:220px">
       <label class="f" for="bo">내용</label><textarea class="in" id="bo" rows="8" maxlength="8000">${esc(o.body)}</textarea>
       <span class="f">사진<small>선택. 최대 ${MAX_IMAGES}장, 캡처 화면은 Ctrl+V로 붙여 넣을 수 있습니다</small></span><div class="ths" id="ths"></div><div style="margin-top:10px"><label class="btn" for="fi">사진 고르기</label><input type="file" id="fi" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px"></div>
       <span class="f">파일<small>선택. 최대 ${MAX_FILES}개, 하나에 ${MAX_FILE_MB}MB까지. PDF는 매장 태블릿에서 바로 열립니다</small></span><div class="fl" id="fls"></div><div class="drop" id="dz" style="margin-top:8px"><label class="btn" for="ff">파일 고르기</label><input type="file" id="ff" multiple><span class="mute">또는 여기로 파일을 끌어다 놓으세요</span></div>
@@ -333,7 +357,7 @@ async function viewForm(id) {
       ${id ? `<label class="ck" style="margin-top:16px"><input type="checkbox" id="re">모든 매장에 다시 확인 요청하기 <span class="mute">내용이 크게 바뀌었을 때 켜세요</span></label>` : ""}
     </div><div class="err" id="fe" role="alert"></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="pv">매장 화면 미리보기</button><button class="btn p" id="sv" style="min-width:160px">${id ? "수정 저장" : "공지 올리기"}</button></div></form>`;
   const val = n => $(`input[name=${n}]:checked`).value, picked = () => $$("#pk input:checked").map(x => x.value);
-  const read = () => ({ level: val("lv"), category: $("#cat").value, title: $("#ti").value.trim(), todos: $("#td").value.split("\n").map(x => x.replace(/^\s*(\d+[.)]|[-•])\s*/, "").trim()).filter(Boolean).slice(0, 15), due: $("#du").value, body: $("#bo").value.trim(), audType: val("au"), audStores: val("au") === "stores" ? picked() : [] });
+  const read = () => ({ level: val("lv"), category: $("#cat").value, title: $("#ti").value.trim(), todos: [], due: "", body: $("#bo").value.trim(), audType: val("au"), audStores: val("au") === "stores" ? picked() : [] });
   const aud = () => { const a = val("au"), n = targets({ audType: a, audStores: picked() }).length; $("#pk").hidden = a !== "stores"; $("#auC").textContent = !S.stores.length ? "아직 매장 계정이 없습니다. 마스터가 계정 관리에서 먼저 만들어야 합니다." : `${n}개 매장에 올라갑니다.`; };
   const thumbs = () => {
     $("#ths").innerHTML = pics.map((p, i) => `<div class="th"><img alt="사진 ${i + 1}" ${p.url ? `src="${p.url}"` : ""}><button type="button" data-rm="${i}" aria-label="사진 ${i + 1} 빼기">빼기</button></div>`).join("");
@@ -352,7 +376,7 @@ async function viewForm(id) {
   $("#nf").onsubmit = async e => {
     e.preventDefault(); const n = read(), er = (t, el) => { $("#fe").textContent = t; el?.focus(); };
     if (!n.title) return er("제목을 입력해 주세요.", $("#ti"));
-    if (!n.body && !n.todos.length && !pics.length && !docs.length) return er("내용, 할 일, 사진, 파일 중 하나는 넣어 주세요.", $("#bo"));
+    if (!n.body && !pics.length && !docs.length) return er("내용, 사진, 파일 중 하나는 넣어 주세요.", $("#bo"));
     const cnt = targets(n).length; if (!cnt) return er(S.stores.length ? "받는 매장을 골라 주세요." : "아직 매장 계정이 없어 올릴 수 없습니다.");
     er("");
     if (!id && n.level === "urgent" && !await modal("긴급 공지로 올릴까요?", `<p>${cnt}개 매장 태블릿에 바로 팝업이 뜨고, 확인 완료를 누를 때까지 ${SNOOZE_MIN}분마다 다시 뜹니다.</p>`, { ok: "긴급으로 올리기" })) return;
