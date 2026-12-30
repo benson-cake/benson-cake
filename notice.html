@@ -49,8 +49,9 @@ h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wra
 .in{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid #B9C7D8;border-radius:12px;background:#fff;font-size:16px}textarea.in{line-height:1.6;resize:vertical}
 .tools .in{flex:1 1 240px;width:auto}
 .tog{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:600;cursor:pointer;white-space:nowrap}.tog input,.ck input{width:20px;height:20px;accent-color:var(--navy);margin:0;flex:none}
-.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.cats button{min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px}.cats button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.lay{display:grid;grid-template-columns:208px minmax(0,1fr);gap:20px;align-items:start}
+.cats{display:grid;gap:4px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
+.cats button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;padding:0 14px;border-radius:10px;border:0;background:transparent;font-weight:600;font-size:16px;text-align:left;white-space:nowrap}.cats button[aria-pressed=true]{background:var(--navy);color:#fff}.cats .bn-count{margin:0}
 .list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .list li+li{border-top:1px solid var(--line)}
 .list a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:16px 18px;min-height:80px;color:inherit;text-decoration:none}
@@ -65,14 +66,11 @@ h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wra
 .art{padding:26px 28px}.art .bn-meta{margin-bottom:20px}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px))}
 .dock .wrap{display:flex;gap:12px;align-items:center}.dock .btn{min-height:60px;font-size:18px;flex:1}.dock p{margin:0;flex:1}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:0}.nav a{display:grid;place-items:center;gap:2px;min-height:64px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:600;align-content:center}.nav a[aria-current]{color:var(--navy);font-weight:800}
-.nav svg{width:24px;height:24px}
 .f{display:block;font-weight:700;margin:22px 0 8px}.f:first-child{margin-top:0}.f small{font-weight:500;color:var(--mute);font-size:14px;margin-left:6px}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .opt{display:block;position:relative;border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:#fff}.opt input{position:absolute;opacity:0}.opt small{display:block;margin-top:8px;color:var(--mute);font-size:14px;line-height:1.45}
 .opt:has(:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#F6F9FD}.opt:has(:focus-visible){outline:3px solid var(--sky);outline-offset:2px}
-.aud{grid-template-columns:repeat(4,1fr)}.aud .opt{text-align:center;font-weight:700;padding:13px 8px}
+.aud{grid-template-columns:repeat(2,1fr)}.aud .opt{text-align:center;font-weight:700;padding:13px 8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:300px;overflow:auto}
 .ck{display:flex;gap:10px;align-items:center;min-height:42px;cursor:pointer}
 .ths{display:flex;flex-wrap:wrap;gap:10px}.th{position:relative;width:120px;height:120px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#F6F8FB}.th img{width:100%;height:100%;object-fit:cover}.th button{position:absolute;right:4px;top:4px;min-height:36px;border:0;border-radius:8px;background:rgba(20,30,40,.8);color:#fff;font-size:13px;font-weight:700;padding:0 10px}
@@ -81,17 +79,20 @@ h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wra
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;color:var(--mute);font-size:14px;font-weight:600;padding:8px 10px;white-space:nowrap}td{padding:10px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}td .in{min-height:40px;padding:4px 8px;width:auto;font-size:15px}
 .zero{color:#93A1B0}.hotn{color:var(--red);font-weight:800}
 .login{max-width:420px;margin:40px auto 0}
+.fl{display:grid;gap:8px}.fl div{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;min-height:56px}.fl b{flex:1;min-width:0;overflow-wrap:anywhere}
+.drop{border:2px dashed #B9C7D8;border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.drop.on{border-color:var(--navy);background:#F0F5FB}.drop input{position:absolute;opacity:0;width:1px;height:1px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:350;background:var(--ink);color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px)}
 .mbg{position:fixed;inset:0;z-index:320;background:rgba(18,28,40,.55);display:grid;place-items:center;padding:16px}.modal{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto}.modal h3{margin:0 0 8px;font-size:20px}.modal p{white-space:pre-line}.modal .row{margin-top:20px;justify-content:flex-end}
-@media (max-width:760px){.wrap{padding:0 14px}.nav .wrap{padding:0}.sum button{flex-direction:column;align-items:flex-start;gap:4px;padding:12px;font-size:14px;justify-content:center}.sum b{font-size:24px}.opts{grid-template-columns:1fr}.aud{grid-template-columns:1fr 1fr}.board{grid-template-columns:1fr}.art{padding:20px 18px}h1{font-size:23px}
- .cats{flex-wrap:nowrap;overflow-x:auto;margin-right:-14px;padding-bottom:4px}.cats button{flex:none}.list a{grid-template-columns:minmax(0,1fr) auto;padding:14px}.list .bn-lv{grid-column:1/-1;justify-self:start}.list .t{font-size:17px}.prog{min-width:76px}.top img{display:none}.top-in{gap:10px}.tb{padding:0 10px}.panel{padding:18px}}
+@media (max-width:860px){.lay{grid-template-columns:minmax(0,1fr);gap:12px}.cats{display:flex;overflow-x:auto;background:none;border:0;padding:0 0 4px;gap:8px}.cats button{flex:none;background:#fff;border:1.5px solid var(--line);border-radius:24px;min-height:46px}}
+@media (max-width:760px){.wrap{padding:0 14px}.sum button{flex-direction:column;align-items:flex-start;gap:4px;padding:12px;font-size:14px;justify-content:center}.sum b{font-size:24px}.opts{grid-template-columns:1fr}.aud{grid-template-columns:1fr 1fr}.board{grid-template-columns:1fr}.art{padding:20px 18px}h1{font-size:23px}
+ .list a{grid-template-columns:minmax(0,1fr) auto;padding:14px}.list .bn-lv{grid-column:1/-1;justify-self:start}.list .t{font-size:17px}.prog{min-width:76px}.top img{display:none}.top-in{gap:10px}.tb{padding:0 10px}.panel{padding:18px}}
 </style>
 </head>
 <body>
 <div class="demo" id="demo" hidden></div>
 <header class="top">
   <div class="wrap top-in">
-    <a href="app.html" aria-label="벤슨 관리자 전체 메뉴로 이동"><img src="logo-benson-white.svg" alt="Benson"></a>
+    <a class="tb" href="app.html" style="display:inline-flex;align-items:center;text-decoration:none">전체 메뉴</a><a href="#/" aria-label="공지 목록으로 이동"><img src="logo-benson-white.svg" alt="Benson"></a>
     <div class="top-t"><b>매장 공지센터</b><small id="who"></small></div>
     <div class="top-r" id="topR"></div>
   </div>
@@ -101,20 +102,21 @@ h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wra
 <div id="foot"></div>
 <script type="module" src="app-shell.js"></script>
 <script type="module">
-import { DEMO, LOGIN_DOMAIN, CATEGORIES, LEVELS, SNOOZE_MIN, catLabel, esc, ms, fmtDay, fmtFull, storeIdsOf, canPost, curStoreId, setCurStore, isFor, markOf, isRead, isAcked, isDone, sortFor, getApi, markRead, markAck, levelChip, bodyHtml, fillImages, wakeSupported, wakeOn, setWake } from "./notice-core.js";
+import { DEMO, LOGIN_DOMAIN, CATEGORIES, LEVELS, SNOOZE_MIN, MAX_FILES, MAX_FILE_MB, catLabel, esc, ms, fmtDay, fmtFull, fmtSize, extOf, isFor, markOf, isRead, isAcked, isDone, sortFor, getApi, metaOf, loadBlob, markRead, markAck, levelChip, bodyHtml, fillImages, startPopup, stopPopup, wakeSupported, wakeOn, setWake, wakeStore, markTablet } from "./notice-core.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $("#app");
-const MAX_IMAGES = 5, MAX_IMG_CHARS = 700000;      // 사진은 자동으로 줄여서 저장(무료 저장소 한도 관리)
-const S = { me: null, sid: "", store: null, stores: [], notices: null, reads: null, all: null, limit: 50, cat: "", only: false, lv: "", q: "", offs: [], err: "" };
+const MAX_IMAGES = 5, MAX_IMG_BYTES = 600000;      // 사진은 자동으로 줄여서 저장(무료 저장소 한도 관리)
+const S = { me: null, sid: "", stores: [], notices: null, reads: null, all: null, limit: 50, cat: "", only: false, lv: "", q: "", offs: [], err: "" };
 let api, dirty = false;
 
 const isMaster = () => S.me?.role === "master", isStore = () => S.me?.role === "store";
-const loginIdOf = m => m.loginId || (m.email || "").replace("@" + LOGIN_DOMAIN, "");
-const roleName = m => m.role === "master" ? "마스터" : m.role === "store" ? "매장" : m.role === "admin" ? "관리자" : m.noticeAdmin ? "SV · 공지 등록" : "SV";
-const storeName = id => S.stores.find(s => s.id === id)?.name || id;
+const canEdit = n => isMaster() || n.byUid === S.me?.uid;       // 부서 담당자는 자기가 올린 공지만 수정·삭제
+const loginIdOf = m => m.loginId || "";
+const who = m => m.role === "master" ? `${m.name} · 마스터` : m.role === "dept" ? `${m.dept} · ${m.name}` : m.name;
 const byName = l => [...l].sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ko"));
-const ERR = { "auth/invalid-credential": "아이디 또는 비밀번호가 맞지 않습니다.", "auth/wrong-password": "아이디 또는 비밀번호가 맞지 않습니다.", "auth/user-not-found": "아이디 또는 비밀번호가 맞지 않습니다.", "auth/invalid-email": "아이디 형식이 맞지 않습니다.", "auth/too-many-requests": "요청이 많아 잠시 막혔습니다. 잠시 뒤 다시 시도해 주세요.", "auth/email-already-in-use": "이미 있는 아이디입니다.", "auth/weak-password": "비밀번호는 6자 이상이어야 합니다.", "auth/requires-recent-login": "다시 로그인한 뒤 변경해 주세요.", "auth/network-request-failed": "인터넷 연결을 확인해 주세요.", "permission-denied": "권한이 없습니다. 공지용 보안 규칙이 적용됐는지, 이 계정에 권한이 있는지 확인해 주세요.", "unavailable": "인터넷 연결을 확인해 주세요." };
+const toStore = m => ({ id: m.sid, name: m.name, uid: m.uid });
+const ERR = { "auth/invalid-credential": "아이디 또는 비밀번호가 맞지 않습니다.", "auth/wrong-password": "아이디 또는 비밀번호가 맞지 않습니다.", "auth/user-not-found": "아이디 또는 비밀번호가 맞지 않습니다.", "auth/invalid-email": "아이디 형식이 맞지 않습니다.", "auth/too-many-requests": "요청이 많아 잠시 막혔습니다. 잠시 뒤 다시 시도해 주세요.", "auth/email-already-in-use": "이미 있는 아이디입니다.", "auth/weak-password": "비밀번호는 6자 이상이어야 합니다.", "auth/requires-recent-login": "다시 로그인한 뒤 변경해 주세요.", "auth/network-request-failed": "인터넷 연결을 확인해 주세요.", "permission-denied": "권한이 없습니다. 새 공지센터용 보안 규칙이 게시됐는지, 이 계정에 권한이 있는지 확인해 주세요.", "unavailable": "인터넷 연결을 확인해 주세요." };
 const errText = e => ERR[e?.code] || e?.message || "알 수 없는 오류가 발생했습니다.";
 function toast(t, time = 2800) { $$(".toast").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), time); }
 function modal(title, html, { ok = "확인", cancel = "취소", danger = false } = {}) {
@@ -131,37 +133,33 @@ async function copy(t, msg) { try { await navigator.clipboard.writeText(t); toas
 const genPw = () => { const c = "abcdefghjkmnpqrstuvwxyz", d = "23456789", a = crypto.getRandomValues(new Uint32Array(8)); return [...a].map((v, i) => i < 5 ? c[v % c.length] : d[v % d.length]).join(""); };
 
 /* ---------- 틀 ---------- */
-const NAV = [["app.html", "전체 메뉴", '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'], ["inspection.html", "매장 점검", '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 12l2 2 4-4"/>'], ["notice.html", "공지사항", '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>'], ["consulting.html", "매장 컨설팅", '<path d="M4 20h16M7 16v-4M12 16V8M17 16v-6"/>']];
 function frame(active) {
-  const m = S.me;
-  $("#who").textContent = !m ? "" : isStore() ? (S.store?.name || m.name) : `${m.name} · ${roleName(m)}`;
-  const ids = isStore() ? storeIdsOf(m) : [];
-  $("#topR").innerHTML = !m ? "" : `${ids.length > 1 ? `<select id="pickS" aria-label="매장 선택">${ids.map((id, i) => `<option value="${esc(id)}" ${id === S.sid ? "selected" : ""}>${esc((m.storeNames || [])[i] || id)}</option>`).join("")}</select>` : ""}
-    ${isStore() && wakeSupported ? `<button class="tb" id="wake" aria-pressed="${wakeOn()}">화면 켜두기 ${wakeOn() ? "켬" : "끔"}</button>` : ""}<button class="tb" id="acct">계정</button>`;
-  $("#pickS")?.addEventListener("change", e => { setCurStore(e.target.value); enter(); });
+  const m = S.me; S.tab = active;
+  $("#who").textContent = m ? who(m) : "";
+  $("#topR").innerHTML = !m ? "" : `${isStore() && wakeSupported ? `<button class="tb" id="wake" aria-pressed="${wakeOn()}">화면 켜두기 ${wakeOn() ? "켬" : "끔"}</button>` : ""}<button class="tb" id="acct">계정</button>`;
   $("#wake")?.addEventListener("click", async () => { const on = !wakeOn(); await setWake(on); frame(active); toast(on ? "이 앱을 보는 동안 화면이 꺼지지 않습니다. 충전기를 연결해 두세요." : "화면 켜두기를 껐습니다."); });
   $("#acct")?.addEventListener("click", account);
-  const tabs = !m || isStore() ? [] : [["#/", "공지 목록"], ...(canPost(m) ? [["#/new", "공지 등록"]] : []), ["#/status", "매장별 확인 현황"], ...(isMaster() ? [["#/accounts", "계정 관리"]] : [])];
+  const tabs = !m || isStore() || m.role === "claim" ? [] : [["#/", "공지 목록"], ["#/new", "공지 등록"], ["#/status", "매장별 확인 현황"], ...(isMaster() ? [["#/accounts", "계정 관리"]] : [])];
   $("#tabs").hidden = !tabs.length;
   $("#tabs").innerHTML = tabs.map(([h, t]) => `<a href="${h}" ${h === active ? 'aria-current="page"' : ""}>${t}</a>`).join("");
-  $("#foot").innerHTML = isStore() && active === "#/" ? `<nav class="nav" aria-label="앱 메뉴"><div class="wrap">${NAV.map(([h, t, p]) => `<a href="${h}" ${h === "notice.html" ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${t}</a>`).join("")}</div></nav>` : "";
+  $("#foot").innerHTML = "";
   if (DEMO) {
     $("#demo").hidden = false;
-    $("#demo").innerHTML = `<span>미리보기입니다. 저장되지 않아요.</span>${[["d-store", "매장"], ["d-admin", "관리자"], ["d-master", "마스터"]].map(([u, t]) => `<button data-u="${u}" class="${m?.uid === u ? "on" : ""}">${t} 화면</button>`).join("")}`;
-    $$("[data-u]").forEach(b => b.onclick = () => { if (location.hash !== "#/") history.replaceState(null, "", "#/"); api.login(b.dataset.u); });
+    $("#demo").innerHTML = `<span>미리보기입니다. 저장되지 않아요.</span>${[["d-store", "매장"], ["d-dept", "부서 담당자"], ["d-master", "마스터"]].map(([u, t]) => `<button data-u="${u}" class="${m?.uid === u ? "on" : ""}">${t} 화면</button>`).join("")}`;
+    $$("[data-u]").forEach(b => b.onclick = () => { dirty = false; if (location.hash !== "#/") history.replaceState(null, "", "#/"); api.login(b.dataset.u); });
   }
 }
 async function account() {
-  const m = S.me, out = await modal(m.name || "계정", `<p class="mute">${esc(loginIdOf(m))} · ${roleName(m)}</p>${isStore() ? `<p class="mute">로그아웃하면 이 태블릿에 긴급 공지 팝업이 뜨지 않습니다.</p>` : ""}`, { ok: "로그아웃", cancel: "닫기", danger: true });
+  const m = S.me, out = await modal(m.name || "계정", `<p class="mute">${loginIdOf(m) ? `아이디 ${esc(loginIdOf(m))}` : esc(who(m))}</p>${isStore() ? `<p class="mute">로그아웃하면 이 태블릿에 긴급 공지 팝업이 뜨지 않습니다.</p>` : ""}`, { ok: "로그아웃", cancel: "닫기", danger: true });
   if (out) api.logout();
 }
 
 /* ---------- 로그인 ---------- */
 function viewLogin() {
   frame("");
-  if (DEMO) { app.innerHTML = `<div class="login panel"><h1>어떤 화면을 볼까요?</h1><p class="mute">위쪽에서 매장, 관리자, 마스터 화면을 고르세요.</p></div>`; return; }
-  app.innerHTML = `<form class="login panel" id="lf" novalidate><h1>로그인</h1><p class="mute">매장 점검과 같은 계정을 씁니다. 한 번 로그인하면 이 기기에서 유지됩니다.</p>
-    <label class="f" for="em">아이디 또는 이메일</label><input class="in" id="em" autocomplete="username" autocapitalize="none" spellcheck="false">
+  if (DEMO) { app.innerHTML = `<div class="login panel"><h1>어떤 화면을 볼까요?</h1><p class="mute">위쪽에서 매장, 부서 담당자, 마스터 화면을 고르세요.</p></div>`; return; }
+  app.innerHTML = `<form class="login panel" id="lf" novalidate><h1>로그인</h1><p class="mute">공지센터 전용 계정으로 로그인하세요. 매장 점검 계정과는 별개이며, 한 번 로그인하면 이 기기에서 유지됩니다.</p>
+    <label class="f" for="em">아이디</label><input class="in" id="em" autocomplete="username" autocapitalize="none" spellcheck="false">
     <label class="f" for="pw">비밀번호</label><input class="in" id="pw" type="password" autocomplete="current-password">
     <div class="err" id="le" role="alert"></div><button class="btn p" style="width:100%">로그인</button><p class="mute sm" style="margin:14px 0 0">계정이 없거나 비밀번호를 잊었다면 본사 영업팀에 요청하세요.</p></form>`;
   $("#lf").onsubmit = async e => {
@@ -181,8 +179,16 @@ function viewPw() {
     e.preventDefault(); const a = $("#p1").value, er = t => { $("#pe").textContent = t; };
     if (a.length < 8 || !/[a-z]/i.test(a) || !/\d/.test(a)) return er("영문과 숫자를 넣어 8자 이상으로 입력해 주세요.");
     if (a !== $("#p2").value) return er("두 비밀번호가 다릅니다.");
-    try { await api.changePassword(S.me.uid, a); S.me.mustChangePw = false; toast("비밀번호를 바꿨습니다."); enter(); setCurStore(curStoreId(S.me)); } catch (x) { er(errText(x)); }
+    try { await api.changePassword(S.me.uid, a); S.me.mustChangePw = false; toast("비밀번호를 바꿨습니다."); enter(); } catch (x) { er(errText(x)); }
   };
+}
+
+/* 최초 1회: 공지센터 마스터 정하기 */
+function viewClaim() {
+  frame("");
+  app.innerHTML = `<div class="login panel"><h1>공지센터를 시작합니다</h1><p>지금 로그인한 <b>${esc(S.me.name)}</b> 계정을 공지센터의 <b>유일한 마스터</b>로 등록합니다. 계정 생성과 중지는 이 계정만 할 수 있습니다.</p><p class="mute">등록한 뒤에는 앱에서 바꿀 수 없으니, 본인 계정이 맞는지 확인해 주세요.</p><div class="err" id="ce" role="alert"></div><button class="btn p" id="cl" style="width:100%">이 계정으로 시작하기</button><button class="btn" id="co" style="width:100%;margin-top:8px">다른 계정으로 로그인</button></div>`;
+  $("#co").onclick = () => api.logout();
+  $("#cl").onclick = async e => { e.target.disabled = true; try { await api.claimOwner(S.me.uid, S.me.name); S.me.role = "master"; history.replaceState(null, "", "#/accounts"); enter(); } catch (x) { $("#ce").textContent = errText(x); e.target.disabled = false; } };
 }
 
 /* ---------- 데이터 연결 ---------- */
@@ -197,15 +203,16 @@ function subscribe() {
 async function enter() {
   S.notices = S.reads = S.all = null; S.err = ""; dirty = false;
   try {
-    if (isStore()) { S.sid = curStoreId(S.me); S.store = await api.getStore(S.sid) || { id: S.sid, name: S.me.storeName }; }
-    else S.stores = byName((await api.listStores()).filter(s => s.active !== false));
+    if (isStore()) { S.sid = S.me.sid; startPopup(S.me); }
+    else S.stores = byName((await api.listStoreAccounts()).filter(m => m.active !== false).map(toStore));
+    wakeStore(isStore()); markTablet(isStore());
   } catch (e) { S.err = errText(e); }
   subscribe(); draw();
 }
 /* 실시간 변경: 작성 화면·계정 화면은 다시 그리지 않음(입력 내용 보호) */
 function live() { if (/^#\/(new|edit|accounts)/.test(location.hash)) { if (!app.dataset.drawn) draw(); return; } draw(); }
-const targets = n => S.stores.filter(s => isFor(n, s));
-const visible = () => (S.notices || []).filter(n => !isStore() || (!n.archived && isFor(n, S.store)));
+const targets = n => S.stores.filter(s => isFor(n, s.id));
+const visible = () => (S.notices || []).filter(n => !isStore() || (!n.archived && isFor(n, S.sid)));
 
 /* ---------- 목록 ---------- */
 function viewList() {
@@ -215,14 +222,14 @@ function viewList() {
   const all = visible(), st = isStore(), un = st ? all.filter(n => !isDone(S.reads, n)) : [], ur = un.filter(n => n.level === "urgent");
   const q = S.q.trim().toLowerCase();
   const rows = all.filter(n => (!S.cat || n.category === S.cat) && (!S.only || !isDone(S.reads, n)) && (!S.lv || n.level === S.lv) &&
-    (!q || [n.title, n.body, catLabel(n.category), ...(n.todos || [])].join(" ").toLowerCase().includes(q))).sort(sortFor(st ? S.reads : null));
+    (!q || [n.title, n.body, catLabel(n.category), n.byDept, ...(n.todos || []), ...(n.files || []).map(f => f.name)].join(" ").toLowerCase().includes(q))).sort(sortFor(st ? S.reads : null));
   const cnt = k => (st ? un : all).filter(n => n.category === k).length;
   app.innerHTML = `${st ? `<div class="sum"><button data-f="" aria-pressed="${!S.only && !S.lv}">전체 공지<b>${all.length}</b></button><button data-f="un" aria-pressed="${S.only && !S.lv}">미확인<b>${un.length}</b></button><button data-f="ur" class="${ur.length ? "hot" : ""}" aria-pressed="${S.only && S.lv === "urgent"}">미확인 긴급<b>${ur.length}</b></button></div>` : ""}
-    <div class="tools"><input class="in" id="q" type="search" placeholder="제목이나 내용으로 찾기" aria-label="공지 검색" value="${esc(S.q)}">
-      ${st ? `<label class="tog"><input type="checkbox" id="only" ${S.only ? "checked" : ""}>미확인만 보기</label>` : canPost(S.me) ? `<a class="btn p" href="#/new">공지 등록</a>` : ""}</div>
-    <div class="cats" role="group" aria-label="카테고리"><button data-c="" aria-pressed="${!S.cat}">전체</button>${CATEGORIES.map(([k, t]) => `<button data-c="${k}" aria-pressed="${S.cat === k}">${t}${st && cnt(k) ? `<span class="bn-count" aria-label="미확인 ${cnt(k)}건">${cnt(k)}</span>` : ""}</button>`).join("")}</div>
+    <div class="lay"><div class="cats" role="group" aria-label="카테고리"><button data-c="" aria-pressed="${!S.cat}">전체${st && un.length ? `<span class="bn-count" aria-label="미확인 ${un.length}건">${un.length}</span>` : ""}</button>${CATEGORIES.map(([k, t]) => `<button data-c="${k}" aria-pressed="${S.cat === k}">${t}${st && cnt(k) ? `<span class="bn-count" aria-label="미확인 ${cnt(k)}건">${cnt(k)}</span>` : ""}</button>`).join("")}</div>
+    <div><div class="tools"><input class="in" id="q" type="search" placeholder="제목, 내용, 파일 이름으로 찾기" aria-label="공지 검색" value="${esc(S.q)}">
+      ${st ? `<label class="tog"><input type="checkbox" id="only" ${S.only ? "checked" : ""}>미확인만 보기</label>` : `<a class="btn p" href="#/new">공지 등록</a>`}</div>
     ${rows.length ? `<ul class="list">${rows.map(rowHtml).join("")}</ul>` : `<div class="empty">${S.only && !q && !S.cat ? "확인하지 않은 공지가 없습니다." : all.length ? "조건에 맞는 공지가 없습니다." : "아직 올라온 공지가 없습니다."}</div>`}
-    ${S.notices.length >= S.limit ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="more">이전 공지 더 보기</button></div>` : ""}`;
+    ${S.notices.length >= S.limit ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="more">이전 공지 더 보기</button></div>` : ""}</div></div>`;
   const qi = $("#q"); let composing = false;
   qi.addEventListener("compositionstart", () => { composing = true; });      // 한글 조합 중에는 다시 그리지 않음
   qi.addEventListener("compositionend", () => { composing = false; S.q = qi.value; later(); });
@@ -234,9 +241,9 @@ function viewList() {
   $("#more")?.addEventListener("click", () => { S.limit += 100; subscribe(); });
 }
 let qt; const later = () => { clearTimeout(qt); qt = setTimeout(() => { if ($("#q")) viewList(); }, 250); };
-const audText = n => n.audType === "direct" ? "직영" : n.audType === "franchise" ? "가맹" : n.audType === "stores" ? `지정 매장 ${(n.audStores || []).length}곳` : "전체 매장";
+const audText = n => n.audType === "stores" ? `지정 매장 ${(n.audStores || []).length}곳` : "전체 매장";
 function rowHtml(n) {
-  let right, cls = "", meta = `${esc(catLabel(n.category))} · ${fmtDay(n.createdAt)}`;
+  let right, cls = "", meta = `${esc(catLabel(n.category))} · ${esc(n.byDept || n.byName || "본사")} · ${fmtDay(n.createdAt)}${n.files?.length ? ` · 파일 ${n.files.length}개` : ""}`;
   if (isStore()) {
     const d = isDone(S.reads, n); cls = d ? "done" : "";
     right = d ? `<span class="st ok">${n.level === "normal" ? "읽음" : "확인 완료"}</span>` : `<span class="st ${isRead(S.reads, n) ? "rd" : "no"}">${isRead(S.reads, n) ? "확인 필요" : "미확인"}</span>`;
@@ -253,18 +260,18 @@ async function viewDetail(id) {
   let n = S.notices?.find(x => x.id === id) || (extra?.id === id ? extra : null);
   if (!S.notices || (isStore() ? !S.reads : !S.all)) { frame(""); app.innerHTML = `<p class="mute">불러오는 중…</p>`; return; }
   if (!n) { n = extra = await api.getNotice(id).catch(() => null); if (location.hash !== `#/n/${id}`) return; }
-  if (!n || (isStore() && (n.archived || !isFor(n, S.store)))) { frame(""); app.innerHTML = `<a class="back" href="#/">‹ 공지 목록</a><div class="empty">내려갔거나 없는 공지입니다.</div>`; return; }
+  if (!n || (isStore() && (n.archived || !isFor(n, S.sid)))) { frame(""); app.innerHTML = `<a class="back" href="#/">‹ 공지 목록</a><div class="empty">내려갔거나 없는 공지입니다.</div>`; return; }
   const key = JSON.stringify([n, S.sid]);
   if (viewKey !== key || !$("#art")) {                         // 내용이 그대로면 사진·스크롤을 유지
     viewKey = key; frame("");
     app.innerHTML = `<a class="back" href="#/">‹ 공지 목록</a><article class="panel art" id="art"><div class="hd">${levelChip(n.level)}<span>${esc(catLabel(n.category))}</span></div><h1>${esc(n.title)}</h1>
-      <p class="bn-meta">${fmtFull(n.createdAt)} · ${esc(n.byName || "본사")}${(n.rev || 1) > 1 ? " · 내용이 바뀌어 다시 확인이 필요한 공지" : ""}</p>${bodyHtml(n)}</article><div id="ext"></div>`;
+      <p class="bn-meta">${fmtFull(n.createdAt)} · ${esc([n.byDept, n.byName].filter(Boolean).join(" ") || "본사")}${(n.rev || 1) > 1 ? " · 내용이 바뀌어 다시 확인이 필요한 공지" : ""}</p>${bodyHtml(n)}</article><div id="ext"></div>`;
     fillImages(app, n);
   }
   if (isStore()) {
     if (!isRead(S.reads, n)) markRead(n, S.sid, S.me).catch(e => toast(errText(e)));
     const k = markOf(S.reads, n);
-    $("#foot").innerHTML = n.level === "normal" ? "" : `<div class="dock"><div class="wrap">${isAcked(S.reads, n) ? `<p><span class="st ok">확인 완료</span> <span class="mute">${fmtFull(k.aAt)}${k.byName ? ` · ${esc(k.byName)}` : ""}</span></p>` : `<button class="btn p" id="ack">내용을 확인했습니다</button>`}</div></div>`;
+    $("#foot").innerHTML = n.level === "normal" ? "" : `<div class="dock"><div class="wrap">${isAcked(S.reads, n) ? `<p><span class="st ok">확인 완료</span> <span class="mute">${fmtFull(k.aAt)}</span></p>` : `<button class="btn p" id="ack">내용을 확인했습니다</button>`}</div></div>`;
     $("#ack")?.addEventListener("click", e => {
       e.target.disabled = true; e.target.textContent = "저장 중…";
       markAck(n, S.sid, S.me).then(() => { toast("확인 완료로 저장했습니다."); }).catch(x => { toast(errText(x)); e.target.disabled = false; e.target.textContent = "내용을 확인했습니다"; });
@@ -278,7 +285,7 @@ function drawBoard(n) {
   const tm = x => { const v = fmtFull(x); return v === "방금" ? v : v.slice(5); };
   $("#ext").innerHTML = `<section class="panel" style="margin-top:16px"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2 style="margin:0">매장 확인 현황 <span class="mute" style="font-weight:500">${audText(n)}</span></h2>${g.no.length + g.rd.length && !n.archived ? `<button class="btn s" id="cpy">미확인 매장 복사</button>` : ""}</div>
     <div class="board">${n.level === "normal" ? col("안 읽음", g.no) + col("읽음", g.ok, k => tm(k.rAt)) : col("미확인", g.no) + col("열람만 함", g.rd, k => tm(k.rAt)) + col("확인 완료", g.ok, k => tm(k.aAt))}</div></section>
-    ${canPost(S.me) ? `<div class="row" style="margin-top:16px"><a class="btn" href="#/edit/${esc(n.id)}">수정</a><button class="btn" id="arc">${n.archived ? "다시 올리기" : "공지 내리기"}</button><button class="btn d" id="del">삭제</button></div>` : ""}`;
+    ${canEdit(n) ? `<div class="row" style="margin-top:16px"><a class="btn" href="#/edit/${esc(n.id)}">수정</a><button class="btn" id="arc">${n.archived ? "다시 올리기" : "공지 내리기"}</button><button class="btn d" id="del">삭제</button></div>` : ""}`;
   $("#cpy")?.addEventListener("click", () => copy(`[공지 확인 요청] ${n.title}\n미확인 매장: ${[...g.no, ...g.rd].map(s => s.name).join(", ")}`, "복사했습니다. 팀즈에 붙여 넣으세요."));
   $("#arc")?.addEventListener("click", async () => {
     if (!n.archived && !await modal("공지를 내릴까요?", `<p>매장 화면과 팝업에서 사라집니다. 확인 기록은 남고, 나중에 다시 올릴 수 있습니다.</p>`, { ok: "내리기" })) return;
@@ -286,7 +293,7 @@ function drawBoard(n) {
   });
   $("#del")?.addEventListener("click", async () => {
     if (!await modal("공지를 삭제할까요?", `<p>"${esc(n.title)}"\n삭제하면 되돌릴 수 없습니다. 매장에서만 안 보이게 하려면 '공지 내리기'를 쓰세요.</p>`, { ok: "삭제", danger: true })) return;
-    try { await api.deleteNotice(n.id); for (const i of n.images || []) api.deleteImage(i).catch(() => {}); location.hash = "#/"; toast("삭제했습니다."); } catch (e) { toast(errText(e)); }
+    try { await api.deleteNotice(n.id); for (const f of [...(n.images || []), ...(n.files || [])]) api.dropFile(f).catch(() => {}); location.hash = "#/"; toast("삭제했습니다."); } catch (e) { toast(errText(e)); }
   });
 }
 
@@ -296,17 +303,16 @@ async function shrink(file) {
   for (let side = 1400, q = .8; side >= 500; side -= 200, q -= .05) {
     const k = Math.min(1, side / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
     const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
-    const d = c.toDataURL("image/jpeg", q); if (d.length <= MAX_IMG_CHARS) return d;
+    const b = await new Promise(ok => c.toBlob(ok, "image/jpeg", q)); if (b && b.size <= MAX_IMG_BYTES) return b;
   }
   throw new Error("사진 용량을 줄이지 못했습니다. 더 작은 사진을 넣어 주세요.");
 }
 async function viewForm(id) {
-  frame(id ? "" : "#/new"); delete app.dataset.drawn;
-  if (!canPost(S.me)) { app.innerHTML = `<div class="empty">공지 등록 권한이 없습니다. 마스터에게 요청하세요.</div>`; return; }
-  let o = { level: "normal", category: "common", title: "", body: "", todos: [], due: "", links: [], images: [], audType: "all", audStores: [] };
-  if (id) { o = S.notices?.find(x => x.id === id) || await api.getNotice(id).catch(() => null); if (!o) { app.innerHTML = `<div class="empty">없는 공지입니다.</div>`; return; } }
+  frame(id ? "" : "#/new"); delete app.dataset.drawn; const me = S.me;
+  let o = { level: "normal", category: "ops", title: "", body: "", todos: [], due: "", files: [], images: [], audType: "all", audStores: [] };
+  if (id) { o = S.notices?.find(x => x.id === id) || await api.getNotice(id).catch(() => null); if (!o) { app.innerHTML = `<div class="empty">없는 공지입니다.</div>`; return; } if (!canEdit(o)) { app.innerHTML = `<div class="empty">본인이 올린 공지만 수정할 수 있습니다.</div>`; return; } }
   app.dataset.drawn = "1"; dirty = false;
-  let pics = (o.images || []).map(i => ({ id: i }));
+  let pics = (o.images || []).map(meta => ({ meta })), docs = (o.files || []).map(meta => ({ meta }));
   const radio = (name, v, on, html) => `<label class="opt"><input type="radio" name="${name}" value="${v}" ${on ? "checked" : ""}>${html}</label>`;
   app.innerHTML = `<h1 style="margin-bottom:16px">${id ? "공지 수정" : "공지 등록"}</h1><form id="nf" novalidate><div class="panel">
       <span class="f" id="lvL">중요도</span><div class="opts" role="radiogroup" aria-labelledby="lvL">${Object.entries(LEVELS).map(([k, v]) => radio("lv", k, o.level === k, `${levelChip(k)}<small>${v.desc}</small>`)).join("")}</div>
@@ -316,42 +322,53 @@ async function viewForm(id) {
       <label class="f" for="du">기한<small>선택</small></label><input class="in" id="du" type="date" value="${esc(o.due)}" style="max-width:220px">
       <label class="f" for="bo">내용</label><textarea class="in" id="bo" rows="8" maxlength="8000">${esc(o.body)}</textarea>
       <span class="f">사진<small>선택. 최대 ${MAX_IMAGES}장, 캡처 화면은 Ctrl+V로 붙여 넣을 수 있습니다</small></span><div class="ths" id="ths"></div><div style="margin-top:10px"><label class="btn" for="fi">사진 고르기</label><input type="file" id="fi" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px"></div>
-      <label class="f" for="lk">자료 링크<small>선택. 매뉴얼 파일 등은 공유 링크로 연결합니다</small></label><div class="row" style="flex-wrap:nowrap"><input class="in" id="ll" placeholder="버튼 이름" aria-label="링크 버튼 이름" style="flex:1" value="${esc(o.links?.[0]?.label || "")}"><input class="in" id="lk" type="url" placeholder="https://" style="flex:2" value="${esc(o.links?.[0]?.url || "")}"></div>
-    </div><div class="panel"><span class="f" id="auL">받는 매장</span><div class="opts aud" role="radiogroup" aria-labelledby="auL">${[["all", "전체"], ["direct", "직영"], ["franchise", "가맹"], ["stores", "특정 매장"]].map(([k, t]) => radio("au", k, o.audType === k, t)).join("")}</div>
+      <span class="f">파일<small>선택. 최대 ${MAX_FILES}개, 하나에 ${MAX_FILE_MB}MB까지. PDF는 매장 태블릿에서 바로 열립니다</small></span><div class="fl" id="fls"></div><div class="drop" id="dz" style="margin-top:8px"><label class="btn" for="ff">파일 고르기</label><input type="file" id="ff" multiple><span class="mute">또는 여기로 파일을 끌어다 놓으세요</span></div>
+    </div><div class="panel"><span class="f" id="auL">받는 매장</span><div class="opts aud" role="radiogroup" aria-labelledby="auL">${[["all", "전체 매장"], ["stores", "특정 매장"]].map(([k, t]) => radio("au", k, o.audType === k, t)).join("")}</div>
       <p class="mute" id="auC" style="margin:12px 0 0"></p>
       <div class="picks" id="pk">${S.stores.map(s => `<label class="ck"><input type="checkbox" value="${esc(s.id)}" ${(o.audStores || []).includes(s.id) ? "checked" : ""}>${esc(s.name)}</label>`).join("")}</div>
       ${id ? `<label class="ck" style="margin-top:16px"><input type="checkbox" id="re">모든 매장에 다시 확인 요청하기 <span class="mute">내용이 크게 바뀌었을 때 켜세요</span></label>` : ""}
     </div><div class="err" id="fe" role="alert"></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="pv">매장 화면 미리보기</button><button class="btn p" id="sv" style="min-width:160px">${id ? "수정 저장" : "공지 올리기"}</button></div></form>`;
   const val = n => $(`input[name=${n}]:checked`).value, picked = () => $$("#pk input:checked").map(x => x.value);
-  const read = () => ({ level: val("lv"), category: $("#cat").value, title: $("#ti").value.trim(), todos: $("#td").value.split("\n").map(x => x.replace(/^\s*(\d+[.)]|[-•])\s*/, "").trim()).filter(Boolean).slice(0, 15), due: $("#du").value, body: $("#bo").value.trim(), links: $("#lk").value.trim() ? [{ label: $("#ll").value.trim(), url: $("#lk").value.trim() }] : [], audType: val("au"), audStores: val("au") === "stores" ? picked() : [] });
-  const aud = () => { const a = val("au"), n = targets({ audType: a, audStores: picked() }).length; $("#pk").hidden = a !== "stores"; $("#auC").textContent = a === "franchise" && !n ? "가맹으로 등록된 매장이 없습니다. 마스터가 계정 관리에서 매장 구분을 바꿀 수 있습니다." : `${n}개 매장에 올라갑니다.`; };
-  const thumbs = async () => {
-    $("#ths").innerHTML = pics.map((p, i) => `<div class="th"><img alt="사진 ${i + 1}" ${p.data ? `src="${p.data}"` : `data-id="${esc(p.id)}"`}><button type="button" data-rm="${i}" aria-label="사진 ${i + 1} 빼기">빼기</button></div>`).join("");
+  const read = () => ({ level: val("lv"), category: $("#cat").value, title: $("#ti").value.trim(), todos: $("#td").value.split("\n").map(x => x.replace(/^\s*(\d+[.)]|[-•])\s*/, "").trim()).filter(Boolean).slice(0, 15), due: $("#du").value, body: $("#bo").value.trim(), audType: val("au"), audStores: val("au") === "stores" ? picked() : [] });
+  const aud = () => { const a = val("au"), n = targets({ audType: a, audStores: picked() }).length; $("#pk").hidden = a !== "stores"; $("#auC").textContent = !S.stores.length ? "아직 매장 계정이 없습니다. 마스터가 계정 관리에서 먼저 만들어야 합니다." : `${n}개 매장에 올라갑니다.`; };
+  const thumbs = () => {
+    $("#ths").innerHTML = pics.map((p, i) => `<div class="th"><img alt="사진 ${i + 1}" ${p.url ? `src="${p.url}"` : ""}><button type="button" data-rm="${i}" aria-label="사진 ${i + 1} 빼기">빼기</button></div>`).join("");
     $$("[data-rm]").forEach(b => b.onclick = () => { pics.splice(+b.dataset.rm, 1); dirty = true; thumbs(); });
-    const need = pics.filter(p => !p.data); if (need.length) { const d = await api.getImages(need.map(p => p.id)).catch(() => []); need.forEach((p, i) => { p.data = d[i] || ""; const im = $(`[data-id="${p.id}"]`); if (im && d[i]) im.src = d[i]; }); }
+    pics.forEach(p => { if (!p.url && !p.wait) { p.wait = true; loadBlob(p.meta).then(b => { p.url = URL.createObjectURL(b); if ($("#ths")) thumbs(); }).catch(() => {}); } });
   };
-  const add = async files => { for (const f of files) { if (!f.type.startsWith("image/")) continue; if (pics.length >= MAX_IMAGES) { toast(`사진은 ${MAX_IMAGES}장까지 넣을 수 있습니다.`); break; } try { pics.push({ data: await shrink(f), fresh: true }); dirty = true; } catch (e) { toast(e.message); } } thumbs(); };
+  const add = async files => { for (const f of files) { if (!f.type.startsWith("image/")) continue; if (pics.length >= MAX_IMAGES) { toast(`사진은 ${MAX_IMAGES}장까지 넣을 수 있습니다.`); break; } try { const blob = await shrink(f); pics.push({ blob, url: URL.createObjectURL(blob) }); dirty = true; } catch (e) { toast(e.message); } } thumbs(); };
+  const dlist = () => { $("#fls").innerHTML = docs.map((d, i) => { const f = d.meta || d.file; return `<div><span class="bn-ext">${esc(extOf(f.name))}</span><b>${esc(f.name)}</b><span class="mute">${fmtSize(f.size)}</span><button type="button" class="btn s" data-fx="${i}" aria-label="${esc(f.name)} 빼기">빼기</button></div>`; }).join(""); $$("[data-fx]").forEach(b => b.onclick = () => { docs.splice(+b.dataset.fx, 1); dirty = true; dlist(); }); };
+  const addDocs = files => { for (const f of files) { if (docs.length >= MAX_FILES) { toast(`파일은 ${MAX_FILES}개까지 올릴 수 있습니다.`); break; } if (!f.size) { toast(`${f.name}: 빈 파일이거나 읽을 수 없는 파일입니다.`, 4000); continue; } if (f.size > MAX_FILE_MB * 1048576) { toast(`${f.name}: ${MAX_FILE_MB}MB보다 커서 올릴 수 없습니다. 용량을 줄이거나 나눠서 올려 주세요.`, 5000); continue; } docs.push({ file: f }); dirty = true; } dlist(); };
+  $("#ff").onchange = e => { addDocs([...e.target.files]); e.target.value = ""; };
+  const dz = $("#dz"); ["dragover", "dragleave", "drop"].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.toggle("on", t === "dragover"); if (t === "drop") addDocs([...e.dataTransfer.files]); })); dlist();
   $("#fi").onchange = e => { add([...e.target.files]); e.target.value = ""; };
-  $("#nf").addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); add(f); } });
+  $("#nf").addEventListener("paste", e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); add(f.filter(x => x.type.startsWith("image/"))); addDocs(f.filter(x => !x.type.startsWith("image/"))); } });
   $("#nf").addEventListener("input", () => { dirty = true; $("#fe").textContent = ""; aud(); }); aud(); thumbs();
-  $("#pv").onclick = async () => { const n = read(); await modal("매장에서 보이는 모습", `<div class="hd">${levelChip(n.level)}<span>${esc(catLabel(n.category))}</span></div><h1>${esc(n.title || "제목 없음")}</h1><div style="margin-top:16px">${bodyHtml(n)}</div>${pics.length ? `<div class="bn-imgs">${pics.map(p => `<div class="bn-img"><img src="${p.data}" alt=""></div>`).join("")}</div>` : ""}`, { ok: "닫기", cancel: "" }); };
+  $("#pv").onclick = async () => { const n = read(); await modal("매장에서 보이는 모습", `<div class="hd">${levelChip(n.level)}<span>${esc(catLabel(n.category))}</span></div><h1>${esc(n.title || "제목 없음")}</h1><div style="margin-top:16px">${bodyHtml(n)}</div>${pics.length ? `<div class="bn-imgs">${pics.map(p => `<div class="bn-img"><img src="${p.url || ""}" alt=""></div>`).join("")}</div>` : ""}${docs.length ? `<p class="mute" style="margin:16px 0 0">첨부 파일 ${docs.length}개: ${docs.map(d => esc((d.meta || d.file).name)).join(", ")}</p>` : ""}`, { ok: "닫기", cancel: "" }); };
   $("#nf").onsubmit = async e => {
     e.preventDefault(); const n = read(), er = (t, el) => { $("#fe").textContent = t; el?.focus(); };
     if (!n.title) return er("제목을 입력해 주세요.", $("#ti"));
-    if (!n.body && !n.todos.length && !pics.length) return er("내용, 할 일, 사진 중 하나는 넣어 주세요.", $("#bo"));
-    if (n.links.length && !/^https?:\/\/\S+$/i.test(n.links[0].url)) return er("링크는 https:// 로 시작하는 주소로 넣어 주세요.", $("#lk"));
-    const cnt = targets(n).length; if (!cnt) return er("받는 매장을 골라 주세요.");
+    if (!n.body && !n.todos.length && !pics.length && !docs.length) return er("내용, 할 일, 사진, 파일 중 하나는 넣어 주세요.", $("#bo"));
+    const cnt = targets(n).length; if (!cnt) return er(S.stores.length ? "받는 매장을 골라 주세요." : "아직 매장 계정이 없어 올릴 수 없습니다.");
     er("");
     if (!id && n.level === "urgent" && !await modal("긴급 공지로 올릴까요?", `<p>${cnt}개 매장 태블릿에 바로 팝업이 뜨고, 확인 완료를 누를 때까지 ${SNOOZE_MIN}분마다 다시 뜹니다.</p>`, { ok: "긴급으로 올리기" })) return;
-    const b = $("#sv"), label = b.textContent; b.disabled = true; b.textContent = "저장 중…";
+    const b = $("#sv"), label = b.textContent, made = []; b.disabled = true; b.textContent = "저장 중…";
     try {
-      const nid = id || api.newId(), images = [];
-      for (const [i, p] of pics.entries()) { if (!p.fresh) { images.push(p.id); continue; } p.id ||= `${nid}_${Date.now()}_${i}`; await api.saveImage(p.id, nid, p.data); images.push(p.id); }
-      const base = { ...n, images, popup: n.level === "urgent" && !(id && o.archived) };
-      if (id) { await api.updateNotice(id, { ...base, rev: (o.rev || 1) + ($("#re").checked ? 1 : 0) }); (o.images || []).filter(i => !images.includes(i)).forEach(i => api.deleteImage(i).catch(() => {})); extra = null; }
-      else await api.createNotice(nid, { ...base, archived: false, rev: 1, byUid: S.me.uid, byName: S.me.name || "" });
+      const nid = id || api.newId(), up = async (list, kind) => {
+        const out = [];
+        for (const [i, p] of list.entries()) {
+          if (p.meta) { out.push(p.meta); continue; }
+          const src = p.blob || p.file, bytes = new Uint8Array(await src.arrayBuffer()), meta = metaOf(`${nid}_${kind}${Date.now()}${i}`, p.file?.name || `사진 ${i + 1}.jpg`, src.type || "application/octet-stream", bytes.length);
+          made.push(meta); await api.putFile(meta, bytes, me.uid, (k, t) => { b.textContent = `${kind === "f" ? "파일" : "사진"} 올리는 중 ${i + 1}/${list.length}${t > 1 ? ` (${Math.round(k / t * 100)}%)` : ""}`; }); out.push(meta);
+        }
+        return out;
+      };
+      const images = await up(pics, "p"), files = await up(docs, "f"); b.textContent = "저장 중…";
+      const base = { ...n, images, files, popup: n.level === "urgent" && !(id && o.archived) };
+      if (id) { await api.updateNotice(id, { ...base, rev: (o.rev || 1) + ($("#re").checked ? 1 : 0) }); const kept = new Set([...images, ...files].map(f => f.id)); [...(o.images || []), ...(o.files || [])].filter(f => !kept.has(f.id)).forEach(f => api.dropFile(f).catch(() => {})); extra = null; }
+      else await api.createNotice(nid, { ...base, archived: false, rev: 1, byUid: me.uid, byName: me.name || "", byDept: me.dept || "영업팀" });
       dirty = false; location.hash = `#/n/${nid}`; toast(id ? "수정했습니다." : `${cnt}개 매장에 공지를 올렸습니다.`);
-    } catch (x) { er(errText(x)); b.disabled = false; b.textContent = label; }
+    } catch (x) { made.forEach(f => api.dropFile(f).catch(() => {})); er(errText(x)); b.disabled = false; b.textContent = label; }
   };
 }
 
@@ -359,7 +376,7 @@ async function viewForm(id) {
 function viewStatus() {
   frame("#/status"); if (!S.notices || !S.all) { app.innerHTML = `<p class="mute">불러오는 중…</p>`; return; }
   const act = S.notices.filter(n => !n.archived);
-  const rows = S.stores.map(s => { const r = S.all[s.id], m = act.filter(n => isFor(n, s)), u = m.filter(n => !isDone(r, n)), c = l => u.filter(n => n.level === l).length; return { s, n: m.length, u: c("urgent"), i: c("important"), o: c("normal"), at: Math.max(0, ...Object.values(r?.items || {}).map(k => Math.max(ms(k.aAt), ms(k.rAt)))) }; }).sort((a, b) => b.u - a.u || b.i - a.i || b.o - a.o);
+  const rows = S.stores.map(s => { const r = S.all[s.id], m = act.filter(n => isFor(n, s.id)), u = m.filter(n => !isDone(r, n)), c = l => u.filter(n => n.level === l).length; return { s, n: m.length, u: c("urgent"), i: c("important"), o: c("normal"), at: Math.max(0, ...Object.values(r?.items || {}).map(k => Math.max(ms(k.aAt), ms(k.rAt)))) }; }).sort((a, b) => b.u - a.u || b.i - a.i || b.o - a.o);
   const c = (v, hot) => `<td class="${!v ? "zero" : hot ? "hotn" : ""}">${v}</td>`;
   app.innerHTML = `<h1>매장별 확인 현황</h1><p class="mute">최근 공지 ${act.length}건 기준입니다. 미확인이 많은 매장부터 나옵니다.</p><div class="panel tw"><table><thead><tr><th>매장</th><th>미확인 긴급</th><th>미확인 중요</th><th>안 읽은 일반</th><th>받은 공지</th><th>마지막 확인</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.s.name)}</b></td>${c(r.u, 1)}${c(r.i, 1)}${c(r.o)}<td>${r.n}</td><td>${r.at ? fmtFull(r.at) : `<span class="zero">기록 없음</span>`}</td></tr>`).join("")}</tbody></table></div>`;
 }
@@ -367,44 +384,54 @@ function viewStatus() {
 /* ---------- 계정 관리 (마스터만) ---------- */
 async function viewAccounts() {
   frame("#/accounts"); app.dataset.drawn = "1";
-  if (!isMaster()) { app.innerHTML = `<div class="empty">마스터만 볼 수 있는 화면입니다.</div>`; return; }
   app.innerHTML = `<p class="mute">불러오는 중…</p>`;
-  let ms_; try { [ms_, S.stores] = await Promise.all([api.listMembers(), api.listStores().then(l => byName(l.filter(s => s.active !== false)))]); } catch (e) { app.innerHTML = `<div class="empty">${esc(errText(e))}</div>`; return; }
+  let all, used = 0; try { all = await api.listMembers(); used = (await api.listAllNotices()).flatMap(n => [...(n.files || []), ...(n.images || [])]).reduce((a, f) => a + (f.size || 0), 0); } catch (e) { app.innerHTML = `<div class="empty">${esc(errText(e))}</div>`; return; }
   if (location.hash !== "#/accounts") return;
-  const tabs = ms_.filter(m => m.role === "store" && m.tablet && m.active !== false), tabOf = id => tabs.find(m => storeIdsOf(m)[0] === id), none = S.stores.filter(s => !tabOf(s.id));
-  const staff = byName(ms_.filter(m => m.role !== "store" && m.active !== false));
-  app.innerHTML = `<section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">매장 태블릿 계정</h2><p class="mute" style="margin:4px 0 14px">매장마다 하나씩 만들어 태블릿에 로그인해 둡니다. 공지를 보고 확인할 수 있고, 등록은 할 수 없습니다.</p></div>${none.length ? `<button class="btn p" id="mkAll">계정 없는 매장 ${none.length}곳 만들기</button>` : ""}</div>
-      <div class="tw"><table><thead><tr><th>매장</th><th>구분</th><th>아이디</th><th></th></tr></thead><tbody>${S.stores.map(s => { const t = tabOf(s.id); return `<tr><td><b>${esc(s.name)}</b></td><td><select class="in" data-own="${esc(s.id)}" aria-label="${esc(s.name)} 구분"><option value="direct">직영</option><option value="franchise" ${s.own === "franchise" ? "selected" : ""}>가맹</option></select></td><td>${t ? esc(loginIdOf(t)) : `<span class="zero">없음</span>`}</td><td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${t ? `<button class="btn s" data-re="${esc(s.id)}">다시 발급</button><button class="btn s d" data-off="${esc(t.uid)}">사용 중지</button>` : `<button class="btn s" data-mk="${esc(s.id)}">만들기</button>`}</div></td></tr>`; }).join("")}</tbody></table></div></section>
-    <section class="panel"><h2 style="margin:0">공지 등록 권한</h2><p class="mute" style="margin:4px 0 14px">켜진 사람만 공지를 올리고 고칠 수 있습니다. 마스터는 항상 가능합니다.</p><div class="tw"><table><thead><tr><th>이름</th><th>역할</th><th>계정</th><th>공지 등록</th></tr></thead><tbody>${staff.map(m => `<tr><td><b>${esc(m.name)}</b></td><td>${m.role === "master" ? "마스터" : m.role === "admin" ? "관리자" : "SV"}</td><td>${esc(m.email || "")}</td><td><label class="ck"><input type="checkbox" data-na="${esc(m.uid)}" ${canPost(m) ? "checked" : ""} ${m.role === "master" ? "disabled" : ""} aria-label="${esc(m.name)} 공지 등록 허용"></label></td></tr>`).join("")}</tbody></table></div>
-      <h3 style="margin:22px 0 10px">관리자 계정 새로 만들기</h3><form class="row" id="af"><input class="in" id="an" placeholder="이름" aria-label="이름" style="flex:1 1 140px;width:auto"><input class="in" id="ae" type="email" placeholder="이메일" aria-label="이메일" style="flex:2 1 220px;width:auto"><button class="btn p">만들기</button></form></section>`;
-  const make = async stores => {
-    const taken = new Set(ms_.map(m => String(loginIdOf(m)).toLowerCase())), rows = stores.map(s => { let i = 1, id = `${s.id.toLowerCase()}-tab`; while (taken.has(id)) id = `${s.id.toLowerCase()}-tab${++i}`; taken.add(id); return { s, id, email: `${id}@${LOGIN_DOMAIN}`, password: genPw(), doc: { name: s.name, role: "store", tablet: true, storeId: s.id, storeIds: [s.id], storeName: s.name, storeNames: [s.name], loginId: id, position: "매장 태블릿", empNo: "", mustChangePw: false } }; });
+  const on = all.filter(m => m.active !== false), stores = byName(on.filter(m => m.role === "store")), depts = [...on.filter(m => m.role === "dept")].sort((a, b) => String(a.dept).localeCompare(String(b.dept), "ko"));
+  S.stores = stores.map(toStore);
+  const acts = m => `<div class="row" style="flex-wrap:nowrap;justify-content:flex-end"><button class="btn s" data-ed="${esc(m.uid)}">수정</button><button class="btn s" data-re="${esc(m.uid)}">다시 발급</button><button class="btn s d" data-off="${esc(m.uid)}">사용 중지</button></div>`;
+  app.innerHTML = `<section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">매장 계정 ${stores.length}개</h2><p class="mute" style="margin:4px 0 14px">매장마다 하나씩 만들어 태블릿에 로그인해 둡니다. 공지 조회와 확인만 할 수 있습니다.</p></div><div class="row"><button class="btn" id="mkOne">매장 하나 추가</button><button class="btn p" id="mkMany">점검앱 매장 목록에서 추가</button></div></div>
+      ${stores.length ? `<div class="tw"><table><thead><tr><th>매장</th><th>아이디</th><th></th></tr></thead><tbody>${stores.map(m => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(loginIdOf(m))}</td><td>${acts(m)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="mute" style="margin:0">아직 만든 매장 계정이 없습니다.</p>`}</section>
+    <section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">유관부서 담당자 ${depts.length}명</h2><p class="mute" style="margin:4px 0 14px">공지를 올리고 매장별 확인 현황을 볼 수 있습니다. 수정과 삭제는 본인이 올린 공지만 됩니다.</p></div><button class="btn p" id="mkDept">담당자 추가</button></div>
+      ${depts.length ? `<div class="tw"><table><thead><tr><th>부서</th><th>담당자</th><th>아이디</th><th></th></tr></thead><tbody>${depts.map(m => `<tr><td><b>${esc(m.dept)}</b></td><td>${esc(m.name)}</td><td>${esc(loginIdOf(m))}${m.mustChangePw ? ` <span class="st rd">첫 로그인 전</span>` : ""}</td><td>${acts(m)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="mute" style="margin:0">아직 지정한 담당자가 없습니다.</p>`}</section>
+    <p class="mute sm" style="margin:16px 4px">첨부 파일 저장량 ${used ? fmtSize(used) : "0KB"}. 무료 한도 1GB는 점검앱 자료와 함께 씁니다. 부족하면 오래된 공지를 삭제하세요.</p>`;
+  const taken = new Set(all.map(m => loginIdOf(m).toLowerCase()));
+  const free = base => { let id = base, i = 1; while (taken.has(id)) id = `${base}-${++i}`; taken.add(id); return id; };
+  const mkRow = (label, id, doc) => ({ label, id, email: `${id}@${LOGIN_DOMAIN}`, password: genPw(), doc: { ...doc, loginId: id } });
+  const run = async rows => {
     const ok = [], bad = []; toast("계정을 만드는 중입니다. 화면을 닫지 마세요.", 60000);
-    await api.createAccounts(rows, (r, e) => (e ? bad : ok).push([r, e]));
-    $$(".toast").forEach(t => t.remove());
-    return { ok: ok.map(x => x[0]), bad };
+    try { await api.createAccounts(rows, (r, e) => e ? bad.push([r, e]) : ok.push(r)); } finally { $$(".toast").forEach(t => t.remove()); }
+    if (ok.length) { const p = modal("비밀번호는 지금만 볼 수 있습니다", `<p class="mute">복사해 안전한 곳에 보관한 뒤 전달하세요. 잊으면 '다시 발급'을 누르면 됩니다.</p><div class="tw"><table><thead><tr><th>이름</th><th>아이디</th><th>비밀번호</th></tr></thead><tbody>${ok.map(r => `<tr><td>${esc(r.label)}</td><td>${esc(r.id)}</td><td><b>${esc(r.password)}</b></td></tr>`).join("")}</tbody></table></div><button class="btn" id="cpA" style="margin-top:14px">엑셀에 붙여 넣을 수 있게 복사</button>`, { ok: "보관했습니다", cancel: "" });
+      $("#cpA").onclick = () => copy(["이름\t아이디\t비밀번호", ...ok.map(r => `${r.label}\t${r.id}\t${r.password}`)].join("\n"), "복사했습니다."); await p; }
+    if (bad.length) await modal("만들지 못한 계정이 있습니다", `<p>${bad.map(([r, e]) => `${esc(r.label)} (${esc(r.id)}): ${esc(errText(e))}`).join("\n")}</p>`, { cancel: "" });
+    return ok.length;
   };
-  const report = async ({ ok, bad }) => {
-    if (ok.length) { const text = ["매장\t아이디\t비밀번호", ...ok.map(r => `${r.s.name}\t${r.id}\t${r.password}`)].join("\n");
-      const p = modal("비밀번호는 지금만 볼 수 있습니다", `<p class="mute">복사해서 안전한 곳에 보관한 뒤 매장에 전달하세요. 잊으면 '다시 발급'을 누르면 됩니다.</p><div class="tw"><table><thead><tr><th>매장</th><th>아이디</th><th>비밀번호</th></tr></thead><tbody>${ok.map(r => `<tr><td>${esc(r.s.name)}</td><td>${esc(r.id)}</td><td><b>${esc(r.password)}</b></td></tr>`).join("")}</tbody></table></div><button class="btn" id="cpA" style="margin-top:14px">엑셀에 붙여 넣을 수 있게 복사</button>`, { ok: "보관했습니다", cancel: "" });
-      $("#cpA").onclick = () => copy(text, "복사했습니다."); await p; }
-    if (bad.length) await modal("만들지 못한 계정이 있습니다", `<p>${bad.map(([r, e]) => `${esc(r.s.name)}: ${esc(errText(e))}`).join("\n")}</p>`, { cancel: "" });
-  };
-  const guard = f => async e => { const b = e.currentTarget; b.disabled = true; try { await f(b); } catch (x) { toast(errText(x)); } if (location.hash === "#/accounts") viewAccounts(); };
-  const find = id => S.stores.find(s => s.id === id);
-  if ($("#mkAll")) $("#mkAll").onclick = guard(async () => { if (await modal("태블릿 계정을 만들까요?", `<p>${none.length}개 매장의 아이디와 비밀번호를 한 번에 만듭니다.</p>`, { ok: "만들기" })) await report(await make(none)); });
-  $$("[data-mk]").forEach(b => b.onclick = guard(async () => report(await make([find(b.dataset.mk)]))));
-  $$("[data-re]").forEach(b => b.onclick = guard(async () => { const s = find(b.dataset.re), old = tabOf(s.id); if (!await modal("계정을 다시 발급할까요?", `<p>${esc(s.name)}의 새 아이디와 비밀번호를 만들고, 지금 아이디(${esc(loginIdOf(old))})는 쓸 수 없게 합니다. 태블릿에서 새로 로그인해야 합니다.</p>`, { ok: "다시 발급" })) return; const r = await make([s]); if (r.ok.length) await api.updateMember(old.uid, { active: false }); await report(r); }));
-  $$("[data-off]").forEach(b => b.onclick = guard(async () => { const m = tabs.find(x => x.uid === b.dataset.off); if (await modal("사용을 중지할까요?", `<p>${esc(m.name)} 태블릿에서 공지를 볼 수 없게 됩니다.</p>`, { ok: "중지", danger: true })) { await api.updateMember(m.uid, { active: false }); toast("사용을 중지했습니다."); } }));
-  $$("[data-own]").forEach(x => x.onchange = async () => { try { await api.updateStore(x.dataset.own, { own: x.value }); find(x.dataset.own).own = x.value; toast("매장 구분을 바꿨습니다."); } catch (e) { toast(errText(e)); } });
-  $$("[data-na]").forEach(x => x.onchange = async () => { try { await api.updateMember(x.dataset.na, { noticeAdmin: x.checked }); toast(x.checked ? "공지 등록 권한을 줬습니다." : "공지 등록 권한을 뺐습니다."); } catch (e) { x.checked = !x.checked; toast(errText(e)); } });
-  $("#af").onsubmit = async e => {
-    e.preventDefault(); const name = $("#an").value.trim(), email = $("#ae").value.trim().toLowerCase(), password = genPw(); if (!name || !/^\S+@\S+\.\S+$/.test(email)) return toast("이름과 이메일을 확인해 주세요.");
-    const b = $("#af button"); b.disabled = true; let bad = null;
-    try { await api.createAccounts([{ email, password, doc: { name, role: "admin", noticeAdmin: true, mustChangePw: true } }], (r, x) => { bad = x; }); } catch (x) { bad = x; }
-    if (bad) { b.disabled = false; return toast(errText(bad)); }
-    await modal("관리자 계정을 만들었습니다", `<p>이메일: ${esc(email)}\n임시 비밀번호: <b>${esc(password)}</b></p><p class="mute">비밀번호는 지금만 볼 수 있습니다. 첫 로그인 때 본인 비밀번호로 바꾸게 됩니다.</p>`, { cancel: "" }); viewAccounts();
-  };
+  /* 입력 창: 확인을 눌러도 잘못된 값이면 닫히지 않음 */
+  const ask = (title, fields, okText, check) => new Promise(res => {
+    const bg = document.createElement("div"); bg.className = "mbg";
+    bg.innerHTML = `<form class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}" novalidate><h3>${esc(title)}</h3>${fields.map(([k, l, v = "", h = ""], i) => `<label class="f" ${i ? "" : 'style="margin-top:12px"'} for="x_${k}">${l}${h ? `<small>${h}</small>` : ""}</label><input class="in" id="x_${k}" autocomplete="off" autocapitalize="none" value="${esc(v)}">`).join("")}<div class="err" role="alert"></div><div class="row"><button type="button" class="btn" data-n>취소</button><button class="btn p">${okText}</button></div></form>`;
+    const end = v => { bg.remove(); res(v); };
+    $("[data-n]", bg).onclick = () => end(null); bg.addEventListener("keydown", e => { if (e.key === "Escape") end(null); });
+    $("form", bg).onsubmit = e => { e.preventDefault(); const v = Object.fromEntries(fields.map(([k]) => [k, $(`#x_${k}`, bg).value.trim()])), er = check(v); if (er) $(".err", bg).textContent = er; else end(v); };
+    document.body.appendChild(bg); $("input", bg).focus();
+  });
+  const idErr = id => !/^[a-z0-9][a-z0-9._-]{2,29}$/i.test(id) ? "아이디는 영문, 숫자로 3자 이상 입력해 주세요." : taken.has(id.toLowerCase()) ? "이미 쓰고 있는 아이디입니다." : "";
+  const guard = f => async e => { const b = e.currentTarget; b.disabled = true; try { await f(b); } catch (x) { toast(errText(x), 5000); } if (location.hash === "#/accounts") viewAccounts(); };
+  const find = uid => on.find(m => m.uid === uid);
+  $("#mkOne").onclick = guard(async () => { const v = await ask("매장 추가", [["name", "매장 이름"], ["id", "아이디", "", "영문, 숫자"]], "만들기", v => !v.name ? "매장 이름을 입력해 주세요." : idErr(v.id)); if (!v) return; const id = v.id.toLowerCase(); await run([mkRow(v.name, id, { role: "store", name: v.name, sid: api.newId(), mustChangePw: false })]); });
+  $("#mkDept").onclick = guard(async () => { const v = await ask("유관부서 담당자 추가", [["dept", "부서"], ["name", "담당자 이름"], ["id", "아이디", "", "영문, 숫자"]], "만들기", v => !v.dept ? "부서를 입력해 주세요." : !v.name ? "담당자 이름을 입력해 주세요." : idErr(v.id)); if (!v) return; await run([mkRow(`${v.dept} ${v.name}`, v.id.toLowerCase(), { role: "dept", dept: v.dept, name: v.name, mustChangePw: true })]); });
+  $("#mkMany").onclick = guard(async () => {
+    const have = new Set(stores.map(m => m.sid)), list = byName((await api.listInspectStores()).filter(s => !have.has(s.id))); if (!list.length) return toast("추가할 매장이 없습니다. 모두 계정이 있습니다.");
+    let pick = []; const p = modal("계정을 만들 직영점을 고르세요", `<p class="mute">점검앱에 등록된 매장입니다. 아이디는 매장코드로 만들어집니다.</p><label class="ck"><input type="checkbox" id="alls" checked><b>전체 선택</b></label><div class="picks" id="ps" style="margin-top:4px">${list.map(s => `<label class="ck"><input type="checkbox" value="${esc(s.id)}" checked>${esc(s.name)}</label>`).join("")}</div>`, { ok: "계정 만들기" });
+    const grab = () => { pick = $$("#ps input:checked").map(x => x.value); $("#alls").checked = pick.length === list.length; }; grab();
+    $("#alls").onchange = e => { $$("#ps input").forEach(x => { x.checked = e.target.checked; }); grab(); }; $("#ps").onchange = grab;
+    if (!await p || !pick.length) return;
+    await run(list.filter(s => pick.includes(s.id)).map(s => mkRow(s.name, free(s.id.toLowerCase().replace(/[^a-z0-9._-]/g, "") || "store"), { role: "store", name: s.name, sid: s.id, mustChangePw: false })));
+  });
+  $$("[data-ed]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.ed), d = m.role === "dept", v = await ask("계정 정보 수정", [...(d ? [["dept", "부서", m.dept]] : []), ["name", d ? "담당자 이름" : "매장 이름", m.name]], "저장", v => (d && !v.dept) || !v.name ? "빈칸을 채워 주세요." : ""); if (v) { await api.updateMember(m.uid, v); toast("저장했습니다."); } }));
+  $$("[data-re]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.re), label = m.role === "dept" ? `${m.dept} ${m.name}` : m.name; if (!await modal("계정을 다시 발급할까요?", `<p>${esc(label)}의 새 아이디와 비밀번호를 만들고, 지금 아이디(${esc(loginIdOf(m))})는 쓸 수 없게 합니다. 확인 기록은 그대로 이어집니다.</p>`, { ok: "다시 발급" })) return;
+    const { uid, id, createdAt, active, loginId, ...doc } = m, base = loginIdOf(m).replace(/-\d+$/, ""); if (await run([mkRow(label, free(base), { ...doc, mustChangePw: m.role === "dept" })])) await api.updateMember(m.uid, { active: false }); }));
+  $$("[data-off]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.off); if (await modal("사용을 중지할까요?", `<p>${esc(m.role === "dept" ? `${m.dept} ${m.name}` : m.name)} 계정으로 공지센터를 쓸 수 없게 됩니다. 이미 올린 공지는 남습니다.</p>`, { ok: "중지", danger: true })) { await api.updateMember(m.uid, { active: false }); toast("사용을 중지했습니다."); } }));
 }
 
 /* ---------- 화면 전환 ---------- */
@@ -431,14 +458,14 @@ addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
 try { api = await getApi(); } catch (e) { app.innerHTML = `<div class="empty">서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</div>`; throw e; }
 lastHash = location.hash; frame("");
 api.onAuth(async u => {
-  S.offs.forEach(f => f()); S.offs = []; S.me = null; delete app.dataset.drawn; viewKey = ""; dirty = false; Object.assign(S, { cat: "", only: false, lv: "", q: "", limit: 50 });
-  if (!u) return viewLogin();
+  S.offs.forEach(f => f()); S.offs = []; S.me = null; stopPopup(); wakeStore(false); delete app.dataset.drawn; viewKey = ""; dirty = false; Object.assign(S, { cat: "", only: false, lv: "", q: "", limit: 50 });
+  if (!u) { if (!/^#\/n\//.test(location.hash)) history.replaceState(null, "", "#/"); return viewLogin(); }
   try {
-    const m = await api.getMember(u.uid);
-    if (!m || m.active === false || (m.role === "store" && !storeIdsOf(m).length)) { frame(""); app.innerHTML = `<div class="empty"><p>${m?.active === false ? "사용이 중지된 계정입니다." : "등록되지 않았거나 매장이 연결되지 않은 계정입니다."} 본사 영업팀에 문의하세요.</p><button class="btn" id="lo">로그아웃</button></div>`; $("#lo").onclick = () => api.logout(); return; }
-    S.me = m; if (m.mustChangePw === true) return viewPw();
+    const m = await api.getMe(u.uid);
+    if (!m || m.active === false) { frame(""); app.innerHTML = `<div class="empty"><p>${m ? "사용이 중지된 계정입니다." : "공지센터에 등록되지 않은 계정입니다."} 본사 영업팀에 문의하세요.</p><button class="btn" id="lo">로그아웃</button></div>`; $("#lo").onclick = () => api.logout(); return; }
+    S.me = m; if (m.role === "claim") return viewClaim(); if (m.mustChangePw === true) return viewPw();
     enter();
-  } catch (e) { frame(""); app.innerHTML = `<div class="empty">${esc(errText(e))}</div>`; }
+  } catch (e) { frame(""); app.innerHTML = `<div class="empty"><p>${esc(errText(e))}</p><button class="btn" id="lo">로그아웃</button></div>`; $("#lo").onclick = () => api.logout(); }
 });
 </script>
 </body>
