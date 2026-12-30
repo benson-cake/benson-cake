@@ -14,8 +14,9 @@ const FIREBASE_CONFIG = {
   measurementId: "G-3T2EKVB301"
 };
 const FIREBASE_SDK = "10.12.2";
-export const STORE_DOMAIN = "s2.notice." + FIREBASE_CONFIG.authDomain;     // 매장 계정(비밀번호를 직접 정해 만든 계정)
-export const LOGIN_DOMAIN = "notice." + FIREBASE_CONFIG.authDomain;   // 아이디 뒤에 붙는 주소(점검앱 아이디와 겹치지 않게 다르게 씀)
+/* 아이디는 그대로 두고 비밀번호를 새로 발급할 수 있게, 아이디 뒤에 보이지 않는 세대(gen) 주소를 붙입니다. 1 = 처음 만든 계정 */
+export const MAX_GEN = 6;
+export const emailOf = (id, gen = 1) => `${String(id).toLowerCase()}@${gen > 1 ? `s${gen}.` : ""}notice.${FIREBASE_CONFIG.authDomain}`;
 export const DEMO = new URLSearchParams(location.search).has("demo");
 
 /* ---------- 운영 기준: 바꾸려면 여기만 고칩니다 ---------- */
@@ -75,6 +76,24 @@ async function firebaseApi() {
     mode: "firebase",
     onAuth: cb => AU.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, email: u.email } : null)),
     login: (email, pw) => AU.signInWithEmailAndPassword(auth, email, pw),
+    /* 아이디 로그인: 세대별로 확인해 '사용 중'인 계정으로 들어감. 확인은 임시 창에서 해서 화면이 깜빡이지 않음 */
+    async loginId(id, pw) {
+      const app2 = A.initializeApp(FIREBASE_CONFIG, "notice-probe-" + Date.now());
+      let stopped = "", bad = null;
+      try {
+        const a2 = AU.initializeAuth(app2, { persistence: AU.inMemoryPersistence }), db2 = FS.getFirestore(app2);
+        for (const g of [...Array.from({ length: MAX_GEN - 1 }, (_, i) => i + 2), 1]) {
+          const email = emailOf(id, g); let u;
+          try { u = (await AU.signInWithEmailAndPassword(a2, email, pw)).user; }
+          catch (e) { if (!/invalid-credential|wrong-password|user-not-found/.test(e?.code || "")) throw e; bad = e; continue; }
+          const m = one(await FS.getDoc(FS.doc(db2, "nb_members", u.uid)));
+          if (m && m.active !== false) { await AU.signInWithEmailAndPassword(auth, email, pw); return; }
+          stopped ||= email;
+        }
+      } finally { A.deleteApp(app2).catch(() => {}); }
+      if (stopped) { await AU.signInWithEmailAndPassword(auth, stopped, pw); return; }
+      throw bad;
+    },
     logout: () => AU.signOut(auth),
     async changePassword(uid, pw) { await AU.updatePassword(auth.currentUser, pw); try { await FS.updateDoc(D("members", uid), { mustChangePw: false }); } catch (e) { console.warn(e); } },
     /* 마스터는 nb_config/owner에 적힌 한 사람. 아직 없으면 점검앱 마스터가 최초 1회 등록 */
