@@ -14,6 +14,7 @@ const FIREBASE_CONFIG = {
   measurementId: "G-3T2EKVB301"
 };
 const FIREBASE_SDK = "10.12.2";
+export const STORE_DOMAIN = "s2.notice." + FIREBASE_CONFIG.authDomain;     // 매장 계정(비밀번호를 직접 정해 만든 계정)
 export const LOGIN_DOMAIN = "notice." + FIREBASE_CONFIG.authDomain;   // 아이디 뒤에 붙는 주소(점검앱 아이디와 겹치지 않게 다르게 씀)
 export const DEMO = new URLSearchParams(location.search).has("demo");
 
@@ -288,11 +289,11 @@ css.textContent = `
 button.bn-img{cursor:zoom-in}.bn-img img{display:block;width:100%;max-height:420px;object-fit:contain}
 .bn-files{display:grid;gap:8px;margin-top:20px}
 .bn-files>button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border-radius:12px;border:1.5px solid #B9C7D8;background:#fff;color:#1E2B38;font:inherit;text-align:left;cursor:pointer}
-.bn-ext{flex:none;min-width:52px;height:34px;padding:0 8px;border-radius:8px;background:#22364A;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+.bn-ext{flex:none;min-width:52px;height:34px;padding:0 8px;border-radius:8px;background:#8AACDA;color:#14263A;display:grid;place-items:center;font-size:13px;font-weight:800}
 .bn-fn{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere;font-size:16px;line-height:1.35}.bn-fn small{display:block;font-weight:500;color:#5E6E7F;font-size:14px}.bn-go{font-weight:700;color:#2F66A8;white-space:nowrap}
 .bn-pdf{position:fixed;inset:0;z-index:390;background:#4A5663;display:flex;flex-direction:column}
-.bn-pdf-h{display:flex;align-items:center;gap:12px;background:#22364A;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}.bn-pdf-h b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.bn-pdf-h span{white-space:nowrap;opacity:.85;margin-right:auto}
-.bn-pdf-h button{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:inherit;font-weight:700;white-space:nowrap}.bn-pdf-h [data-c]{background:#fff;color:#22364A}
+.bn-pdf-h{display:flex;align-items:center;gap:12px;background:#8AACDA;color:#14263A;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}.bn-pdf-h b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.bn-pdf-h span{white-space:nowrap;opacity:.85;margin-right:auto}
+.bn-pdf-h button{min-height:48px;padding:0 18px;border-radius:10px;border:0;background:rgba(255,255,255,.55);color:#14263A;font:inherit;font-weight:700;white-space:nowrap}.bn-pdf-h [data-c]{background:#fff;color:#22364A}
 .bn-pdf-m{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}.bn-pdf-m canvas{background:#fff;flex:none}
 .bn-zoom{position:fixed;inset:0;z-index:400;background:rgba(12,20,30,.92);display:grid;place-items:center;padding:16px}
 .bn-zoom img{max-width:100%;max-height:calc(100vh - 100px);object-fit:contain}
@@ -308,15 +309,15 @@ button.bn-img{cursor:zoom-in}.bn-img img{display:block;width:100%;max-height:420
 .bn-meta{color:#5E6E7F;font-size:14px;margin:0 0 18px}
 .bn-pop-f{display:flex;gap:10px;padding:14px 24px 18px;border-top:1px solid #D6E0EC}
 .bn-pop-f button{min-height:60px;border-radius:14px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;flex:1;border:1.5px solid #D6E0EC;background:#fff;color:#1E2B38}
-.bn-pop-f .go{flex:2;background:#22364A;border-color:#22364A;color:#fff}
+.bn-pop-f .go{flex:2;background:#8AACDA;border-color:#8AACDA;color:#14263A;font-weight:800}
 .bn-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(76px + env(safe-area-inset-top,0px));z-index:290;width:min(680px,calc(100vw - 24px));background:#fff;border:1px solid #D6E0EC;border-radius:14px;box-shadow:0 10px 30px rgba(20,32,45,.25);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px}
 .bn-bar div{flex:1;min-width:0}.bn-bar b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.bn-bar small{color:#5E6E7F;font-size:13px}
 .bn-bar a,.bn-bar button{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:10px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;white-space:nowrap}
-.bn-bar a{background:#22364A;color:#fff}.bn-bar button{border:0;background:transparent;color:#5E6E7F;padding:0 10px}
+.bn-bar a{background:#8AACDA;color:#14263A}.bn-bar button{border:0;background:transparent;color:#5E6E7F;padding:0 10px}
 .bn-home{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;display:flex;align-items:center;gap:14px;min-height:72px;padding:14px 18px;border-radius:14px;text-decoration:none;margin:0 0 16px;background:#F3E2B3;color:#3F2F00}
 .bn-home.urgent{background:#C2364B;color:#fff}.bn-home div{flex:1;min-width:0}.bn-home b{display:block;font-size:17px}.bn-home small{font-size:14px}.bn-home>span{font-weight:700;white-space:nowrap}
 .bn-count{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#C2364B;color:#fff;font-size:13px;font-weight:800;margin-left:8px;vertical-align:1px}
-.bn-pop-bg :focus-visible,.bn-bar :focus-visible,.bn-files :focus-visible,.bn-imgs :focus-visible,.bn-zoom :focus-visible{outline:3px solid #7EA9DB;outline-offset:2px}
+.bn-pop-bg :focus-visible,.bn-bar :focus-visible,.bn-files :focus-visible,.bn-imgs :focus-visible,.bn-zoom :focus-visible{outline:3px solid #22364A;outline-offset:2px}
 @media (max-width:520px){.bn-pop-h{padding:14px 18px}.bn-pop-m{padding:18px}.bn-pop-m h2{font-size:21px}.bn-pop-f{padding:12px 18px;flex-direction:column-reverse}.bn-pop-f button{min-height:52px;flex:none}.bn-bar .bn-lv{display:none}}`;
 document.head.appendChild(css);
 

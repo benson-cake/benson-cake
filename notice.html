@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>공지사항 · 벤슨 관리자</title>
 <link rel="manifest" href="app.webmanifest">
-<meta name="theme-color" content="#22364A">
+<meta name="theme-color" content="#8AACDA">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="벤슨 관리자">
@@ -14,30 +14,30 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light;--navy:#22364A;--ink:#1E2B38;--mute:#5E6E7F;--line:#D6E0EC;--bg:#EEF3F9;--paper:#fff;--sky:#7EA9DB;--cream:#F3E2B3;--red:#C2364B;--red-bg:#FBE6E9;--ok:#1E7A5A;--ok-bg:#E3F2EC;
+:root{color-scheme:light;--navy:#22364A;--ink:#1E2B38;--mute:#5E6E7F;--line:#D6E0EC;--bg:#EEF3F9;--paper:#fff;--sky:#8AACDA;--on:#14263A;--cream:#F3E2B3;--red:#C2364B;--red-bg:#FBE6E9;--ok:#1E7A5A;--ok-bg:#E3F2EC;
  font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
 body{min-height:100vh;font-size:16px;line-height:1.55;word-break:keep-all}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.top{background:var(--navy);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.top{background:var(--sky);color:var(--on);padding-top:env(safe-area-inset-top,0px)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .top-in{display:flex;align-items:center;gap:16px;min-height:68px}
 .top img{height:26px;width:auto;display:block}
 .top-t{min-width:0}.top-t b{display:block;font-size:18px;line-height:1.3}.top-t small{font-size:14px;opacity:.85;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top-r{margin-left:auto;display:flex;gap:8px;align-items:center}
-.tb{min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:transparent;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
-.top select{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:var(--navy);color:#fff;padding:0 10px;max-width:180px}
+.tb{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:rgba(255,255,255,.55);color:var(--on);font-size:14px;font-weight:600;white-space:nowrap}
+.top select{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:var(--sky);color:var(--on);padding:0 10px;max-width:180px}
 .tabs{display:flex;gap:4px;overflow-x:auto}
-.tabs a{color:#fff;opacity:.75;text-decoration:none;font-weight:600;padding:10px 14px 12px;border-bottom:3px solid transparent;white-space:nowrap}
-.tabs a[aria-current]{opacity:1;border-color:var(--cream)}
+.tabs a{color:var(--on);text-decoration:none;font-weight:600;padding:10px 14px 12px;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a[aria-current]{font-weight:800;border-color:var(--on)}
 .demo{background:var(--cream);color:#4A3700;font-size:14px;padding:8px 16px;display:flex;gap:6px 8px;align-items:center;justify-content:center;flex-wrap:wrap}
-.demo button{min-height:36px;border-radius:8px;border:1px solid #B99C4A;background:transparent;padding:0 12px;font-weight:600}.demo button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.demo button{min-height:36px;border-radius:8px;border:1px solid #B99C4A;background:transparent;padding:0 12px;font-weight:600}.demo button.on{background:var(--sky);color:var(--on);border-color:var(--sky)}
 main.wrap{padding-top:20px;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}h2{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
 .mute{color:var(--mute)}.sm{font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap}
-.btn.p{background:var(--navy);border-color:var(--navy);color:#fff}.btn.d{color:var(--red)}.btn.s{min-height:40px;padding:0 12px;font-size:14px;border-radius:9px}.btn:disabled{opacity:.55;cursor:default}
+.btn.p{background:var(--sky);border-color:var(--sky);color:var(--on)}.btn.p:hover{background:#7A9FD1}.btn.d{color:var(--red)}.btn.s{min-height:40px;padding:0 12px;font-size:14px;border-radius:9px}.btn:disabled{opacity:.55;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}.panel+.panel{margin-top:16px}
 /* 요약: 누르면 목록이 걸러짐 */
@@ -51,7 +51,7 @@ h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wra
 .tog{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:600;cursor:pointer;white-space:nowrap}.tog input,.ck input{width:20px;height:20px;accent-color:var(--navy);margin:0;flex:none}
 .lay{display:grid;grid-template-columns:208px minmax(0,1fr);gap:20px;align-items:start}
 .cats{display:grid;gap:4px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
-.cats button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;padding:0 14px;border-radius:10px;border:0;background:transparent;font-weight:600;font-size:16px;text-align:left;white-space:nowrap}.cats button[aria-pressed=true]{background:var(--navy);color:#fff}.cats .bn-count{margin:0}
+.cats button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px;padding:0 14px;border-radius:10px;border:0;background:transparent;font-weight:600;font-size:16px;text-align:left;white-space:nowrap}.cats button[aria-pressed=true]{background:var(--sky);color:var(--on);font-weight:800}.cats .bn-count{margin:0}
 .list{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .list li+li{border-top:1px solid var(--line)}
 .list a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:16px 18px;min-height:80px;color:inherit;text-decoration:none}
@@ -69,7 +69,7 @@ h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wra
 .f{display:block;font-weight:700;margin:22px 0 8px}.f:first-child{margin-top:0}.f small{font-weight:500;color:var(--mute);font-size:14px;margin-left:6px}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .opt{display:block;position:relative;border:1.5px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:#fff}.opt input{position:absolute;opacity:0}.opt small{display:block;margin-top:8px;color:var(--mute);font-size:14px;line-height:1.45}
-.opt:has(:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#F6F9FD}.opt:has(:focus-visible){outline:3px solid var(--sky);outline-offset:2px}
+.opt:has(:checked){border-color:#5E88BF;box-shadow:inset 0 0 0 1.5px #5E88BF;background:#EDF3FB}.opt:has(:focus-visible){outline:3px solid var(--navy);outline-offset:2px}
 .aud{grid-template-columns:repeat(2,1fr)}.aud .opt{text-align:center;font-weight:700;padding:13px 8px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:300px;overflow:auto}
 .ck{display:flex;gap:10px;align-items:center;min-height:42px;cursor:pointer}
@@ -102,7 +102,7 @@ h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wra
 <div id="foot"></div>
 <script type="module" src="app-shell.js"></script>
 <script type="module">
-import { DEMO, LOGIN_DOMAIN, CATEGORIES, LEVELS, SNOOZE_MIN, MAX_FILES, MAX_FILE_MB, catLabel, esc, ms, fmtDay, fmtFull, fmtSize, extOf, isFor, markOf, isRead, isAcked, isDone, sortFor, getApi, metaOf, loadBlob, markRead, markAck, levelChip, bodyHtml, fillImages, startPopup, stopPopup, wakeSupported, wakeOn, setWake, wakeStore, markTablet } from "./notice-core.js";
+import { DEMO, LOGIN_DOMAIN, STORE_DOMAIN, CATEGORIES, LEVELS, SNOOZE_MIN, MAX_FILES, MAX_FILE_MB, catLabel, esc, ms, fmtDay, fmtFull, fmtSize, extOf, isFor, markOf, isRead, isAcked, isDone, sortFor, getApi, metaOf, loadBlob, markRead, markAck, levelChip, bodyHtml, fillImages, startPopup, stopPopup, wakeSupported, wakeOn, setWake, wakeStore, markTablet } from "./notice-core.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const app = $("#app");
@@ -166,7 +166,10 @@ function viewLogin() {
     e.preventDefault(); const b = $("#lf button"), v = $("#em").value.trim(); $("#le").textContent = "";
     if (!v || !$("#pw").value) return $("#le").textContent = "아이디와 비밀번호를 입력해 주세요.";
     b.disabled = true;
-    try { await api.login(v.includes("@") ? v : `${v.toLowerCase()}@${LOGIN_DOMAIN}`, $("#pw").value); } catch (x) { $("#le").textContent = errText(x); b.disabled = false; }
+    try { const pw = $("#pw").value, id = v.toLowerCase();
+      if (DEMO || v.includes("@")) await api.login(v, pw);
+      else try { await api.login(`${id}@${STORE_DOMAIN}`, pw); } catch (x) { if (!/invalid-credential|wrong-password|user-not-found/.test(x?.code || "")) throw x; await api.login(`${id}@${LOGIN_DOMAIN}`, pw); }
+     } catch (x) { $("#le").textContent = errText(x); b.disabled = false; }
   };
 }
 function viewPw() {
@@ -389,18 +392,21 @@ async function viewAccounts() {
   if (location.hash !== "#/accounts") return;
   const on = all.filter(m => m.active !== false), stores = byName(on.filter(m => m.role === "store")), depts = [...on.filter(m => m.role === "dept")].sort((a, b) => String(a.dept).localeCompare(String(b.dept), "ko"));
   S.stores = stores.map(toStore);
+  const old = stores.filter(m => m.gen !== 2);      // 비밀번호를 아직 통일하지 않은 매장
   const acts = m => `<div class="row" style="flex-wrap:nowrap;justify-content:flex-end"><button class="btn s" data-ed="${esc(m.uid)}">수정</button><button class="btn s" data-re="${esc(m.uid)}">다시 발급</button><button class="btn s d" data-off="${esc(m.uid)}">사용 중지</button></div>`;
-  app.innerHTML = `<section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">매장 계정 ${stores.length}개</h2><p class="mute" style="margin:4px 0 14px">매장마다 하나씩 만들어 태블릿에 로그인해 둡니다. 공지 조회와 확인만 할 수 있습니다.</p></div><div class="row"><button class="btn" id="mkOne">매장 하나 추가</button><button class="btn p" id="mkMany">점검앱 매장 목록에서 추가</button></div></div>
+  app.innerHTML = `<section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">매장 계정 ${stores.length}개</h2><p class="mute" style="margin:4px 0 14px">매장마다 하나씩 만들어 태블릿에 로그인해 둡니다. 공지 조회와 확인만 할 수 있습니다.</p></div><div class="row">${old.length ? `<button class="btn p" id="pwAll">비밀번호 일괄 변경</button>` : ""}<button class="btn" id="mkOne">매장 하나 추가</button><button class="btn ${old.length ? "" : "p"}" id="mkMany">점검앱 매장 목록에서 추가</button></div></div>
       ${stores.length ? `<div class="tw"><table><thead><tr><th>매장</th><th>아이디</th><th></th></tr></thead><tbody>${stores.map(m => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(loginIdOf(m))}</td><td>${acts(m)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="mute" style="margin:0">아직 만든 매장 계정이 없습니다.</p>`}</section>
     <section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">유관부서 담당자 ${depts.length}명</h2><p class="mute" style="margin:4px 0 14px">공지를 올리고 매장별 확인 현황을 볼 수 있습니다. 수정과 삭제는 본인이 올린 공지만 됩니다.</p></div><button class="btn p" id="mkDept">담당자 추가</button></div>
       ${depts.length ? `<div class="tw"><table><thead><tr><th>부서</th><th>담당자</th><th>아이디</th><th></th></tr></thead><tbody>${depts.map(m => `<tr><td><b>${esc(m.dept)}</b></td><td>${esc(m.name)}</td><td>${esc(loginIdOf(m))}${m.mustChangePw ? ` <span class="st rd">첫 로그인 전</span>` : ""}</td><td>${acts(m)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="mute" style="margin:0">아직 지정한 담당자가 없습니다.</p>`}</section>
     <p class="mute sm" style="margin:16px 4px">첨부 파일 저장량 ${used ? fmtSize(used) : "0KB"}. 무료 한도 1GB는 점검앱 자료와 함께 씁니다. 부족하면 오래된 공지를 삭제하세요.</p>`;
   const taken = new Set(all.map(m => loginIdOf(m).toLowerCase()));
   const free = base => { let id = base, i = 1; while (taken.has(id)) id = `${base}-${++i}`; taken.add(id); return id; };
-  const mkRow = (label, id, doc) => ({ label, id, email: `${id}@${LOGIN_DOMAIN}`, password: genPw(), doc: { ...doc, loginId: id } });
-  const run = async rows => {
+  const mkRow = (label, id, doc, pw) => { const st = doc.role === "store"; return { label, id, email: `${id}@${st ? STORE_DOMAIN : LOGIN_DOMAIN}`, password: pw || genPw(), doc: { ...doc, loginId: id, ...(st ? { gen: 2 } : {}) } }; };
+  const pwErr = p => p.length < 6 || /\s/.test(p) ? "비밀번호는 띄어쓰기 없이 6자 이상 입력해 주세요." : "";
+  const PWF = ["pw", "비밀번호", "", "6자 이상"];
+  const run = async (rows, after) => {
     const ok = [], bad = []; toast("계정을 만드는 중입니다. 화면을 닫지 마세요.", 60000);
-    try { await api.createAccounts(rows, (r, e) => e ? bad.push([r, e]) : ok.push(r)); } finally { $$(".toast").forEach(t => t.remove()); }
+    try { await api.createAccounts(rows, (r, e) => e ? bad.push([r, e]) : ok.push(r)); if (after) await after(ok); } finally { $$(".toast").forEach(t => t.remove()); }
     if (ok.length) { const p = modal("비밀번호는 지금만 볼 수 있습니다", `<p class="mute">복사해 안전한 곳에 보관한 뒤 전달하세요. 잊으면 '다시 발급'을 누르면 됩니다.</p><div class="tw"><table><thead><tr><th>이름</th><th>아이디</th><th>비밀번호</th></tr></thead><tbody>${ok.map(r => `<tr><td>${esc(r.label)}</td><td>${esc(r.id)}</td><td><b>${esc(r.password)}</b></td></tr>`).join("")}</tbody></table></div><button class="btn" id="cpA" style="margin-top:14px">엑셀에 붙여 넣을 수 있게 복사</button>`, { ok: "보관했습니다", cancel: "" });
       $("#cpA").onclick = () => copy(["이름\t아이디\t비밀번호", ...ok.map(r => `${r.label}\t${r.id}\t${r.password}`)].join("\n"), "복사했습니다."); await p; }
     if (bad.length) await modal("만들지 못한 계정이 있습니다", `<p>${bad.map(([r, e]) => `${esc(r.label)} (${esc(r.id)}): ${esc(errText(e))}`).join("\n")}</p>`, { cancel: "" });
@@ -418,19 +424,25 @@ async function viewAccounts() {
   const idErr = id => !/^[a-z0-9][a-z0-9._-]{2,29}$/i.test(id) ? "아이디는 영문, 숫자로 3자 이상 입력해 주세요." : taken.has(id.toLowerCase()) ? "이미 쓰고 있는 아이디입니다." : "";
   const guard = f => async e => { const b = e.currentTarget; b.disabled = true; try { await f(b); } catch (x) { toast(errText(x), 5000); } if (location.hash === "#/accounts") viewAccounts(); };
   const find = uid => on.find(m => m.uid === uid);
-  $("#mkOne").onclick = guard(async () => { const v = await ask("매장 추가", [["name", "매장 이름"], ["id", "아이디", "", "영문, 숫자"]], "만들기", v => !v.name ? "매장 이름을 입력해 주세요." : idErr(v.id)); if (!v) return; const id = v.id.toLowerCase(); await run([mkRow(v.name, id, { role: "store", name: v.name, sid: api.newId(), mustChangePw: false })]); });
+  /* 이미 만든 매장 계정: 아이디는 그대로 두고 비밀번호만 하나로 통일 (새 로그인을 만든 뒤 예전 로그인은 중지) */
+  if ($("#pwAll")) $("#pwAll").onclick = guard(async () => {
+    const v = await ask(`매장 ${old.length}곳 비밀번호 일괄 변경`, [["pw", "새 공통 비밀번호", "", "아이디와 확인 기록은 그대로 유지됩니다"]], "일괄 변경", v => pwErr(v.pw)); if (!v) return;
+    const from = new Map(), rows = old.map(m => { const { uid, id, createdAt, active, loginId, ...doc } = m, r = mkRow(m.name, loginIdOf(m), { ...doc, mustChangePw: false }, v.pw); from.set(r, uid); return r; });
+    await run(rows, async done => { for (const r of done) await api.updateMember(from.get(r), { active: false }); });
+  });
+  $("#mkOne").onclick = guard(async () => { const v = await ask("매장 추가", [["name", "매장 이름"], ["id", "아이디", "", "영문, 숫자"], PWF], "만들기", v => !v.name ? "매장 이름을 입력해 주세요." : idErr(v.id) || pwErr(v.pw)); if (!v) return; const id = v.id.toLowerCase(); await run([mkRow(v.name, id, { role: "store", name: v.name, sid: api.newId(), mustChangePw: false }, v.pw)]); });
   $("#mkDept").onclick = guard(async () => { const v = await ask("유관부서 담당자 추가", [["dept", "부서"], ["name", "담당자 이름"], ["id", "아이디", "", "영문, 숫자"]], "만들기", v => !v.dept ? "부서를 입력해 주세요." : !v.name ? "담당자 이름을 입력해 주세요." : idErr(v.id)); if (!v) return; await run([mkRow(`${v.dept} ${v.name}`, v.id.toLowerCase(), { role: "dept", dept: v.dept, name: v.name, mustChangePw: true })]); });
   $("#mkMany").onclick = guard(async () => {
     const have = new Set(stores.map(m => m.sid)), list = byName((await api.listInspectStores()).filter(s => !have.has(s.id))); if (!list.length) return toast("추가할 매장이 없습니다. 모두 계정이 있습니다.");
-    let pick = []; const p = modal("계정을 만들 직영점을 고르세요", `<p class="mute">점검앱에 등록된 매장입니다. 아이디는 매장코드로 만들어집니다.</p><label class="ck"><input type="checkbox" id="alls" checked><b>전체 선택</b></label><div class="picks" id="ps" style="margin-top:4px">${list.map(s => `<label class="ck"><input type="checkbox" value="${esc(s.id)}" checked>${esc(s.name)}</label>`).join("")}</div>`, { ok: "계정 만들기" });
+    let pick = [], pw = ""; const p = modal("계정을 만들 직영점을 고르세요", `<p class="mute">점검앱에 등록된 매장입니다. 아이디는 매장코드로 만들어집니다.</p><label class="f" for="mp">공통 비밀번호<small>6자 이상, 고른 매장에 똑같이 적용됩니다</small></label><input class="in" id="mp" autocomplete="off" autocapitalize="none" style="margin-bottom:12px"><label class="ck"><input type="checkbox" id="alls" checked><b>전체 선택</b></label><div class="picks" id="ps" style="margin-top:4px">${list.map(s => `<label class="ck"><input type="checkbox" value="${esc(s.id)}" checked>${esc(s.name)}</label>`).join("")}</div>`, { ok: "계정 만들기" });
     const grab = () => { pick = $$("#ps input:checked").map(x => x.value); $("#alls").checked = pick.length === list.length; }; grab();
-    $("#alls").onchange = e => { $$("#ps input").forEach(x => { x.checked = e.target.checked; }); grab(); }; $("#ps").onchange = grab;
-    if (!await p || !pick.length) return;
-    await run(list.filter(s => pick.includes(s.id)).map(s => mkRow(s.name, free(s.id.toLowerCase().replace(/[^a-z0-9._-]/g, "") || "store"), { role: "store", name: s.name, sid: s.id, mustChangePw: false })));
+    $("#alls").onchange = e => { $$("#ps input").forEach(x => { x.checked = e.target.checked; }); grab(); }; $("#ps").onchange = grab; $("#mp").oninput = e => { pw = e.target.value.trim(); };
+    if (!await p || !pick.length) return; if (pwErr(pw)) return toast(`계정을 만들지 않았습니다. ${pwErr(pw)}`, 5000);
+    await run(list.filter(s => pick.includes(s.id)).map(s => mkRow(s.name, free(s.id.toLowerCase().replace(/[^a-z0-9._-]/g, "") || "store"), { role: "store", name: s.name, sid: s.id, mustChangePw: false }, pw)));
   });
   $$("[data-ed]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.ed), d = m.role === "dept", v = await ask("계정 정보 수정", [...(d ? [["dept", "부서", m.dept]] : []), ["name", d ? "담당자 이름" : "매장 이름", m.name]], "저장", v => (d && !v.dept) || !v.name ? "빈칸을 채워 주세요." : ""); if (v) { await api.updateMember(m.uid, v); toast("저장했습니다."); } }));
-  $$("[data-re]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.re), label = m.role === "dept" ? `${m.dept} ${m.name}` : m.name; if (!await modal("계정을 다시 발급할까요?", `<p>${esc(label)}의 새 아이디와 비밀번호를 만들고, 지금 아이디(${esc(loginIdOf(m))})는 쓸 수 없게 합니다. 확인 기록은 그대로 이어집니다.</p>`, { ok: "다시 발급" })) return;
-    const { uid, id, createdAt, active, loginId, ...doc } = m, base = loginIdOf(m).replace(/-\d+$/, ""); if (await run([mkRow(label, free(base), { ...doc, mustChangePw: m.role === "dept" })])) await api.updateMember(m.uid, { active: false }); }));
+  $$("[data-re]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.re), label = m.role === "dept" ? `${m.dept} ${m.name}` : m.name; let pw = ""; if (m.role === "store") { const v = await ask(`${m.name} 다시 발급`, [PWF], "다시 발급", v => pwErr(v.pw)); if (!v) return; pw = v.pw; } else if (!await modal("계정을 다시 발급할까요?", `<p>${esc(label)}의 새 아이디와 비밀번호를 만들고, 지금 아이디(${esc(loginIdOf(m))})는 쓸 수 없게 합니다. 확인 기록은 그대로 이어집니다.</p>`, { ok: "다시 발급" })) return;
+    const { uid, id, createdAt, active, loginId, ...doc } = m, base = loginIdOf(m).replace(/-\d+$/, ""), nid = m.role === "store" && m.gen !== 2 ? loginIdOf(m) : free(base); if (await run([mkRow(label, nid, { ...doc, mustChangePw: m.role === "dept" }, pw)])) await api.updateMember(m.uid, { active: false }); }));
   $$("[data-off]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.off); if (await modal("사용을 중지할까요?", `<p>${esc(m.role === "dept" ? `${m.dept} ${m.name}` : m.name)} 계정으로 공지센터를 쓸 수 없게 됩니다. 이미 올린 공지는 남습니다.</p>`, { ok: "중지", danger: true })) { await api.updateMember(m.uid, { active: false }); toast("사용을 중지했습니다."); } }));
 }
 
