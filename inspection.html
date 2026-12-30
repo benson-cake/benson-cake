@@ -7,7 +7,7 @@
 <title>매장 점검 · 벤슨 관리자</title>
 <!-- 벤슨 관리자 앱(PWA) 공통 설정: benson-cake 저장소의 app.webmanifest·아이콘·app-shell.js를 함께 씁니다 -->
 <link rel="manifest" href="app.webmanifest">
-<meta name="theme-color" content="#22364A">
+<meta name="theme-color" content="#8AACDA">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="벤슨 관리자">
@@ -16,10 +16,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
-  --ink:#17233B; --ink-2:#3A4760; --muted:#6B7586; --line:#D9DEE6; --line-2:#E9EDF2;
-  --paper:#F2F4F7; --surface:#FFFFFF;
+  --ink:#17233B; --ink-2:#3A4760; --muted:#6B7586; --line:#D9DEE6; --line-2:#E9EDF2; --sky:#8AACDA; --on:#14263A;
+  --paper:#EEF3F9; --surface:#FFFFFF;
   --yes:#1E7A5A; --yes-bg:#E3F2EC; --no:#C2364B; --no-bg:#FBE6E9; --pending:#CBD2DC;
-  --focus:#3B6FD8; --warn-bg:#FFF4D6; --warn:#7A5600;
+  --focus:#22364A; --warn-bg:#FFF4D6; --warn:#7A5600;
   --radius:12px;
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
   color:var(--ink); background:var(--paper);
@@ -35,11 +35,15 @@ button{cursor:pointer}
 .hidden,[hidden]{display:none !important}
 
 /* 상단 */
-.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top{position:sticky;top:0;z-index:20;background:var(--sky);color:var(--on);padding-top:env(safe-area-inset-top,0px)}
 .top-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
 .brand{font-weight:700;font-size:17px;letter-spacing:-.01em;white-space:nowrap;color:inherit;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.home{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:0 10px;border-radius:8px;background:var(--paper);color:var(--ink-2);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
-.home:hover{background:var(--line-2)}
+.home{flex:none;display:inline-flex;align-items:center;min-height:34px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.55);color:var(--on);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.top .btn{background:rgba(255,255,255,.55);border-color:transparent;color:var(--on)}
+.top #acct .role{color:var(--on)}
+.brand::before{content:"";display:inline-block;width:43px;height:32px;margin-right:8px;vertical-align:middle;background:url("badger.png") center/contain no-repeat}
+@media (max-width:430px){.brand::before{width:32px;height:24px;margin-right:5px}}
+.home:hover{background:rgba(255,255,255,.8)}
 .who .btn{white-space:nowrap}
 #acct b{font-weight:700}
 #acct .role{font-weight:500;color:var(--muted)}
@@ -49,8 +53,8 @@ button{cursor:pointer}
 .who b{font-weight:600;color:var(--ink)}
 .tabs{max-width:1100px;margin:0 auto;display:flex;gap:4px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;padding:10px 12px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent}
-.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs a{flex:none;padding:10px 12px;font-size:14px;font-weight:600;color:var(--on);text-decoration:none;border-bottom:3px solid transparent}
+.tabs a[aria-current="page"]{font-weight:800;border-bottom-color:var(--on)}
 .demo-bar{background:var(--warn-bg);color:var(--warn);font-size:13px;text-align:center;padding:6px 12px}
 
 main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
@@ -64,8 +68,8 @@ p{margin:0 0 10px}
 /* 버튼·입력 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px;text-decoration:none;color:var(--ink)}
 .btn:hover{border-color:var(--ink-2)}
-.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn.primary:hover{background:#0F1A2E}
+.btn.primary{background:var(--sky);border-color:var(--sky);color:var(--on)}
+.btn.primary:hover{background:#7A9FD1}
 .btn.danger{color:var(--no);border-color:#E7B7BF}
 .btn.ghost{border-color:transparent;background:transparent}
 .btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:8px}
@@ -105,13 +109,13 @@ textarea.in{min-height:72px;resize:vertical;line-height:1.5}
 .ins-meta-row .btn.sm{min-height:30px;padding:0 10px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .seg button{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer}
-.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg button.on{background:var(--sky);border-color:var(--sky);color:var(--on)}
 .acct-stores{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}
 .acct-stores label{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px}
 .pick{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
 .pick input{margin-top:3px;flex:0 0 auto;width:18px;height:18px;accent-color:var(--ink)}
 .pick>span{display:flex;flex-direction:column;gap:2px}
-.pick.on{border-color:var(--ink);background:#F6F7F9}
+.pick.on{border-color:#5E88BF;background:#EDF3FB}
 .hist{list-style:none;margin:0;padding:0;font-size:14px}
 .hist li{padding:6px 0;border-bottom:1px solid var(--line-2)}
 .hist li:last-child{border-bottom:0}
@@ -151,7 +155,7 @@ td.r,th.r{text-align:right}
 .notice.info{background:#E8EEF9;color:#1E3A72}
 .cat{margin-top:22px}
 .cat-h{display:flex;align-items:center;gap:10px;margin:0 0 8px}
-.cat-h .k{width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.cat-h .k{width:28px;height:28px;border-radius:8px;background:var(--sky);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:14px}
 .cat-h .k.sm{width:6px;height:22px;border-radius:3px;background:var(--ink-2)}
 .cat-h h2{margin:0;font-size:16px}
 .cat-h .c{margin-left:auto;font-size:13px;color:var(--muted)}
@@ -214,7 +218,8 @@ td.r,th.r{text-align:right}
 .has-dock{padding-bottom:150px}
 
 /* 로그인 */
-.login{max-width:380px;margin:9vh auto 0;padding:0 16px}
+.login{max-width:380px;margin:5vh auto 0;padding:0 16px}
+.login::before{content:"";display:block;height:148px;margin-bottom:20px;border-radius:18px;background:#8AACDA url("badger.png") center/auto 116px no-repeat}
 .login h1{font-size:26px;margin-bottom:4px}
 .login .panel{margin-top:18px}
 

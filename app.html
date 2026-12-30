@@ -6,7 +6,7 @@
 <title>벤슨 관리자</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="app.webmanifest">
-<meta name="theme-color" content="#22364A">
+<meta name="theme-color" content="#8AACDA">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
 <style>
   :root {
     color-scheme: light;
-    --sky: #7EA9DB; --cream: #F3E2B3; --navy: #22364A; --ink: #1E2B38;
+    --sky: #8AACDA; --cream: #F3E2B3; --navy: #22364A; --ink: #1E2B38;
     --mute: #5E6E7F; --line: #D6E0EC; --bg: #EEF3F9; --paper: #FFFFFF;
     --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
     box-sizing: border-box;
@@ -26,15 +26,17 @@
   [hidden] { display: none !important; }
   html, body { margin: 0; }
   body { min-height: 100vh; font-family: var(--font); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; word-break: keep-all; }
-  :focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
 
-  .top { background: var(--navy); color: #fff; padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px 22px; }
-  .top-in { max-width: 720px; margin: 0 auto; display: flex; align-items: flex-start; gap: 12px; }
+  .top { background: var(--sky); color: #14263A; padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px 22px; }
+  .top-in { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 16px; }
+  .top-face { width: 116px; height: auto; flex: none; display: block; }
+  @media (max-width: 480px) { .top-face { width: 84px; } .top-in { gap: 12px; } }
   .top h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-  .top p { margin: 4px 0 0; font-size: 13px; opacity: .8; }
+  .top p { margin: 4px 0 0; font-size: 13px; font-weight: 500; }
   .top-actions { margin-left: auto; display: flex; gap: 6px; }
-  .tbtn { min-height: 36px; padding: 0 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .tbtn.on { background: var(--cream); color: var(--navy); border-color: var(--cream); }
+  .tbtn { min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(255,255,255,.55); color: #14263A; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tbtn.on { background: #fff; }
 
   main { max-width: 720px; margin: 0 auto; padding: 18px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
   .section-title { margin: 4px 4px 10px; font-size: 13px; font-weight: 700; color: var(--mute); }
@@ -45,7 +47,7 @@
     background: var(--paper); color: inherit; text-decoration: none;
   }
   .menu a:active { background: #F6F8FB; }
-  .ico { width: 44px; height: 44px; border-radius: 12px; background: var(--bg); color: var(--navy); display: grid; place-items: center; }
+  .ico { width: 44px; height: 44px; border-radius: 12px; background: #DDE8F5; color: var(--navy); display: grid; place-items: center; }
   .ico svg { width: 22px; height: 22px; }
   .menu b { display: block; font-size: 16px; font-weight: 700; }
   .menu small { display: block; margin-top: 2px; font-size: 13px; color: var(--mute); }
@@ -56,6 +58,7 @@
 <body>
   <header class="top">
     <div class="top-in">
+      <img class="top-face" src="badger.png" alt="" width="640" height="479">
       <div>
         <h1 id="appName">벤슨 관리자</h1>
         <p>본사·매장 운영 도구</p>

@@ -42,10 +42,10 @@ style.textContent = `
   .bx-sheet p b { font-size: 13px; color: #1E2B38; }
   .bx-row { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 10px; }
   .bx-row button { flex: 1; min-height: 44px; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-  .bx-go { border: 0; background: #22364A; color: #fff; }
+  .bx-go { border: 0; background: #8AACDA; color: #14263A; }
   .bx-go[hidden] { display: none; }
   .bx-later { border: 1.5px solid #D6E0EC; background: #fff; color: #5E6E7F; }
-  .bx-row button:focus-visible { outline: 3px solid #7EA9DB; outline-offset: 2px; }
+  .bx-row button:focus-visible { outline: 3px solid #22364A; outline-offset: 2px; }
   .bx-share { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; }`;
 document.head.appendChild(style);
 

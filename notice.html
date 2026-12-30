@@ -78,7 +78,11 @@ h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wra
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.board h3{margin:0 0 8px;font-size:16px}.board ul{list-style:none;margin:0;padding:0}.board li{padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}.board li span{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;color:var(--mute);font-size:14px;font-weight:600;padding:8px 10px;white-space:nowrap}td{padding:10px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}td .in{min-height:40px;padding:4px 8px;width:auto;font-size:15px}
 .zero{color:#93A1B0}.hotn{color:var(--red);font-weight:800}
-.login{max-width:420px;margin:40px auto 0}
+.login{max-width:420px;margin:24px auto 0}
+.login::before{content:"";display:block;height:148px;margin-bottom:20px;border-radius:18px;background:#8AACDA url("badger.png") center/auto 116px no-repeat}
+.empty::before{content:"";display:block;width:160px;height:120px;margin:0 auto 16px;border-radius:18px;background:#8AACDA url("badger.png") center/auto 88px no-repeat}
+.face{height:40px!important;width:auto}
+@media (max-width:760px){.top .face{display:block!important;height:28px!important}}
 .fl{display:grid;gap:8px}.fl div{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;min-height:56px}.fl b{flex:1;min-width:0;overflow-wrap:anywhere}
 .drop{border:2px dashed #B9C7D8;border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}.drop.on{border-color:var(--navy);background:#F0F5FB}.drop input{position:absolute;opacity:0;width:1px;height:1px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:350;background:var(--ink);color:#fff;padding:13px 20px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px)}
@@ -93,7 +97,7 @@ h1{font-size:28px;line-height:1.35;letter-spacing:-.02em;margin:0 0 6px;text-wra
 <header class="top">
   <div class="wrap top-in">
     <a class="tb" href="app.html" style="display:inline-flex;align-items:center;text-decoration:none">전체 메뉴</a><a href="#/" aria-label="공지 목록으로 이동"><img src="logo-benson-white.svg" alt="Benson"></a>
-    <div class="top-t"><b>매장 공지센터</b><small id="who"></small></div>
+    <img class="face" src="badger.png" alt=""><div class="top-t"><b>매장 공지센터</b><small id="who"></small></div>
     <div class="top-r" id="topR"></div>
   </div>
   <nav class="wrap tabs" id="tabs" aria-label="공지 관리 메뉴" hidden></nav>
