@@ -182,6 +182,9 @@ td.r,th.r{text-align:right}
 @media (min-width:700px){.iss-row{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 36px;margin-bottom:6px}.iss-row input{grid-column:2;grid-row:1}.iss-row .iss-x{grid-column:3;grid-row:1}}
 .iss-row .in{min-height:40px;padding:6px 8px;font-size:14px}
 .iss-x{border:0;background:transparent;font-size:20px;color:var(--muted);cursor:pointer}
+.use-cell{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.use-cell label{white-space:nowrap}
+.use-cell .btn.sm{min-height:28px;padding:0 10px}
 .ro-issues{margin:8px 0 0 34px;font-size:14px;background:#FFF4F4;border-radius:8px;padding:8px 10px}
 .ro-issues div+div{margin-top:3px}
 .ro-result{margin:10px 0 0 34px;font-weight:700;color:var(--muted)}
@@ -733,6 +736,8 @@ async function createFirebaseApi() {
       await FS.setDoc(FS.doc(db, "members", uid), { name, email, role, active: true, createdAt: ts() });
     },
     async updateMember(uid, patch) { await FS.updateDoc(FS.doc(db, "members", uid), patch); },
+    // 사용자 목록(members)의 기록만 지웁니다. Firebase Authentication의 로그인 계정은 콘솔에서 지웁니다.
+    async deleteMember(uid) { await FS.deleteDoc(FS.doc(db, "members", uid)); },
 
     async listStores() {
       const q = await FS.getDocs(FS.collection(db, "stores"));
@@ -893,6 +898,7 @@ function createDemoApi() {
     },
     async registerMember(uid, { name, email, role }) { await wait(); db.members[uid] = { name, email, role, active: true }; },
     async updateMember(uid, patch) { await wait(); Object.assign(db.members[uid], patch); },
+    async deleteMember(uid) { await wait(); delete db.members[uid]; },
     async listStores() { await wait(); return Object.entries(db.stores).map(([id, s]) => ({ id, ...clone(s) })); },
     async addStore(data) { await wait(); const id = nid("st"); db.stores[id] = { ...data, active: true }; return id; },
     async setStore(id, data) { await wait(); db.stores[id] = { ...(db.stores[id] || {}), ...clone(data) }; },
@@ -2605,7 +2611,9 @@ async function viewAdminUsers() {
     const cnt = id => act.filter(m => storeIdsOf(m).includes(id)).length;
     const rows = all.map(m => ({ m, names: storeNamesOf(m) }))
       .sort((a, b) => (a.names[0] || "").localeCompare(b.names[0] || "", "ko") || (a.m.name || "").localeCompare(b.m.name || "", "ko"));
-    return `<h2>매장 계정 <span class="muted small">(${act.length}개 사용 중)</span></h2>
+    const off = all.length - act.length;
+    return `<div class="row" style="align-items:center;margin-top:24px"><h2 style="margin:0">매장 계정 <span class="muted small">(${act.length}개 사용 중)</span></h2>
+        <div style="flex:0 0 auto"><button class="btn sm danger" id="delOff" ${off ? "" : "hidden"}>미사용 ${off}개 모두 삭제</button></div></div>
       ${noAcct.length ? `<div class="notice back">계정이 없는 매장 ${noAcct.length}곳: ${esc(noAcct.map(s => s.name).join(", "))}</div>` : activeStores.length ? `<div class="notice done">등록된 매장 모두 계정이 있습니다.</div>` : ""}
       ${all.length ? `<div class="row" style="margin:0 0 6px">
           <div><select class="in" id="af_st" aria-label="매장으로 거르기"><option value="">전체 매장</option>${byName(S.stores).map(s => `<option value="${esc(s.id)}" ${acctFilter.store === s.id ? "selected" : ""}>${esc(s.name)} (${cnt(s.id)}명)</option>`).join("")}</select></div>
@@ -2618,16 +2626,63 @@ async function viewAdminUsers() {
             <td>${esc(names.join(", "))}</td>
             <td>${esc(m.name)}${m.mustChangePw ? ' <span class="chip wait" title="첫 로그인 비밀번호 변경 전">첫 로그인 전</span>' : ""}</td>
             <td>${esc(m.position || "-")}</td><td class="num">${esc(loginIdOf(m))}</td>
-            <td><label><input type="checkbox" data-on="${esc(m.uid)}" ${m.active !== false ? "checked" : ""}> 사용</label></td>
+            <td><div class="use-cell"><label><input type="checkbox" data-on="${esc(m.uid)}" ${m.active !== false ? "checked" : ""}> 사용</label>${delBtn(m)}</div></td>
             <td><button class="btn sm" data-ea="${esc(m.uid)}" aria-label="${esc(m.name)} 계정 수정">수정</button></td></tr>`).join("")}</tbody></table></div>`
         : `<div class="empty">아직 매장 계정이 없습니다. '매장 계정 만들기' 또는 엑셀 일괄 등록으로 만드세요.</div>`}`;
   };
+  /* 미사용 계정 삭제: 사용을 끈 계정에만 '삭제' 버튼이 보입니다 */
+  const delBtn = m => m.uid === S.me.uid ? "" : `<button class="btn sm danger" data-del="${esc(m.uid)}" ${m.active !== false ? "hidden" : ""} aria-label="${esc(m.name)} 계정 삭제">삭제</button>`;
+  const acctLabel = m => m.role === "store" ? `${m.name} (아이디 ${loginIdOf(m)} · ${storeNamesOf(m).join(", ")})` : `${m.name} (${m.email || ""})`;
+  const syncDel = () => {
+    $$("[data-del]").forEach(b => { b.hidden = S.members.find(x => x.uid === b.dataset.del)?.active !== false; });
+    const off = S.members.filter(m => m.role === "store" && m.active === false).length;
+    if ($("#delOff")) { $("#delOff").hidden = !off; $("#delOff").textContent = `미사용 ${off}개 모두 삭제`; }
+  };
+  const svStoresOf = m => m.role === "store" ? [] : S.stores.filter(s => s.svUid === m.uid);
+  const removeMembers = async list => {
+    let ok = 0; const fail = [];
+    for (const m of list) {
+      try { await api.deleteMember(m.uid); S.members = S.members.filter(x => x.uid !== m.uid); ok++; }
+      catch (e) { fail.push(`${m.name}: ${friendlyError(e)}`); }
+    }
+    return { ok, fail };
+  };
+  const consoleTip = "로그인 계정은 Firebase 콘솔 → Authentication에 남습니다. 같은 아이디(이메일)로 다시 만들 때만 콘솔에서도 지워 주세요.";
+  async function deleteOne(uid) {
+    const m = S.members.find(x => x.uid === uid);
+    if (!m || m.active !== false || m.uid === S.me.uid) return;
+    const linked = svStoresOf(m);
+    if (linked.length) return modal({ title: "삭제할 수 없습니다", cancel: null,
+      body: `<b>${esc(m.name)}</b>님이 담당 SV로 연결된 매장이 ${linked.length}곳 있습니다: ${esc(linked.map(s => s.name).join(", "))}\n'매장 관리'에서 담당 SV를 다른 사람으로 바꾼 뒤 삭제해 주세요.` });
+    const yes = await modal({ title: "계정 삭제", ok: "삭제", danger: true,
+      body: `<b>${esc(acctLabel(m))}</b> 계정을 사용자 목록에서 삭제할까요?\n이 계정으로는 다시 로그인해도 아무것도 볼 수 없고, '사용'으로 되돌릴 수 없습니다. 이 사람이 쓴 점검 기록은 그대로 남습니다.\n\n${consoleTip}` });
+    if (!yes) return;
+    const { ok, fail } = await removeMembers([m]);
+    if (!ok) return toast(fail[0] || "삭제하지 못했습니다.");
+    if (m.role === "store") renderSacc(); else $(`[data-del="${CSS.escape(uid)}"]`)?.closest("tr")?.remove();
+    toast(`${m.name} 계정을 삭제했습니다.`);
+  }
+  async function deleteAllOff() {
+    const list = S.members.filter(m => m.role === "store" && m.active === false);
+    if (!list.length) return;
+    const names = list.slice(0, 10).map(m => `· ${esc(acctLabel(m))}`).join("\n") + (list.length > 10 ? `\n· 외 ${list.length - 10}개` : "");
+    const yes = await modal({ title: `미사용 매장 계정 ${list.length}개 삭제`, ok: `${list.length}개 삭제`, danger: true,
+      body: `'사용'이 꺼진 매장 계정을 모두 사용자 목록에서 삭제합니다. 점검 기록은 그대로 남습니다.\n\n${names}\n\n${consoleTip}` });
+    if (!yes) return;
+    const btn = $("#delOff"); if (btn) btn.disabled = true;
+    const { ok, fail } = await removeMembers(list);
+    renderSacc();
+    if (fail.length) await modal({ title: "일부 계정을 삭제하지 못했습니다", cancel: null, body: `${ok}개 삭제, ${fail.length}개 실패\n${esc(fail.slice(0, 10).join("\n"))}` });
+    else toast(`미사용 매장 계정 ${ok}개를 삭제했습니다.`);
+  }
+  const wireDel = root => $$("[data-del]", root).forEach(b => b.addEventListener("click", () => deleteOne(b.dataset.del)));
   const wireActive = root => $$("[data-on]", root).forEach(cb => cb.addEventListener("change", async () => {
-    try { await api.updateMember(cb.dataset.on, { active: cb.checked }); const m = S.members.find(x => x.uid === cb.dataset.on); if (m) m.active = cb.checked; toast(cb.checked ? "사용으로 바꿨습니다." : "사용 중지했습니다."); } catch (e) { toast(friendlyError(e)); }
+    try { await api.updateMember(cb.dataset.on, { active: cb.checked }); const m = S.members.find(x => x.uid === cb.dataset.on); if (m) m.active = cb.checked; syncDel(); toast(cb.checked ? "사용으로 바꿨습니다." : "사용 중지했습니다. 이제 '삭제'로 목록에서 지울 수 있습니다."); } catch (e) { toast(friendlyError(e)); }
   }));
   function renderSacc() {
     $("#sacc").innerHTML = storeAcctsHtml();
-    wireActive($("#sacc"));
+    wireActive($("#sacc")); wireDel($("#sacc"));
+    $("#delOff")?.addEventListener("click", deleteAllOff);
     const apply = () => {
       const q = acctFilter.q.trim().toLowerCase(); let n = 0;
       $$("#sacc tbody tr").forEach(tr => {
@@ -2655,9 +2710,9 @@ async function viewAdminUsers() {
           return `<tr><td>${esc(m.name)}${self ? ' <span class="chip">나</span>' : ""}</td><td>${esc(m.email || "")}</td>
           <td><select class="in" style="min-height:36px;padding:4px 8px" data-role="${esc(m.uid)}" ${self ? "disabled" : ""} aria-label="${esc(m.name)} 역할">
             <option value="sv" ${m.role !== "master" ? "selected" : ""}>SV</option><option value="master" ${m.role === "master" ? "selected" : ""}>마스터</option></select></td>
-          <td><label><input type="checkbox" data-on="${esc(m.uid)}" ${m.active !== false ? "checked" : ""} ${self ? "disabled" : ""}> 사용</label></td></tr>`;
+          <td><div class="use-cell"><label><input type="checkbox" data-on="${esc(m.uid)}" ${m.active !== false ? "checked" : ""} ${self ? "disabled" : ""}> 사용</label>${delBtn(m)}</div></td></tr>`;
         }).join("")}</tbody></table></div>
-        <p class="muted small" style="margin-top:8px">마스터는 모든 점검을, SV는 본인 점검과 담당 매장의 점검을, 매장 계정은 연결된 매장에서 매장 계정이 쓴 매장용 점검만 봅니다. 퇴사·전보 시 '사용'을 끄면 바로 막힙니다.</p>
+        <p class="muted small" style="margin-top:8px">마스터는 모든 점검을, SV는 본인 점검과 담당 매장의 점검을, 매장 계정은 연결된 매장에서 매장 계정이 쓴 매장용 점검만 봅니다. 퇴사·전보 시 '사용'을 끄면 바로 막히고, 끈 계정은 '삭제'로 목록에서 지울 수 있습니다(점검 기록은 남음).</p>
 
         <div id="sacc"></div>
         <p class="muted small" style="margin-top:8px">매장 계정은 첫 로그인 때 본인 비밀번호로 바꿔야 점검을 시작할 수 있습니다('첫 로그인 전' 표시). 비밀번호를 잊었을 때: Firebase 콘솔 → Authentication에서 그 아이디(예: 2607085@${esc(STORE_LOGIN_DOMAIN)})를 삭제한 뒤, '매장 계정 만들기'에서 같은 아이디로 '다시 만들기'를 체크해 만드세요. 연결 매장·직급은 그대로 이어받고, 점검 기록도 그대로 남습니다.</p>
@@ -2725,7 +2780,7 @@ async function viewAdminUsers() {
   $$("[data-role]").forEach(sel => sel.addEventListener("change", async () => {
     try { await api.updateMember(sel.dataset.role, { role: sel.value }); toast("역할을 바꿨습니다."); } catch (e) { toast(friendlyError(e)); }
   }));
-  wireActive(document);
+  wireActive(document); wireDel(document);
   renderSacc();
 
   /* --- 매장 계정 수정: 이름·직급·사번·연결 매장(여러 곳) --- */
