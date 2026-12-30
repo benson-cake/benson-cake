@@ -393,11 +393,16 @@ async function viewAccounts() {
   const on = all.filter(m => m.active !== false), stores = byName(on.filter(m => m.role === "store")), depts = [...on.filter(m => m.role === "dept")].sort((a, b) => String(a.dept).localeCompare(String(b.dept), "ko"));
   S.stores = stores.map(toStore);
   const old = stores.filter(m => m.gen !== 2);      // 비밀번호를 아직 통일하지 않은 매장
+  /* 중지한 계정: 이미 다른 계정으로 바뀐 매장·담당자는 빼고, 한 곳에 하나만(가장 최근 것) 보여 줌 */
+  const keyOf = m => m.role === "store" ? `s:${m.sid}` : `d:${m.dept}:${m.name}`, live = new Set(on.map(keyOf)), offs = new Map();
+  all.filter(m => m.active === false && !live.has(keyOf(m))).sort((a, b) => (a.gen || 1) - (b.gen || 1) || ms(a.createdAt) - ms(b.createdAt)).forEach(m => offs.set(keyOf(m), m));
+  const stopped = byName([...offs.values()]);
   const acts = m => `<div class="row" style="flex-wrap:nowrap;justify-content:flex-end"><button class="btn s" data-ed="${esc(m.uid)}">수정</button><button class="btn s" data-re="${esc(m.uid)}">다시 발급</button><button class="btn s d" data-off="${esc(m.uid)}">사용 중지</button></div>`;
   app.innerHTML = `<section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">매장 계정 ${stores.length}개</h2><p class="mute" style="margin:4px 0 14px">매장마다 하나씩 만들어 태블릿에 로그인해 둡니다. 공지 조회와 확인만 할 수 있습니다.</p></div><div class="row">${old.length ? `<button class="btn p" id="pwAll">비밀번호 일괄 변경</button>` : ""}<button class="btn" id="mkOne">매장 하나 추가</button><button class="btn ${old.length ? "" : "p"}" id="mkMany">점검앱 매장 목록에서 추가</button></div></div>
       ${stores.length ? `<div class="tw"><table><thead><tr><th>매장</th><th>아이디</th><th></th></tr></thead><tbody>${stores.map(m => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(loginIdOf(m))}</td><td>${acts(m)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="mute" style="margin:0">아직 만든 매장 계정이 없습니다.</p>`}</section>
     <section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">유관부서 담당자 ${depts.length}명</h2><p class="mute" style="margin:4px 0 14px">공지를 올리고 매장별 확인 현황을 볼 수 있습니다. 수정과 삭제는 본인이 올린 공지만 됩니다.</p></div><button class="btn p" id="mkDept">담당자 추가</button></div>
       ${depts.length ? `<div class="tw"><table><thead><tr><th>부서</th><th>담당자</th><th>아이디</th><th></th></tr></thead><tbody>${depts.map(m => `<tr><td><b>${esc(m.dept)}</b></td><td>${esc(m.name)}</td><td>${esc(loginIdOf(m))}${m.mustChangePw ? ` <span class="st rd">첫 로그인 전</span>` : ""}</td><td>${acts(m)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="mute" style="margin:0">아직 지정한 담당자가 없습니다.</p>`}</section>
+    ${stopped.length ? `<section class="panel"><h2 style="margin:0">사용 중지한 계정 ${stopped.length}개</h2><p class="mute" style="margin:4px 0 14px">다시 사용을 누르면 같은 아이디와 비밀번호, 확인 기록 그대로 돌아옵니다.</p><div class="tw"><table><tbody>${stopped.map(m => `<tr><td><b>${esc(m.role === "dept" ? `${m.dept} ${m.name}` : m.name)}</b></td><td>${esc(loginIdOf(m))}</td><td><div class="row" style="justify-content:flex-end"><button class="btn s" data-on="${esc(m.uid)}">다시 사용</button></div></td></tr>`).join("")}</tbody></table></div></section>` : ""}
     <p class="mute sm" style="margin:16px 4px">첨부 파일 저장량 ${used ? fmtSize(used) : "0KB"}. 무료 한도 1GB는 점검앱 자료와 함께 씁니다. 부족하면 오래된 공지를 삭제하세요.</p>`;
   const taken = new Set(all.map(m => loginIdOf(m).toLowerCase()));
   const free = base => { let id = base, i = 1; while (taken.has(id)) id = `${base}-${++i}`; taken.add(id); return id; };
@@ -421,7 +426,7 @@ async function viewAccounts() {
     $("form", bg).onsubmit = e => { e.preventDefault(); const v = Object.fromEntries(fields.map(([k]) => [k, $(`#x_${k}`, bg).value.trim()])), er = check(v); if (er) $(".err", bg).textContent = er; else end(v); };
     document.body.appendChild(bg); $("input", bg).focus();
   });
-  const idErr = id => !/^[a-z0-9][a-z0-9._-]{2,29}$/i.test(id) ? "아이디는 영문, 숫자로 3자 이상 입력해 주세요." : taken.has(id.toLowerCase()) ? "이미 쓰고 있는 아이디입니다." : "";
+  const idErr = id => !/^[a-z0-9][a-z0-9._-]{2,29}$/i.test(id) ? "아이디는 영문, 숫자로 3자 이상 입력해 주세요." : stopped.some(m => loginIdOf(m).toLowerCase() === id.toLowerCase()) ? "사용 중지한 계정의 아이디입니다. 취소한 뒤 화면 아래 사용 중지한 계정에서 다시 사용을 눌러 주세요." : taken.has(id.toLowerCase()) ? "이미 쓰고 있는 아이디입니다." : "";
   const guard = f => async e => { const b = e.currentTarget; b.disabled = true; try { await f(b); } catch (x) { toast(errText(x), 5000); } if (location.hash === "#/accounts") viewAccounts(); };
   const find = uid => on.find(m => m.uid === uid);
   /* 이미 만든 매장 계정: 아이디는 그대로 두고 비밀번호만 하나로 통일 (새 로그인을 만든 뒤 예전 로그인은 중지) */
@@ -443,7 +448,8 @@ async function viewAccounts() {
   $$("[data-ed]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.ed), d = m.role === "dept", v = await ask("계정 정보 수정", [...(d ? [["dept", "부서", m.dept]] : []), ["name", d ? "담당자 이름" : "매장 이름", m.name]], "저장", v => (d && !v.dept) || !v.name ? "빈칸을 채워 주세요." : ""); if (v) { await api.updateMember(m.uid, v); toast("저장했습니다."); } }));
   $$("[data-re]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.re), label = m.role === "dept" ? `${m.dept} ${m.name}` : m.name; let pw = ""; if (m.role === "store") { const v = await ask(`${m.name} 다시 발급`, [PWF], "다시 발급", v => pwErr(v.pw)); if (!v) return; pw = v.pw; } else if (!await modal("계정을 다시 발급할까요?", `<p>${esc(label)}의 새 아이디와 비밀번호를 만들고, 지금 아이디(${esc(loginIdOf(m))})는 쓸 수 없게 합니다. 확인 기록은 그대로 이어집니다.</p>`, { ok: "다시 발급" })) return;
     const { uid, id, createdAt, active, loginId, ...doc } = m, base = loginIdOf(m).replace(/-\d+$/, ""), nid = m.role === "store" && m.gen !== 2 ? loginIdOf(m) : free(base); if (await run([mkRow(label, nid, { ...doc, mustChangePw: m.role === "dept" }, pw)])) await api.updateMember(m.uid, { active: false }); }));
-  $$("[data-off]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.off); if (await modal("사용을 중지할까요?", `<p>${esc(m.role === "dept" ? `${m.dept} ${m.name}` : m.name)} 계정으로 공지센터를 쓸 수 없게 됩니다. 이미 올린 공지는 남습니다.</p>`, { ok: "중지", danger: true })) { await api.updateMember(m.uid, { active: false }); toast("사용을 중지했습니다."); } }));
+  $$("[data-on]").forEach(b => b.onclick = guard(async () => { await api.updateMember(b.dataset.on, { active: true }); toast("다시 사용할 수 있게 했습니다."); }));
+  $$("[data-off]").forEach(b => b.onclick = guard(async () => { const m = find(b.dataset.off); if (await modal("사용을 중지할까요?", `<p>${esc(m.role === "dept" ? `${m.dept} ${m.name}` : m.name)} 계정으로 공지센터를 쓸 수 없게 됩니다. 계정과 기록은 남아 있어 아래 사용 중지한 계정에서 되살릴 수 있습니다.</p>`, { ok: "중지", danger: true })) { await api.updateMember(m.uid, { active: false }); toast("사용을 중지했습니다."); } }));
 }
 
 /* ---------- 화면 전환 ---------- */
